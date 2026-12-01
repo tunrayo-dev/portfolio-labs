@@ -192,7 +192,13 @@
 #realRoute .robo-map-legend{color:#334d60!important;background:#fff!important}
 @media(min-width:800px){#realRoute.robo-map-shell{display:flex!important;flex-direction:column!important}#realRoute .robo-map-wrap{width:100%!important}#realRoute #lagosMap{height:560px!important;min-height:560px!important}}
 </style>
-</head>
+<style>
+#realRoute .robo-mode-row{flex-wrap:wrap;overflow:visible}
+#realRoute .robo-mode{cursor:pointer;touch-action:manipulation;min-height:40px}
+#realRoute .robo-mode.active{background:#146c58!important;border-color:#146c58!important;color:#fff!important;box-shadow:0 2px 8px #146c5830}
+#realRoute .robo-mode:focus-visible{outline:3px solid #91b9d8;outline-offset:2px}
+#realRoute .robo-fare-hint{font-size:11px;color:#5f788b;padding:0 6px}
+</style></head>
   <body>
     <nav class="top" aria-label="Main navigation"><a class="brand" href="../../index.html" aria-label="Portfolio Labs home">MLI <span>/ LABS</span></a><button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><span></span><span></span><span></span></button><div class="nav-links" id="site-menu"><p class="menu-heading">CHOOSE A PROJECT</p><a href="../../projects/index.html">All projects</a><a href="../../projects/flowstate/index.html">FlowState</a><a href="../../projects/datalens/index.html">DataLens</a><a href="../../projects/promptlab/index.html">PromptLab</a><a href="../../projects/roboroute/index.html">RoboRoute</a><a href="../../projects/budgetboard/index.html">BudgetBoard</a><a href="../../projects/studykit/index.html">StudyKit</a><a href="../../projects/cvstudio/index.html">CV Studio</a><a href="../../projects/habittrack/index.html">HabitTrack</a><a href="../../code-projects/index.html">C++ & C# · Python · TypeScript · SQL</a><div class="menu-secondary"><a href="../../install.html">Install</a><a href="../../privacy.html">Privacy</a><a href="https://tunrayo-dev.github.io/linda-dev/">About the creator</a></div><button id="installApp" class="install-btn" type="button" hidden>Install app</button></div></nav>
     <main class="wrap">
@@ -291,8 +297,8 @@
   <div class="robo-search-panel">
     <div class="robo-search-heading"><div><span class="robo-eyebrow">ROBOROUTE · NIGERIA</span><h2>Where are you going?</h2></div><button class="robo-icon-btn" id="routeClear" title="Clear journey" aria-label="Clear journey">↺</button></div>
     <div class="robo-route-fields"><label class="robo-route-field"><span class="robo-dot robo-dot-start"></span><span>FROM</span><input id="routeFrom" value="Akoka, Lagos, Nigeria" placeholder="Your starting point"></label><label class="robo-route-field"><span class="robo-dot robo-dot-end"></span><span>TO</span><input id="routeTo" value="Yaba, Lagos, Nigeria" placeholder="Where to?"></label><label class="robo-route-field robo-route-stop"><span class="robo-dot robo-dot-stop"></span><span>ADD STOPS</span><input id="routeStops" placeholder="Optional stops, separated by commas"></label></div>
-    <div class="robo-mode-row"><button class="robo-mode active" data-mode="drive">🚗 Drive</button><button class="robo-mode" data-mode="walk">🚶 Walk</button><button class="robo-mode" data-mode="bike">🚲 Cycle</button></div>
-    <div class="robo-search-actions"><button id="routeSearch" class="robo-primary">Plan route</button><label class="robo-fare-toggle"><span>Cab estimate</span><select id="cabEstimate"><option value="yes">On</option><option value="no">Off</option></select></label></div>
+    <div class="robo-mode-row"><button type="button" class="robo-mode active" data-mode="drive">🚗 Drive</button><button type="button" class="robo-mode" data-mode="cab">🚕 Cab</button><button type="button" class="robo-mode" data-mode="walk">🚶 Walk</button><button type="button" class="robo-mode" data-mode="bike">🚲 Cycle</button><button type="button" class="robo-mode" data-mode="okada">🛵 Okada</button><button type="button" class="robo-mode" data-mode="keke">🛺 Keke</button><button type="button" class="robo-mode" data-mode="bus">🚌 Bus</button></div>
+    <div class="robo-search-actions"><button id="routeSearch" class="robo-primary">Plan route</button><span class="robo-fare-hint">Time & fare estimates</span></div>
   </div>
   <div class="robo-place-search"><input id="placeSearch" placeholder="Search schools, hospitals, landmarks, shops…"><button id="placeSearchBtn" aria-label="Search places">Search</button></div><div id="placeResults" class="robo-place-results" aria-live="polite"></div>
   <div class="robo-map-wrap"><div id="lagosMap"></div><div class="robo-map-legend">Map · OpenStreetMap</div></div>
