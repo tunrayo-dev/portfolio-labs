@@ -14,6 +14,14 @@
   maxZoom:17,attribution:'Map data &copy; OpenStreetMap contributors, SRTM | Map style &copy; OpenTopoMap'
  });
  standard.addTo(map);
+ standard.on('tileerror',() => {
+  const note=document.getElementById('roboTrafficAttribution');
+  if(note) note.textContent='Map tiles are failing to load — check your connection or reload.';
+ });
+ standard.on('load',() => {
+  const note=document.getElementById('roboTrafficAttribution');
+  if(note && note.textContent.includes('failing')) note.textContent='Traffic: off';
+ });
  L.control.layers({'Standard':standard,'Satellite':satellite,'Terrain':terrain},null,{collapsed:false,position:'topright'}).addTo(map);
  const lookup = async query => {
   const response = await fetch('https://photon.komoot.io/api/?limit=6&q=' + encodeURIComponent(query + ', Nigeria'),{headers:{Accept:'application/json'}});
@@ -35,5 +43,8 @@
   return node;
  };
  trafficNote.addTo(map);
- setTimeout(() => map.invalidateSize(),300);
+ const resizeMap=()=>map.invalidateSize({pan:false});
+ window.addEventListener('resize',resizeMap);
+ setTimeout(resizeMap,250);
+ setTimeout(resizeMap,900);
 })();
