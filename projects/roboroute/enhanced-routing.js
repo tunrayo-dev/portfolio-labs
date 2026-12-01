@@ -203,7 +203,7 @@
    heading.textContent = (index + 1) + '. ' + instruction;
    const small = document.createElement('small');
    const distance = step.distanceM ?? step.distance ?? 0;
-   const duration = ['okada','keke','bus'].includes(activeMode) ? Number(distance)/({okada:25,keke:18,bus:15}[activeMode])*3.6 : (step.durationS ?? step.duration ?? 0);
+   const duration = step.durationS ?? step.duration ?? 0;
    const street = (step.streetNames || []).join(', ') || step.name || 'Next section';
    small.textContent = street + ' · ' + formatDistance(distance) + ' · ' + formatTime(duration);
    row.append(heading,small);
@@ -249,12 +249,12 @@
   });
   box.append(stats);
   const note = document.createElement('p');
-  const speedSource = ['okada','keke','bus'].includes(activeMode) ? ' Mode-specific time is estimated from road distance using an assumed average speed.' : (route.speedSource ? ' Route-time source: ' + route.speedSource + '.' : ' Route time is supplied by the selected OpenStreetMap routing service.');
+  const speedSource = route.speedSource ? ' Route-time source: ' + route.speedSource + '.' : ' Route time is supplied by the selected OpenStreetMap routing service.';
   const fareNote = fare ? ' Fare is a provider estimate, not a booking or fixed operator quote.' : (['cab','okada','keke','bus'].includes(activeMode) ? ' Fare data was not returned. Connect the Nigerian route provider for fare estimates; no price has been invented.' : '');
   const trafficNote = route.speedSource === 'live' ? ' Live traffic observations were used.' :
    route.speedSource === 'typical' ? ' Typical traffic patterns were used; this is not live traffic.' :
    ' Live traffic was not available for this route.';
-  const modeNote = ['okada','keke','bus'].includes(activeMode) ? ' Route geometry uses a road route; mode-specific roads and speeds are not provider-verified without dedicated transport data.' : '';
+  const modeNote = '';
   note.textContent = speedSource + fareNote + trafficNote + modeNote + (route.fallbackNotice ? ' ' + route.fallbackNotice : '');
   box.append(note);
   if (Array.isArray(route.legs) && route.legs.length > 1) {
@@ -275,7 +275,7 @@
   addButton(actions,'Save journey','',() => {
    try {
     const saved = JSON.parse(localStorage.getItem('roboSavedJourneys') || '[]');
-    saved.unshift({from:$('routeFrom').value,to:$('routeTo').value,mode:labels[activeMode],savedAt:new Date().toISOString()});
+    saved.unshift({from:$('routeFrom').value,to:$('routeTo').value,mode:labels[activeMode],modeKey:activeMode,savedAt:new Date().toISOString()});
     localStorage.setItem('roboSavedJourneys',JSON.stringify(saved.slice(0,20)));
     setStatus('Journey saved on this device.');
    } catch (error) { setStatus('This browser could not save the journey.'); }
