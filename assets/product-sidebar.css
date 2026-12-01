@@ -57,3 +57,16 @@ body.pl-nav-open{overflow:hidden}
 /* RoboRoute: persistent desktop navigation, mobile drawer. */
 @media(min-width:921px){body.pl-product-roboroute .product-layout{display:grid!important;grid-template-columns:248px minmax(0,1fr)!important}.product-sidebar{position:sticky!important;top:0!important;left:auto!important;width:248px!important;height:100vh!important;transform:none!important;box-shadow:none!important}.product-content{min-width:0}.product-content .ps-mobile-toggle{display:none!important}.ps-backdrop{display:none!important}}
 @media(max-width:920px){body.pl-product-roboroute .product-layout{display:block!important}.product-sidebar{position:fixed!important;left:0!important;top:0!important;bottom:0!important;width:min(300px,88vw)!important;height:100dvh!important;transform:translateX(-105%)!important}.product-sidebar.is-open{transform:translateX(0)!important}.product-content .ps-mobile-toggle{display:flex!important}}
+
+/* RoboRoute navigation is a dismissible drawer on desktop and mobile. */
+body.pl-product-roboroute .product-layout{display:block!important;min-height:100svh}
+body.pl-product-roboroute .product-sidebar{position:fixed!important;inset:0 auto 0 0!important;width:min(300px,88vw)!important;height:100dvh!important;min-height:0!important;overflow-y:auto!important;transform:translateX(-110%)!important;transition:transform .22s ease!important;z-index:1000!important;box-shadow:18px 0 48px #07111d40!important}
+body.pl-product-roboroute .product-sidebar.is-open{transform:translateX(0)!important}
+body.pl-product-roboroute .product-content{width:100%;min-width:0;overflow:visible}
+body.pl-product-roboroute .ps-mobile-toggle{display:flex!important;position:sticky!important;top:10px!important;left:auto!important;z-index:998!important;width:46px!important;height:46px!important;min-width:46px!important;margin:10px 0 0 12px!important;padding:0!important;align-items:center!important;justify-content:center!important;border:1px solid #d7e0e8!important;border-radius:12px!important;background:#fff!important;color:#1c3041!important;box-shadow:0 3px 18px #0b1c2b20!important}
+body.pl-product-roboroute .ps-mobile-toggle .ps-hamburger{display:flex!important;width:18px;flex-direction:column;gap:4px}
+body.pl-product-roboroute .ps-mobile-toggle .ps-hamburger i{display:block;width:18px;height:2px;border-radius:2px;background:currentColor}
+body.pl-product-roboroute .product-sidebar .ps-close{display:block!important;position:absolute!important;top:12px!important;right:12px!important;float:none!important;margin:0!important;z-index:3!important}
+body.pl-product-roboroute .ps-backdrop{position:fixed!important;inset:0!important;z-index:999!important;background:rgba(8,16,27,.58)!important}
+body.pl-product-roboroute .ps-backdrop[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){body.pl-product-roboroute .product-sidebar{transition:none!important}}
