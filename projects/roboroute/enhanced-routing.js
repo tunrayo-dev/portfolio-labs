@@ -77,7 +77,7 @@
   return {lat:Number(coordinates[1]),lon:Number(coordinates[0]),label:label || 'Selected place',properties:p};
  };
  const photonCandidates = async query => {
-  const cleaned = query.replace(/,?\\s*nigeria\\s*$/i,'').trim();
+  const cleaned = query.replace(/,?\s*nigeria\s*$/i,'').trim();
   const response = await fetch('https://photon.komoot.io/api/?limit=10&lang=en&q=' + encodeURIComponent(cleaned + ', Nigeria'),{headers:{Accept:'application/json'}});
   if (!response.ok) throw new Error('Address search is temporarily unavailable. Please try again.');
   const data = await response.json();
