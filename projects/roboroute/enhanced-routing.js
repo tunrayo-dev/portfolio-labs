@@ -12,8 +12,8 @@
  const fallbackEndpoint = {
   drive:'https://router.project-osrm.org/route/v1/driving/',
   cab:'https://router.project-osrm.org/route/v1/driving/',
-  walk:'https://routing.openstreetmap.de/routed-foot/route/v1/foot/',
-  bike:'https://routing.openstreetmap.de/routed-bike/route/v1/cycling/',
+  walk:'https://routing.openstreetmap.de/routed-foot/route/v1/driving/',
+  bike:'https://routing.openstreetmap.de/routed-bike/route/v1/driving/',
   okada:'https://router.project-osrm.org/route/v1/driving/',
   keke:'https://router.project-osrm.org/route/v1/driving/',
   bus:'https://router.project-osrm.org/route/v1/driving/'
