@@ -6,17 +6,16 @@
  if (!map || !window.L) return;
  window.roboRouteEnhanced = true;
 
- const labels = {drive:'Driving',cab:'Cab',walk:'Walk / Leg',bike:'Cycling',okada:'Okada',keke:'Keke',bus:'Bus / Danfo'};
- const providerMode = {drive:'drive',cab:'drive',walk:'walk',bike:'bicycle',okada:'okada',keke:'keke',bus:'danfo'};
- const fareModes = {cab:['taxi','ridehail','shared_taxi'],okada:['okada'],keke:['keke'],bus:['bus']};
+ const labels = {drive:'Driving',walk:'Walking',bike:'Two-wheel (Cycle / Okada)',keke:'Keke Napep',bus:'Public transport (Bus / Danfo)'};
+ const providerMode = {drive:'drive',walk:'walk',bike:'okada',keke:'keke',bus:'danfo'};
+ const fareModes = {bike:['okada'],keke:['keke'],bus:['bus','danfo']};
  const fallbackEndpoint = {
   drive:'https://router.project-osrm.org/route/v1/driving/',
-  cab:'https://router.project-osrm.org/route/v1/driving/',
-  walk:'https://routing.openstreetmap.de/routed-foot/route/v1/driving/',
-  bike:'https://routing.openstreetmap.de/routed-bike/route/v1/driving/'
+  walk:'https://routing.openstreetmap.de/routed-foot/route/v1/foot/',
+  bike:'https://routing.openstreetmap.de/routed-bike/route/v1/cycling/'
  };
  const routeParams = new URLSearchParams(location.search);
- let activeMode = ['drive','cab','walk','bike','okada','keke','bus'].includes(routeParams.get('mode')) ? routeParams.get('mode') : 'drive';
+ let activeMode = ['drive','walk','bike','keke','bus'].includes(routeParams.get('mode')) ? routeParams.get('mode') : 'drive';
  let activeRoutes = [];
  let activeRouteIndex = 0;
  let activePoints = [];
@@ -233,7 +232,7 @@
   const fareCurrency = fare?.currency === 'NGN' || !fare?.currency ? '₦' : fare.currency + ' ';
   const fareValue = fare ? (fare.text || fareCurrency + fmt(fare.low) + ' – ' + fareCurrency + fmt(fare.high)) +
    (Number.isFinite(Number(fare.typical)) ? ' · typical ' + fareCurrency + fmt(fare.typical) : '') :
-   (['cab','okada','keke','bus'].includes(activeMode) ? 'Not available' : 'Not applicable');
+   (['bike','keke','bus'].includes(activeMode) ? 'Not available' : 'Not applicable');
   const values = [
    ['DISTANCE',formatDistance(distanceOf(route))],
    [labels[activeMode].toUpperCase() + ' TIME',formatTime(journeySeconds)],
@@ -355,7 +354,7 @@
    const points = [];
    for (const field of fields) points.push(await resolvePlace(field.id,field.value));
    let routes;
-   if (providerKey()) {
+   if (providerKey() && ['bike','keke','bus'].includes(activeMode)) {
     try {
      routes = await requestNways(points,activeMode);
     } catch (providerError) {
