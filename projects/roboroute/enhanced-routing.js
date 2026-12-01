@@ -7,16 +7,13 @@
  window.roboRouteEnhanced = true;
 
  const labels = {drive:'Driving',cab:'Cab',walk:'Walk / Leg',bike:'Cycling',okada:'Okada',keke:'Keke',bus:'Bus / Danfo'};
- const providerMode = {drive:'drive',cab:'drive',walk:'walk',bike:'bicycle',okada:'okada',keke:'drive',bus:'drive'};
+ const providerMode = {drive:'drive',cab:'drive',walk:'walk',bike:'bicycle',okada:'okada',keke:'keke',bus:'danfo'};
  const fareModes = {cab:['taxi','ridehail','shared_taxi'],okada:['okada'],keke:['keke'],bus:['bus']};
  const fallbackEndpoint = {
   drive:'https://router.project-osrm.org/route/v1/driving/',
   cab:'https://router.project-osrm.org/route/v1/driving/',
   walk:'https://routing.openstreetmap.de/routed-foot/route/v1/driving/',
-  bike:'https://routing.openstreetmap.de/routed-bike/route/v1/driving/',
-  okada:'https://router.project-osrm.org/route/v1/driving/',
-  keke:'https://router.project-osrm.org/route/v1/driving/',
-  bus:'https://router.project-osrm.org/route/v1/driving/'
+  bike:'https://routing.openstreetmap.de/routed-bike/route/v1/driving/'
  };
  let activeMode = 'drive';
  let activeRoutes = [];
@@ -49,21 +46,7 @@
   const accepted = fareModes[activeMode] || [];
   return (route.fares || []).find(item => accepted.includes(String(item.mode || '').toLowerCase())) || null;
  };
- const roughFare = (route,mode) => {
-  if (!['cab','okada','keke','bus'].includes(mode)) return null;
-  const km = Math.max(0.2,Number(distanceOf(route))/1000);
-  const formulas = {cab:[1000+km*250,2000+km*450],okada:[300+km*100,700+km*180],keke:[300+km*80,600+km*150],bus:[200+km*50,500+km*100]};
-  const range = formulas[mode];
-  return {low:Math.round(range[0]/100)*100,high:Math.round(range[1]/100)*100,currency:'NGN',estimated:true};
- };
- const durationForMode = route => {
-  if(['okada','keke','bus'].includes(activeMode)) {
-   const km = Number(distanceOf(route))/1000;
-   const speeds = {okada:25,keke:18,bus:15};
-   return Math.max(60,km/speeds[activeMode]*3600);
-  }
-  return Number(durationOf(route));
- };
+ const durationForMode = route => Number(durationOf(route));
  const setStatus = message => { $('routeStatus').textContent = message; };
  const addButton = (parent,label,className,handler) => {
   const button = document.createElement('button');
@@ -240,13 +223,13 @@
   const heading = document.createElement('h3');
   heading.textContent = 'Your journey';
   box.append(heading);
-  const fare = fareOf(route) || roughFare(route,activeMode);
+  const fare = fareOf(route);
   const journeySeconds = durationForMode(route);
   const stats = document.createElement('div');
   stats.className = 'stats';
   const fareCurrency = fare?.currency === 'NGN' || !fare?.currency ? '₦' : fare.currency + ' ';
   const fareValue = fare ? (fare.text || fareCurrency + fmt(fare.low) + ' – ' + fareCurrency + fmt(fare.high)) +
-   (fare.estimated ? ' · rough estimate' : (Number.isFinite(Number(fare.typical)) ? ' · typical ' + fareCurrency + fmt(fare.typical) : '')) :
+   (Number.isFinite(Number(fare.typical)) ? ' · typical ' + fareCurrency + fmt(fare.typical) : '') :
    (['cab','okada','keke','bus'].includes(activeMode) ? 'Not available' : 'Not applicable');
   const values = [
    ['DISTANCE',formatDistance(distanceOf(route))],
@@ -267,7 +250,7 @@
   box.append(stats);
   const note = document.createElement('p');
   const speedSource = ['okada','keke','bus'].includes(activeMode) ? ' Mode-specific time is estimated from road distance using an assumed average speed.' : (route.speedSource ? ' Route-time source: ' + route.speedSource + '.' : ' Route time is supplied by the selected OpenStreetMap routing service.');
-  const fareNote = fare ? (fare.estimated ? ' Fare is a rough planning estimate based on distance, not a live operator quote.' : ' Fare is a provider estimate, not a booking or fixed operator quote.') : (['cab','okada','keke','bus'].includes(activeMode) ? ' Fare data was not returned. Connect the Nigerian route provider for fare estimates; no price has been invented.' : '');
+  const fareNote = fare ? ' Fare is a provider estimate, not a booking or fixed operator quote.' : (['cab','okada','keke','bus'].includes(activeMode) ? ' Fare data was not returned. Connect the Nigerian route provider for fare estimates; no price has been invented.' : '');
   const trafficNote = route.speedSource === 'live' ? ' Live traffic observations were used.' :
    route.speedSource === 'typical' ? ' Typical traffic patterns were used; this is not live traffic.' :
    ' Live traffic was not available for this route.';
@@ -380,7 +363,6 @@
     routes = await requestOpenRoute(points,activeMode);
    }
    if (!routes || !routes.length) throw new Error('No route was returned.');
-   if(['okada','keke','bus'].includes(activeMode)) routes.forEach(route=>{route.fallbackNotice=(route.fallbackNotice||'')+' A road-based distance is used; mode-specific routing remains approximate.';});
    activePoints = points;
    activeRoutes = routes;
    activeRouteIndex = 0;
