@@ -10,6 +10,9 @@
   const searchButton = $('routeSearch');
   const clearButton = $('routeClear');
   if (!map || !lookup || !results || !searchButton) return;
+  // Without a Mapbox token, leave the existing OSRM route handlers in app.js active.
+  // Do not attach capture-phase listeners that block the fallback routing buttons.
+  if (!token) return;
 
   let routeLayers = [];
   let markers = [];
