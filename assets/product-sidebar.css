@@ -34,3 +34,19 @@
 
 @media(max-width:920px){.ps-mobile-toggle{width:44px;height:44px;min-width:44px;margin:12px 18px 0;padding:0;justify-content:center;border-radius:11px}.ps-toggle-end{display:none}.ps-mobile-toggle .ps-hamburger{display:flex;width:18px;flex-direction:column;gap:4px}.ps-mobile-toggle .ps-hamburger i{display:block;width:18px;height:2px;border-radius:2px;background:currentColor}}
 @media(max-width:520px){.ps-mobile-toggle{margin:10px 12px 0}}
+
+/* Universal compact workspace drawer: hamburger is available at every viewport size. */
+.product-layout{display:block;min-height:100svh;grid-template-columns:minmax(0,1fr)}
+.product-sidebar{position:fixed!important;left:0;top:0;bottom:0;width:min(300px,88vw);height:100dvh;min-height:0;overflow-y:auto;overscroll-behavior:contain;transform:translateX(-105%);transition:transform .22s ease;z-index:1000;box-shadow:18px 0 48px #07111d40}
+.product-sidebar.is-open{transform:translateX(0)}
+.product-content{width:100%;min-width:0;overflow:visible}
+.ps-mobile-toggle{display:flex!important;position:fixed!important;top:12px;left:12px;z-index:999;align-items:center;justify-content:center;width:48px;height:48px;min-width:48px;margin:0!important;padding:0;border:1px solid #d7e0e8;border-radius:13px;background:var(--product-soft,#fff);color:var(--product-accent,#1c3041);box-shadow:0 3px 18px #0b1c2b20;cursor:pointer}
+.ps-mobile-toggle .ps-hamburger{display:flex;width:20px;flex-direction:column;gap:5px}
+.ps-mobile-toggle .ps-hamburger i{display:block;width:20px;height:2px;border-radius:2px;background:currentColor}
+.ps-toggle-end{display:none!important}
+.ps-close{display:block!important;position:absolute!important;right:12px!important;top:12px!important;float:none!important;margin:0!important;width:36px;height:36px;z-index:1001}
+.ps-backdrop{z-index:998!important}
+.product-content .wrap{padding-top:clamp(24px,4vw,40px)}
+body.pl-nav-open{overflow:hidden}
+@media(max-width:920px){.product-layout{display:block}.product-content .wrap{padding-top:24px}}
+@media(prefers-reduced-motion:reduce){.product-sidebar{transition:none}}
