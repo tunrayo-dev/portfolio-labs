@@ -1,25 +1,497 @@
-/* RoboRoute multi-mode journey planner: public geocoding and community OSM routing endpoints. */
+/* RoboRoute route planner: separate transport modes, confirmed places and editable journey stops. */
 (() => {
  'use strict';
- const $=id=>document.getElementById(id), map=window.roboRouteMap, lookup=window.roboRouteLookup;
- if(!map||!lookup)return;
- window.roboRouteEnhanced=true;
- let routeLayer=null,markers=[],placeMarkers=[],activeMode='drive';
- const modeLabel={drive:'Driving',cab:'Cab',walk:'Walking',bike:'Cycling',okada:'Okada',keke:'Keke',bus:'Bus'};
- const formatTime=s=>{const m=Math.max(1,Math.round(s/60));return m>=60?Math.floor(m/60)+' hr '+m%60+' min':m+' min'};
- const clearLayers=()=>{if(routeLayer)map.removeLayer(routeLayer);markers.forEach(m=>map.removeLayer(m));markers=[];routeLayer=null};
- const clearPlaceMarkers=()=>{placeMarkers.forEach(m=>map.removeLayer(m));placeMarkers=[]};
- const geocode=async(q)=>{const r=await fetch('https://photon.komoot.io/api/?limit=5&q='+encodeURIComponent(q+', Nigeria));if(!r.ok)throw Error('Place search is temporarily unavailable');const j=await r.json();const f=(j.features||[]).find(x=>String(x.properties?.country||'').toLowerCase().includes('nigeria'))||(j.features||[])[0];if(!f)throw Error('Could not find '+q+' in Nigeria. Try adding the area or city.');const [lon,lat]=f.geometry.coordinates,p=f.properties||{};return{lat:+lat,lon:+lon,label:[p.name,p.street,p.city,p.district,p.state,p.country].filter(Boolean).join(', ')||q,properties:p}};
- const endpoint={drive:'https://router.project-osrm.org/route/v1/driving/',cab:'https://router.project-osrm.org/route/v1/driving/',okada:'https://router.project-osrm.org/route/v1/driving/',keke:'https://router.project-osrm.org/route/v1/driving/',bus:'https://router.project-osrm.org/route/v1/driving/',walk:'https://routing.openstreetmap.de/routed-foot/route/v1/driving/',bike:'https://routing.openstreetmap.de/routed-bike/route/v1/driving/'};
- const routeFetch=async(coords,mode)=>{const url=endpoint[mode]+coords.map(p=>p.lon+','+p.lat).join(';')+'?overview=full&geometries=geojson&steps=true';const r=await fetch(url);if(!r.ok)throw Error('The '+modeLabel[mode]+' route service is unavailable.');const d=await r.json();if(d.code!=='Ok'||!d.routes?.length)throw Error('No '+modeLabel[mode].toLowerCase()+' route found for these places.');return d.routes[0]};
- const fare=(km,mode)=>{const rates={cab:[1500,3200,420],okada:[400,900,180],keke:[500,1200,220],bus:[250,600,100]};const [base,extra,perKm]=rates[mode]||rates.cab;const low=Math.round((base+km*perKm)/100)*100,high=Math.round((extra+km*perKm*1.45)/100)*100;return '₦'+low.toLocaleString('en-NG')+' – ₦'+high.toLocaleString('en-NG')};
- const draw=route=>{routeLayer=L.geoJSON(route.geometry,{style:{color:'#2f678f',weight:6,opacity:.9}}).addTo(map);map.fitBounds(routeLayer.getBounds(),{padding:[30,30]})};
- const renderSteps=route=>{const wrap=$('routeSteps');wrap.replaceChildren();const steps=(route.legs||[]).flatMap(l=>l.steps||[]).filter(s=>s.distance>0).slice(0,40);steps.forEach((s,i)=>{const row=document.createElement('div');row.className='tool-item';const b=document.createElement('b');b.textContent=(i+1)+'. '+(s.maneuver?.instruction||((s.maneuver?.type||'Continue')+' '+(s.maneuver?.modifier||''))+(s.name?' onto '+s.name:''));const small=document.createElement('small');small.textContent=(s.name||'Road')+' · '+(s.distance>=1000?(s.distance/1000).toFixed(1)+' km':Math.round(s.distance)+' m')+' · '+formatTime(s.duration);row.append(b,small);wrap.append(row)});if(!steps.length)wrap.textContent='Route found; turn details were not provided.'};
- $('routeSearch').onclick=async()=>{const from=$('routeFrom').value.trim(),to=$('routeTo').value.trim(),mode=activeMode,stops=$('routeStops').value.split(',').map(s=>s.trim()).filter(Boolean);if(!from||!to){$('routeStatus').textContent='Enter both a starting point and destination.';return}const btn=$('routeSearch');btn.disabled=true;$('routeStatus').textContent='Finding places and calculating your '+modeLabel[mode].toLowerCase()+' route…';$('routeSteps').replaceChildren();$('roboJourneyResults').replaceChildren();try{const points=await Promise.all([from,...stops,to].map(geocode));const route=await routeFetch(points,mode);clearLayers();markers=points.map((p,i)=>L.marker([p.lat,p.lon]).addTo(map).bindPopup((i===0?'Start':i===points.length-1?'Destination':'Stop '+i)+': '+p.label));draw(route);const km=route.distance/1000,modeFactor={bus:1.35,keke:1.12,okada:1.05}[mode]||1,estimatedDuration=route.duration*modeFactor;const box=$('roboJourneyResults');const h=document.createElement('h3');h.textContent='Your trip summary';box.append(h);const summary=document.createElement('div');summary.className='stats';[['DISTANCE',km.toFixed(1)+' km'],[modeLabel[mode].toUpperCase()+' TIME',formatTime(estimatedDuration)],['ARRIVAL (EST.)',new Date(Date.now()+estimatedDuration*1000).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})],['FARE ESTIMATE', ['cab','okada','keke','bus'].includes(mode)?fare(km,mode):'Not applicable']].forEach(([label,value])=>{const item=document.createElement('div');item.className='stat';const l=document.createElement('label');l.textContent=label;const b=document.createElement('b');b.style.fontSize='18px';b.textContent=value;item.append(l,b);summary.append(item)});box.append(summary);const note=document.createElement('p');note.className='muted';note.style.marginTop='10px';note.textContent='Travel time and fares are rough estimates. Cab, keke, okada and bus prices are not live operator quotes and can vary by location, demand, time, traffic and route.';box.append(note);$('routeStatus').textContent=modeLabel[mode]+' route ready · '+km.toFixed(1)+' km · '+formatTime(estimatedDuration)+' estimated. '+(stops.length?'Includes '+stops.length+' stop(s).':'');renderSteps(route);$('roboBottomSheet').classList.add('expanded');$('roboSheetTitle').textContent=from+' → '+to;$('roboSheetExpand').textContent='Hide details⌃';$('roboSheetEyebrow').textContent=modeLabel[mode].toUpperCase()+' ROUTE'}catch(e){$('routeStatus').textContent=(e.message||'Route failed')+' Check spelling or add a neighbourhood/city.'}finally{btn.disabled=false}};
- $('routeClear').onclick=()=>{clearLayers();clearPlaceMarkers();$('routeSteps').replaceChildren();$('placeResults').replaceChildren();$('roboJourneyResults').innerHTML='<h3>Journey options</h3><p class="muted">Choose your start and destination to compare route estimates.</p>';$('routeStatus').textContent='Route cleared. Map remains available.'};
- const searchPlaces=async()=>{const q=$('placeSearch').value.trim();if(!q){$('placeResults').textContent='Type a place or category to search.';return}const list=$('placeResults');list.textContent='Searching Nigerian places…';clearPlaceMarkers();try{const r=await fetch('https://photon.komoot.io/api/?limit=12&q='+encodeURIComponent(q+', Nigeria));if(!r.ok)throw Error('Places search unavailable');const d=await r.json(),features=(d.features||[]).filter(f=>String(f.properties?.country||'').toLowerCase().includes('nigeria'));list.replaceChildren();if(!features.length){list.textContent='No matching places found. Try a more specific name.';return}features.forEach(f=>{const [lon,lat]=f.geometry.coordinates,p=f.properties||{},name=p.name||q,detail=[p.street,p.city,p.district,p.state].filter(Boolean).join(', ');const row=document.createElement('button');row.type='button';row.className='tool-item';row.style.cssText='display:block;width:100%;text-align:left;cursor:pointer;color:inherit';const b=document.createElement('b');b.textContent=name;const small=document.createElement('small');small.textContent=detail||'Nigeria';row.append(b,small);row.onclick=()=>{map.setView([lat,lon],16);const m=L.marker([lat,lon]).addTo(map).bindPopup(name+' · '+detail).openPopup();placeMarkers.push(m)};list.append(row)})}catch(e){list.textContent=e.message}};
- $('placeSearchBtn').onclick=searchPlaces;
- document.querySelectorAll('.robo-mode').forEach(btn=>{btn.onclick=()=>{activeMode=btn.dataset.mode;document.querySelectorAll('.robo-mode').forEach(b=>{b.classList.toggle('active',b===btn);b.setAttribute('aria-pressed',String(b===btn));});$('roboSheetEyebrow').textContent=modeLabel[activeMode].toUpperCase()+' SELECTED';$('routeStatus').textContent=modeLabel[activeMode]+' selected. Press Plan route to calculate your journey.';};});
- const toggleSheet=()=>{const expanded=$('roboBottomSheet').classList.toggle('expanded');$('roboSheetExpand').textContent=expanded?'Hide details⌃':'Details⌄';};$('roboSheetToggle').onclick=toggleSheet;$('roboSheetExpand').onclick=toggleSheet;
- $('placeSearch').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();searchPlaces()}});
+ const $ = id => document.getElementById(id);
+ const map = window.roboRouteMap;
+ if (!map || !window.L) return;
+ window.roboRouteEnhanced = true;
+
+ const labels = {drive:'Driving',cab:'Cab',walk:'Walking',bike:'Cycling',okada:'Okada',keke:'Keke',bus:'Bus / Danfo'};
+ const providerMode = {drive:'drive',cab:'drive',walk:'walk',bike:'bicycle',okada:'okada',keke:'keke',bus:'danfo'};
+ const fareModes = {cab:['taxi','ridehail','shared_taxi'],okada:['okada'],keke:['keke'],bus:['bus']};
+ const fallbackEndpoint = {
+  drive:'https://router.project-osrm.org/route/v1/driving/',
+  cab:'https://router.project-osrm.org/route/v1/driving/',
+  walk:'https://routing.openstreetmap.de/routed-foot/route/v1/driving/',
+  bike:'https://routing.openstreetmap.de/routed-bike/route/v1/driving/'
+ };
+ let activeMode = 'drive';
+ let activeRoutes = [];
+ let activeRouteIndex = 0;
+ let activePoints = [];
+ let routeLayer = null;
+ let markerLayers = [];
+ let placeMarkers = [];
+ let stopSequence = 0;
+ const stops = [];
+ const chosen = {};
+ const keyStorage = 'roboNwaysBrowserKey';
+
+ const providerKey = () => {
+  try { return localStorage.getItem(keyStorage) || ''; } catch (error) { return ''; }
+ };
+ const fmt = value => Number(value || 0).toLocaleString('en-NG');
+ const formatTime = seconds => {
+  const minutes = Math.max(1, Math.round(Number(seconds || 0) / 60));
+  return minutes >= 60 ? Math.floor(minutes / 60) + ' hr ' + (minutes % 60) + ' min' : minutes + ' min';
+ };
+ const formatDistance = metres => {
+  const km = Number(metres || 0) / 1000;
+  return km >= 10 ? km.toFixed(0) + ' km' : km.toFixed(1) + ' km';
+ };
+ const distanceOf = route => route.distanceM ?? route.distance ?? 0;
+ const durationOf = route => route.durationS ?? route.duration ?? 0;
+ const stepsOf = route => route.steps || (route.legs || []).flatMap(leg => leg.steps || []);
+ const fareOf = route => {
+  const accepted = fareModes[activeMode] || [];
+  return (route.fares || []).find(item => accepted.includes(String(item.mode || '').toLowerCase())) || null;
+ };
+ const setStatus = message => { $('routeStatus').textContent = message; };
+ const addButton = (parent,label,className,handler) => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = label;
+  if (className) button.className = className;
+  button.addEventListener('click',handler);
+  parent.append(button);
+  return button;
+ };
+ const clearRouteLayers = () => {
+  if (routeLayer) map.removeLayer(routeLayer);
+  markerLayers.forEach(layer => map.removeLayer(layer));
+  markerLayers = [];
+  routeLayer = null;
+ };
+ const clearPlaceMarkers = () => {
+  placeMarkers.forEach(layer => map.removeLayer(layer));
+  placeMarkers = [];
+ };
+ const pointFromFeature = feature => {
+  const coordinates = feature.geometry.coordinates;
+  const p = feature.properties || {};
+  const label = [p.name,p.street,p.housenumber,p.city,p.district,p.suburb,p.state,p.country].filter(Boolean).join(', ');
+  return {lat:Number(coordinates[1]),lon:Number(coordinates[0]),label:label || 'Selected place',properties:p};
+ };
+ const photonCandidates = async query => {
+  const response = await fetch('https://photon.komoot.io/api/?limit=8&q=' + encodeURIComponent(query + ', Nigeria'),{headers:{Accept:'application/json'}});
+  if (!response.ok) throw new Error('Place search is temporarily unavailable. Please try again.');
+  const data = await response.json();
+  const seen = new Set();
+  return (data.features || []).filter(feature => {
+   const country = String(feature.properties?.country || '').toLowerCase();
+   return country.includes('nigeria') || !country;
+  }).filter(feature => {
+   const point = pointFromFeature(feature);
+   const id = point.lat.toFixed(5) + ',' + point.lon.toFixed(5);
+   if (seen.has(id)) return false;
+   seen.add(id);
+   return true;
+  }).slice(0,6);
+ };
+ const showChoices = (fieldId,query,features) => {
+  const panel = $('locationResults');
+  panel.replaceChildren();
+  const heading = document.createElement('p');
+  heading.className = 'robo-empty';
+  heading.textContent = 'Several places match “' + query + '”. Select the right one before planning your route:';
+  panel.append(heading);
+  const list = document.createElement('div');
+  list.className = 'robo-choice-list';
+  features.forEach(feature => {
+   const point = pointFromFeature(feature);
+   const button = document.createElement('button');
+   button.type = 'button';
+   button.className = 'robo-choice';
+   const info = document.createElement('span');
+   const title = document.createElement('strong');
+   title.textContent = point.properties.name || point.label;
+   const detail = document.createElement('small');
+   detail.textContent = point.label;
+   info.append(title,detail);
+   const action = document.createElement('b');
+   action.textContent = 'Use this place';
+   button.append(info,action);
+   button.addEventListener('click',() => {
+    const input = $(fieldId);
+    if (input) input.value = point.label;
+    const stop = stops.find(item => 'stop-' + item.id === fieldId);
+    if (stop) {stop.value = point.label;stop.point = point;}
+    else chosen[fieldId] = {value:point.label,point};
+    panel.replaceChildren();
+    setStatus(point.label + ' selected. Press Plan route to continue.');
+   });
+   list.append(button);
+  });
+  panel.append(list);
+  setStatus('Choose the correct matching place from the list.');
+ };
+ const resolvePlace = async (fieldId,value) => {
+  const query = value.trim();
+  if (!query) throw new Error('Enter a place for every route field.');
+  const stop = stops.find(item => 'stop-' + item.id === fieldId);
+  if (stop && stop.point && stop.value === query) return stop.point;
+  if (chosen[fieldId] && chosen[fieldId].value === query) return chosen[fieldId].point;
+  const features = await photonCandidates(query);
+  if (!features.length) throw new Error('No matching place found for “' + query + '”. Add its neighbourhood and city.');
+  if (features.length > 1) {
+   showChoices(fieldId,query,features);
+   throw new Error('Choose the correct match for “' + query + '”.');
+  }
+  const point = pointFromFeature(features[0]);
+  chosen[fieldId] = {value:query,point};
+  return point;
+ };
+
+ const requestNways = async (points,mode) => {
+  const body = {
+   origin:{lat:points[0].lat,lng:points[0].lon},
+   destination:{lat:points[points.length-1].lat,lng:points[points.length-1].lon},
+   intermediates:points.slice(1,-1).map(point => ({lat:point.lat,lng:point.lon})),
+   mode:providerMode[mode],
+   alternatives:true,
+   routingPreference:'traffic_unaware',
+   fares:true,
+   lang:'en'
+  };
+  const response = await fetch('https://nways.ng/maps/v1/routes/compute',{
+   method:'POST',
+   headers:{'Content-Type':'application/json','X-NWays-Api-Key':providerKey()},
+   body:JSON.stringify(body)
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+   const reason = data.message || data.error?.message || data.code || 'The Nigerian route provider rejected this request.';
+   throw new Error(reason + ' Check that the browser key is active and restricted to this website.');
+  }
+  if (!Array.isArray(data.routes) || !data.routes.length) throw new Error('The Nigerian route provider did not return a route for these places.');
+  return data.routes.map(route => ({...route,distance:route.distanceM,duration:route.durationS}));
+ };
+ const requestOpenRoute = async (points,mode) => {
+  const endpoint = fallbackEndpoint[mode];
+  if (!endpoint) throw new Error(labels[mode] + ' routing needs the Nigerian route provider. Open “Connect Nigerian transport routes & fare data” and add a restricted browser key.');
+  const coordinates = points.map(point => point.lon + ',' + point.lat).join(';');
+  const response = await fetch(endpoint + coordinates + '?overview=full&geometries=geojson&steps=true&alternatives=true');
+  if (!response.ok) throw new Error(labels[mode] + ' route service is temporarily unavailable. Please try again later.');
+  const data = await response.json();
+  if (data.code !== 'Ok' || !data.routes?.length) throw new Error('No ' + labels[mode].toLowerCase() + ' route was found between these places.');
+  return data.routes;
+ };
+ const drawRoute = route => {
+  if (routeLayer) map.removeLayer(routeLayer);
+  routeLayer = L.geoJSON(route.geometry,{style:{color:'#176d59',weight:6,opacity:.92}}).addTo(map);
+  const bounds = routeLayer.getBounds();
+  if (bounds.isValid()) map.fitBounds(bounds,{padding:[36,36]});
+ };
+ const renderSteps = route => {
+  const wrap = $('routeSteps');
+  wrap.replaceChildren();
+  const steps = stepsOf(route).filter(step => Number(step.distanceM ?? step.distance ?? 0) > 0 || step.instruction);
+  if (!steps.length) {
+   wrap.textContent = 'Turn-by-turn instructions were not supplied for this route.';
+   return;
+  }
+  steps.slice(0,60).forEach((step,index) => {
+   const row = document.createElement('div');
+   row.className = 'tool-item';
+   const heading = document.createElement('b');
+   let instruction = step.instruction;
+   if (!instruction) {
+    const maneuver = step.maneuver || {};
+    instruction = (maneuver.type || 'Continue') + (maneuver.modifier ? ' ' + maneuver.modifier : '') + (step.name ? ' onto ' + step.name : '');
+   }
+   heading.textContent = (index + 1) + '. ' + instruction;
+   const small = document.createElement('small');
+   const distance = step.distanceM ?? step.distance ?? 0;
+   const duration = step.durationS ?? step.duration ?? 0;
+   const street = (step.streetNames || []).join(', ') || step.name || 'Next section';
+   small.textContent = street + ' · ' + formatDistance(distance) + ' · ' + formatTime(duration);
+   row.append(heading,small);
+   wrap.append(row);
+  });
+ };
+ const saveRecent = (from,to,mode,distance) => {
+  try {
+   const list = JSON.parse(localStorage.getItem('roboRecentJourneys') || '[]');
+   list.unshift({from,to,mode:labels[mode],distance,when:new Date().toLocaleString()});
+   localStorage.setItem('roboRecentJourneys',JSON.stringify(list.slice(0,12)));
+  } catch (error) {}
+ };
+ const renderSummary = route => {
+  const box = $('roboJourneyResults');
+  box.replaceChildren();
+  const heading = document.createElement('h3');
+  heading.textContent = 'Your journey';
+  box.append(heading);
+  const fare = fareOf(route);
+  const stats = document.createElement('div');
+  stats.className = 'stats';
+  const fareValue = fare ? '₦' + fmt(fare.low) + ' – ₦' + fmt(fare.high) : (['cab','okada','keke','bus'].includes(activeMode) ? 'Not available' : 'Not applicable');
+  const values = [
+   ['DISTANCE',formatDistance(distanceOf(route))],
+   [labels[activeMode].toUpperCase() + ' TIME',formatTime(durationOf(route))],
+   ['ARRIVAL (EST.)',new Date(Date.now() + Number(durationOf(route))*1000).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})],
+   ['FARE',fareValue]
+  ];
+  values.forEach(([label,value]) => {
+   const item = document.createElement('div');
+   item.className = 'stat';
+   const key = document.createElement('label');
+   key.textContent = label;
+   const val = document.createElement('b');
+   val.textContent = value;
+   item.append(key,val);
+   stats.append(item);
+  });
+  box.append(stats);
+  const note = document.createElement('p');
+  const speedSource = route.speedSource ? ' Route-time source: ' + route.speedSource + '.' : ' Route time is supplied by the selected OpenStreetMap routing service.';
+  const fareNote = fare ? ' Fare is a provider estimate, not a booking or fixed operator quote.' : (['cab','okada','keke','bus'].includes(activeMode) ? ' Fare data was not returned. Connect the Nigerian route provider for fare estimates; no price has been invented.' : '');
+  note.textContent = speedSource + fareNote + ' Live traffic is not included in this calculation.';
+  box.append(note);
+  const actions = document.createElement('div');
+  actions.className = 'robo-journey-tools';
+  addButton(actions,'Save journey','',() => {
+   try {
+    const saved = JSON.parse(localStorage.getItem('roboSavedJourneys') || '[]');
+    saved.unshift({from:$('routeFrom').value,to:$('routeTo').value,mode:labels[activeMode],savedAt:new Date().toISOString()});
+    localStorage.setItem('roboSavedJourneys',JSON.stringify(saved.slice(0,20)));
+    setStatus('Journey saved on this device.');
+   } catch (error) { setStatus('This browser could not save the journey.'); }
+  });
+  addButton(actions,'Share','',() => {
+   const text = $('routeFrom').value + ' → ' + $('routeTo').value + ' (' + labels[activeMode] + ')';
+   if (navigator.share) navigator.share({title:'RoboRoute journey',text}).catch(() => {});
+   else if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(() => setStatus('Journey copied to clipboard.')).catch(() => setStatus('Could not copy this journey.'));
+   else setStatus('Sharing is not supported in this browser.');
+  });
+  const external = document.createElement('a');
+  external.href = 'https://www.google.com/maps/dir/?api=1&origin=' + encodeURIComponent($('routeFrom').value) + '&destination=' + encodeURIComponent($('routeTo').value);
+  external.target = '_blank';
+  external.rel = 'noopener noreferrer';
+  external.textContent = 'Open in Maps ↗';
+  external.style.cssText = 'font-size:11px;font-weight:750;color:#176c58;padding:8px;text-decoration:none';
+  actions.append(external);
+  box.append(actions);
+  $('roboSheetTitle').textContent = $('routeFrom').value + ' → ' + $('routeTo').value;
+  $('roboSheetEyebrow').textContent = labels[activeMode].toUpperCase() + ' ROUTE';
+  $('roboBottomSheet').classList.add('expanded');
+ };
+ const renderAlternatives = () => {
+  const wrap = $('routeAlternatives');
+  wrap.replaceChildren();
+  if (activeRoutes.length < 2) return;
+  activeRoutes.slice(0,3).forEach((route,index) => {
+   const button = addButton(wrap,'Option ' + (index+1) + ' · ' + formatTime(durationOf(route)) + ' · ' + formatDistance(distanceOf(route)),index === activeRouteIndex ? 'active' : '',() => {
+    activeRouteIndex = index;
+    renderAlternatives();
+    showRoute(route,index,false);
+   });
+   button.setAttribute('aria-pressed',String(index === activeRouteIndex));
+  });
+ };
+ const showRoute = (route,index,save) => {
+  clearRouteLayers();
+  drawRoute(route);
+  markerLayers = activePoints.map((point,i) => {
+   const label = i === 0 ? 'Start' : i === activePoints.length - 1 ? 'Destination' : 'Stop ' + i;
+   return L.marker([point.lat,point.lon]).addTo(map).bindPopup(label + ': ' + point.label);
+  });
+  renderSummary(route);
+  renderSteps(route);
+  renderAlternatives();
+  setStatus(labels[activeMode] + ' route ready · ' + formatDistance(distanceOf(route)) + ' · ' + formatTime(durationOf(route)) + ' estimated.');
+  if (save) saveRecent($('routeFrom').value,$('routeTo').value,activeMode,formatDistance(distanceOf(route)));
+ };
+ const planRoute = async () => {
+  const from = $('routeFrom').value.trim();
+  const to = $('routeTo').value.trim();
+  const stopValues = stops.filter(item => item.value.trim());
+  if (!from || !to) {setStatus('Enter both a starting point and a destination.');return;}
+  if (stopValues.length > 25) {setStatus('A route can include up to 25 stops.');return;}
+  const button = $('routeSearch');
+  button.disabled = true;
+  $('routeSteps').replaceChildren();
+  $('routeAlternatives').replaceChildren();
+  $('roboJourneyResults').replaceChildren();
+  $('locationResults').replaceChildren();
+  setStatus('Checking each place and calculating your ' + labels[activeMode].toLowerCase() + ' route…');
+  try {
+   const fields = [{id:'routeFrom',value:from},{id:'routeTo',value:to},...stopValues.map(item => ({id:'stop-' + item.id,value:item.value}))];
+   const points = [];
+   for (const field of fields) points.push(await resolvePlace(field.id,field.value));
+   const routes = providerKey() ? await requestNways(points,activeMode) : await requestOpenRoute(points,activeMode);
+   if (!routes || !routes.length) throw new Error('No route was returned.');
+   activePoints = points;
+   activeRoutes = routes;
+   activeRouteIndex = 0;
+   showRoute(routes[0],0,true);
+  } catch (error) {
+   if (!String(error.message).startsWith('Choose the correct match')) setStatus((error.message || 'Route planning failed') + ' Check the place names and try again.');
+  } finally {
+   button.disabled = false;
+  }
+ };
+ $('routeSearch').addEventListener('click',planRoute);
+ $('routeClear').addEventListener('click',() => {
+  clearRouteLayers();
+  $('routeSteps').replaceChildren();
+  $('routeAlternatives').replaceChildren();
+  $('locationResults').replaceChildren();
+  $('roboJourneyResults').innerHTML = '<p class="robo-empty">Choose your start and destination, select a travel mode, then plan your trip.</p>';
+  setStatus('Journey cleared. The map is still available.');
+ });
+ const renderStops = () => {
+  const wrap = $('routeStopsList');
+  wrap.replaceChildren();
+  stops.forEach((stop,index) => {
+   const row = document.createElement('div');
+   row.className = 'robo-stop-row';
+   const dot = document.createElement('span');
+   dot.className = 'robo-dot robo-dot-stop';
+   const input = document.createElement('input');
+   input.id = 'stop-' + stop.id;
+   input.value = stop.value;
+   input.placeholder = 'Stop ' + (index+1) + ' · enter a place';
+   input.autocomplete = 'off';
+   input.addEventListener('input',() => {stop.value = input.value;stop.point = null;});
+   const actions = document.createElement('span');
+   actions.style.cssText = 'display:flex;gap:4px';
+   const up = addButton(actions,'↑','',() => {
+    if (index < 1) return;
+    [stops[index-1],stops[index]] = [stops[index],stops[index-1]];
+    renderStops();
+   });
+   up.disabled = index === 0;
+   up.setAttribute('aria-label','Move stop up');
+   const down = addButton(actions,'↓','',() => {
+    if (index >= stops.length-1) return;
+    [stops[index+1],stops[index]] = [stops[index],stops[index+1]];
+    renderStops();
+   });
+   down.disabled = index >= stops.length-1;
+   down.setAttribute('aria-label','Move stop down');
+   addButton(actions,'×','',() => {stops.splice(index,1);renderStops();});
+   row.append(dot,input,actions);
+   wrap.append(row);
+  });
+ };
+ $('addStop').addEventListener('click',() => {
+  if (stops.length >= 25) {setStatus('You can add up to 25 stops.');return;}
+  stops.push({id:++stopSequence,value:'',point:null});
+  renderStops();
+  $('stop-' + stopSequence)?.focus();
+ });
+ $('swapRoute').addEventListener('click',() => {
+  const from = $('routeFrom'),to = $('routeTo');
+  const value = from.value;
+  from.value = to.value;
+  to.value = value;
+  const previous = chosen.routeFrom;
+  chosen.routeFrom = chosen.routeTo;
+  chosen.routeTo = previous;
+  setStatus('Starting point and destination swapped.');
+ });
+ ['routeFrom','routeTo'].forEach(id => $(id).addEventListener('input',() => {delete chosen[id];}));
+ document.querySelectorAll('.robo-mode').forEach(button => {
+  button.setAttribute('aria-pressed',String(button.dataset.mode === activeMode));
+  button.addEventListener('click',() => {
+   activeMode = button.dataset.mode;
+   document.querySelectorAll('.robo-mode').forEach(item => {
+    const selected = item === button;
+    item.classList.toggle('active',selected);
+    item.setAttribute('aria-pressed',String(selected));
+   });
+   $('roboSheetEyebrow').textContent = labels[activeMode].toUpperCase() + ' SELECTED';
+   setStatus(labels[activeMode] + ' selected. Press Plan route to calculate this mode.');
+  });
+ });
+ const searchPlaces = async () => {
+  const query = $('placeSearch').value.trim();
+  const list = $('placeResults');
+  if (!query) {list.textContent = 'Type a place or category to search.';return;}
+  list.textContent = 'Searching Nigerian places…';
+  clearPlaceMarkers();
+  try {
+   const features = await photonCandidates(query);
+   list.replaceChildren();
+   if (!features.length) {list.textContent = 'No matching places found. Try a more specific name.';return;}
+   features.forEach(feature => {
+    const point = pointFromFeature(feature);
+    const row = document.createElement('div');
+    row.className = 'robo-choice';
+    const info = document.createElement('span');
+    const title = document.createElement('strong');
+    title.textContent = point.properties.name || point.label;
+    const detail = document.createElement('small');
+    detail.textContent = point.label;
+    info.append(title,detail);
+    const actions = document.createElement('span');
+    actions.style.cssText = 'display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end';
+    addButton(actions,'View','',() => {
+     map.setView([point.lat,point.lon],16);
+     placeMarkers.push(L.marker([point.lat,point.lon]).addTo(map).bindPopup(point.label).openPopup());
+    });
+    addButton(actions,'Use as start','',() => {
+     $('routeFrom').value = point.label;
+     chosen.routeFrom = {value:point.label,point};
+     setStatus('Starting point selected.');
+    });
+    addButton(actions,'Use as destination','',() => {
+     $('routeTo').value = point.label;
+     chosen.routeTo = {value:point.label,point};
+     setStatus('Destination selected.');
+    });
+    row.append(info,actions);
+    list.append(row);
+   });
+  } catch (error) {list.textContent = error.message;}
+ };
+ $('placeSearchBtn').addEventListener('click',searchPlaces);
+ $('placeSearch').addEventListener('keydown',event => {
+  if (event.key === 'Enter') {event.preventDefault();searchPlaces();}
+ });
+ const locate = () => {
+  if (!navigator.geolocation) {setStatus('Location access is not available in this browser.');return;}
+  setStatus('Finding your location…');
+  navigator.geolocation.getCurrentPosition(position => {
+   const point = {lat:position.coords.latitude,lon:position.coords.longitude,label:'My current location'};
+   $('routeFrom').value = point.label;
+   chosen.routeFrom = {value:point.label,point};
+   map.setView([point.lat,point.lon],16);
+   placeMarkers.push(L.marker([point.lat,point.lon]).addTo(map).bindPopup('Your current location').openPopup());
+   setStatus('Your location is set as the starting point.');
+  },() => setStatus('Location permission was not granted. You can type your starting point instead.'),{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
+ };
+ $('useMyLocation').addEventListener('click',locate);
+ $('locateMe').addEventListener('click',locate);
+ $('recenterMap').addEventListener('click',() => {
+  if (routeLayer && routeLayer.getBounds().isValid()) map.fitBounds(routeLayer.getBounds(),{padding:[36,36]});
+  else map.setView([6.5244,3.3792],11);
+ });
+ $('fullscreenMap').addEventListener('click',() => {
+  const target = $('realRoute');
+  if (document.fullscreenElement) document.exitFullscreen?.();
+  else target.requestFullscreen?.().catch(() => setStatus('Fullscreen is not available in this browser.'));
+ });
+ $('saveNwaysKey').addEventListener('click',() => {
+  const key = $('nwaysKey').value.trim();
+  if (!key) {setStatus('Enter a restricted browser key first.');return;}
+  try {
+   localStorage.setItem(keyStorage,key);
+   $('nwaysKey').value = '';
+   $('providerStatus').textContent = 'Browser key saved on this device. Local transport routing and provider fares will be requested when you plan a route.';
+   setStatus('Provider key saved locally on this device.');
+  } catch (error) {setStatus('This browser could not save the key.');}
+ });
+ $('clearNwaysKey').addEventListener('click',() => {
+  try {localStorage.removeItem(keyStorage);} catch (error) {}
+  $('nwaysKey').value = '';
+  $('providerStatus').textContent = 'Provider key cleared. OpenStreetMap routing remains available for driving, walking and cycling.';
+  setStatus('Provider key cleared from this device.');
+ });
+ if (providerKey()) $('providerStatus').textContent = 'A browser key is saved on this device. Local transport routes and provider fare data will be requested when you plan a route.';
+ const params = new URLSearchParams(location.search);
+ if (params.get('from')) $('routeFrom').value = params.get('from');
+ if (params.get('to')) $('routeTo').value = params.get('to');
+ setTimeout(() => map.invalidateSize(),250);
 })();
