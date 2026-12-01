@@ -212,10 +212,10 @@
    wrap.append(row);
   });
  };
- const saveRecent = (from,to,mode,distance) => {
+ const saveRecent = (from,to,mode,distance,stopList=[]) => {
   try {
    const list = JSON.parse(localStorage.getItem('roboRecentJourneys') || '[]');
-   list.unshift({from,to,mode:labels[mode],modeKey:mode,distance,when:new Date().toLocaleString()});
+   list.unshift({from,to,mode:labels[mode],modeKey:mode,distance,stops:stopList,when:new Date().toLocaleString()});
    localStorage.setItem('roboRecentJourneys',JSON.stringify(list.slice(0,12)));
   } catch (error) {}
  };
@@ -277,7 +277,7 @@
   addButton(actions,'Save journey','',() => {
    try {
     const saved = JSON.parse(localStorage.getItem('roboSavedJourneys') || '[]');
-    saved.unshift({from:$('routeFrom').value,to:$('routeTo').value,mode:labels[activeMode],modeKey:activeMode,savedAt:new Date().toISOString()});
+    saved.unshift({from:$('routeFrom').value,to:$('routeTo').value,mode:labels[activeMode],modeKey:activeMode,stops:stops.map(stop=>stop.value.trim()).filter(Boolean),savedAt:new Date().toISOString()});
     localStorage.setItem('roboSavedJourneys',JSON.stringify(saved.slice(0,20)));
     setStatus('Journey saved on this device.');
    } catch (error) { setStatus('This browser could not save the journey.'); }
@@ -287,6 +287,7 @@
    shareUrl.searchParams.set('from',$('routeFrom').value);
    shareUrl.searchParams.set('to',$('routeTo').value);
    shareUrl.searchParams.set('mode',activeMode);
+   stops.map(stop=>stop.value.trim()).filter(Boolean).forEach(stop=>shareUrl.searchParams.append('stop',stop));
    const text = $('routeFrom').value + ' → ' + $('routeTo').value + ' (' + labels[activeMode] + ')';
    if (navigator.share) navigator.share({title:'RoboRoute journey',text,url:shareUrl.toString()}).catch(() => {});
    else if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text + '\\n' + shareUrl.toString()).then(() => setStatus('Journey link copied to clipboard.')).catch(() => setStatus('Could not copy this journey.'));
@@ -333,7 +334,7 @@
   renderSteps(route);
   renderAlternatives();
   setStatus(labels[activeMode] + ' route ready · ' + formatDistance(distanceOf(route)) + ' · ' + formatTime(durationForMode(route)) + ' estimated.');
-  if (save) saveRecent($('routeFrom').value,$('routeTo').value,activeMode,formatDistance(distanceOf(route)));
+  if (save) saveRecent($('routeFrom').value,$('routeTo').value,activeMode,formatDistance(distanceOf(route)),stops.map(stop=>stop.value.trim()).filter(Boolean));
  };
  const planRoute = async () => {
   const from = $('routeFrom').value.trim();
@@ -635,6 +636,10 @@
  const params = new URLSearchParams(location.search);
  if (params.get('from')) $('routeFrom').value = params.get('from');
  if (params.get('to')) $('routeTo').value = params.get('to');
+ params.getAll('stop').slice(0,25).forEach(value=>{
+  stops.push({id:++stopSequence,value:String(value).slice(0,300),point:null});
+ });
+ if (stops.length) renderStops();
  const requestedMode = params.get('mode');
  if (requestedMode && Object.prototype.hasOwnProperty.call(labels,requestedMode)) {
   activeMode = requestedMode;
