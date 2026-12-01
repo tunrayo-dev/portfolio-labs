@@ -15,7 +15,8 @@
   walk:'https://routing.openstreetmap.de/routed-foot/route/v1/driving/',
   bike:'https://routing.openstreetmap.de/routed-bike/route/v1/driving/'
  };
- let activeMode = 'drive';
+ const routeParams = new URLSearchParams(location.search);
+ let activeMode = ['drive','cab','walk','bike','okada','keke','bus'].includes(routeParams.get('mode')) ? routeParams.get('mode') : 'drive';
  let activeRoutes = [];
  let activeRouteIndex = 0;
  let activePoints = [];
@@ -438,6 +439,7 @@
  });
  ['routeFrom','routeTo'].forEach(id => $(id).addEventListener('input',() => {delete chosen[id];}));
  document.querySelectorAll('.robo-mode').forEach(button => {
+  button.classList.toggle('active',button.dataset.mode === activeMode);
   button.setAttribute('aria-pressed',String(button.dataset.mode === activeMode));
   button.addEventListener('click',() => {
    activeMode = button.dataset.mode;
