@@ -72,24 +72,26 @@
  const pointFromFeature = feature => {
   const coordinates = feature.geometry.coordinates;
   const p = feature.properties || {};
-  const label = [p.name,p.street,p.housenumber,p.city,p.district,p.suburb,p.state,p.country].filter(Boolean).join(', ');
+  const streetAddress = [p.housenumber,p.street].filter(Boolean).join(' ');
+  const label = [p.name,streetAddress,p.district,p.suburb,p.city,p.state,p.country].filter(Boolean).filter((value,index,array)=>array.indexOf(value)===index).join(', ');
   return {lat:Number(coordinates[1]),lon:Number(coordinates[0]),label:label || 'Selected place',properties:p};
  };
  const photonCandidates = async query => {
-  const response = await fetch('https://photon.komoot.io/api/?limit=8&q=' + encodeURIComponent(query + ', Nigeria'),{headers:{Accept:'application/json'}});
-  if (!response.ok) throw new Error('Place search is temporarily unavailable. Please try again.');
+  const cleaned = query.replace(/,?\\s*nigeria\\s*$/i,'').trim();
+  const response = await fetch('https://photon.komoot.io/api/?limit=10&lang=en&q=' + encodeURIComponent(cleaned + ', Nigeria'),{headers:{Accept:'application/json'}});
+  if (!response.ok) throw new Error('Address search is temporarily unavailable. Please try again.');
   const data = await response.json();
   const seen = new Set();
   return (data.features || []).filter(feature => {
    const country = String(feature.properties?.country || '').toLowerCase();
-   return country.includes('nigeria') || !country;
+   return country.includes('nigeria');
   }).filter(feature => {
    const point = pointFromFeature(feature);
    const id = point.lat.toFixed(5) + ',' + point.lon.toFixed(5);
    if (seen.has(id)) return false;
    seen.add(id);
    return true;
-  }).slice(0,6);
+  }).slice(0,8);
  };
  const showChoices = (fieldId,query,features) => {
   const panel = $('locationResults');
@@ -173,11 +175,21 @@
   const endpoint = fallbackEndpoint[mode];
   if (!endpoint) throw new Error(labels[mode] + ' routing needs the Nigerian route provider. Open “Connect Nigerian transport routes & fare data” and add a restricted browser key.');
   const coordinates = points.map(point => point.lon + ',' + point.lat).join(';');
-  const response = await fetch(endpoint + coordinates + '?overview=full&geometries=geojson&steps=true&alternatives=' + (points.length === 2 ? 'true' : 'false'));
-  if (!response.ok) throw new Error(labels[mode] + ' route service is temporarily unavailable. Please try again later.');
-  const data = await response.json();
-  if (data.code !== 'Ok' || !data.routes?.length) throw new Error('No ' + labels[mode].toLowerCase() + ' route was found between these places.');
-  return data.routes;
+  const suffix = coordinates + '?overview=full&geometries=geojson&steps=true&alternatives=' + (points.length === 2 ? 'true' : 'false');
+  const endpoints = mode === 'drive' ? [endpoint,'https://routing.openstreetmap.de/routed-car/route/v1/driving/'] : [endpoint];
+  let lastError;
+  for (const base of endpoints) {
+   try {
+    const response = await fetch(base + suffix,{headers:{Accept:'application/json'}});
+    if (!response.ok) throw new Error('Routing service returned HTTP ' + response.status + '.');
+    const data = await response.json();
+    if (data.code !== 'Ok' || !Array.isArray(data.routes) || !data.routes.length) throw new Error(data.message || 'No route was returned by this routing service.');
+    const usable = data.routes.filter(route => route.geometry && Array.isArray(route.geometry.coordinates) && route.geometry.coordinates.length > 1);
+    if (!usable.length) throw new Error('The routing service returned a route without map geometry.');
+    return usable;
+   } catch (error) { lastError = error; }
+  }
+  throw new Error(labels[mode] + ' directions could not be loaded. ' + (lastError?.message || 'Please check your connection and try again.'));
  };
  const drawRoute = route => {
   if (routeLayer) map.removeLayer(routeLayer);
@@ -348,7 +360,7 @@
   $('routeAlternatives').replaceChildren();
   $('roboJourneyResults').replaceChildren();
   $('locationResults').replaceChildren();
-  setStatus('Checking each place and calculating your ' + labels[activeMode].toLowerCase() + ' route…');
+  setStatus('Finding the exact start and destination, then requesting turn-by-turn directions…');
   try {
    const fields = [{id:'routeFrom',value:from},...stopValues.map(item => ({id:'stop-' + item.id,value:item.value})),{id:'routeTo',value:to}];
    const points = [];
@@ -371,7 +383,7 @@
    activeRouteIndex = 0;
    showRoute(routes[0],0,true);
   } catch (error) {
-   if (!String(error.message).startsWith('Choose the correct match')) setStatus((error.message || 'Route planning failed') + ' Check the place names and try again.');
+   if (!String(error.message).startsWith('Choose the correct match')) setStatus((error.message || 'Route planning failed') + ' If a place has multiple matches, select the correct address above and press Plan route again.');
   } finally {
    button.disabled = false;
   }
@@ -507,21 +519,39 @@
  $('placeSearch').addEventListener('keydown',event => {
   if (event.key === 'Enter') {event.preventDefault();searchPlaces();}
  });
+ const reverseGeocode = async (lat,lon) => {
+  try {
+   const response = await fetch('https://photon.komoot.io/reverse?lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lon) + '&lang=en');
+   if (!response.ok) return null;
+   const data = await response.json();
+   const feature = data.features?.[0];
+   if (!feature) return null;
+   const point = pointFromFeature(feature);
+   return point.label && point.label !== 'Selected place' ? point.label : null;
+  } catch (error) { return null; }
+ };
  const locate = (setOrigin) => {
   if (!navigator.geolocation) {setStatus('Location access is not available in this browser.');return;}
-  setStatus('Finding your location…');
-  navigator.geolocation.getCurrentPosition(position => {
+  setStatus('Requesting device location permission…');
+  navigator.geolocation.getCurrentPosition(async position => {
    const point = {lat:position.coords.latitude,lon:position.coords.longitude,label:'My current location'};
+   setStatus('Location found. Looking up the nearest address…');
+   const address = await reverseGeocode(point.lat,point.lon);
+   if (address) point.label = address + ' (your location)';
    if (setOrigin) {
     $('routeFrom').value = point.label;
     chosen.routeFrom = {value:point.label,point};
-    setStatus('Your current location is set as the starting point.');
+    setStatus(address ? 'Your current address is set as the starting point.' : 'Your GPS location is set as the starting point. A street address was not available here.');
    } else {
-    setStatus('Map centred on your current location.');
+    setStatus(address ? 'Your current address was found.' : 'Your GPS location was found.');
    }
-   map.setView([point.lat,point.lon],16);
-   placeMarkers.push(L.marker([point.lat,point.lon]).addTo(map).bindPopup('Your current location').openPopup());
-  },() => setStatus('Location permission was not granted. You can enter your starting point instead.'),{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
+   map.setView([point.lat,point.lon],17);
+   clearPlaceMarkers();
+   placeMarkers.push(L.marker([point.lat,point.lon]).addTo(map).bindPopup('You are here' + (address ? ': ' + address : '')).openPopup());
+  },error => {
+   const messages = {1:'Location permission was not granted. Allow location access in your browser settings, then try again.',2:'Your device could not determine its location. Check that location services are enabled.',3:'Location lookup timed out. Please try again.'};
+   setStatus(messages[error.code] || 'Could not get your location. You can enter your starting point instead.');
+  },{enableHighAccuracy:true,timeout:20000,maximumAge:15000});
  };
  $('useMyLocation').addEventListener('click',() => locate(true));
  $('locateMe').addEventListener('click',() => locate(false));
