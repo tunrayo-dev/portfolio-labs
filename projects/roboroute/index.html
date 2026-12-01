@@ -121,7 +121,56 @@
   }
 }
     </style>
-  <link rel="stylesheet" href="../../assets/tech-theme.css"><script src="../../assets/product-suite.js" defer></script><link rel="stylesheet" href="../../assets/product-sidebar.css"><script src="../../assets/product-sidebar.js" defer></script><link rel="stylesheet" href="../../assets/product-visuals.css"><link rel="stylesheet" href="../../assets/design-system.css"><script src="../../assets/theme-sync.js" defer></script></head>
+  <link rel="stylesheet" href="../../assets/tech-theme.css"><script src="../../assets/product-suite.js" defer></script><link rel="stylesheet" href="../../assets/product-sidebar.css"><script src="../../assets/product-sidebar.js" defer></script><link rel="stylesheet" href="../../assets/product-visuals.css"><link rel="stylesheet" href="../../assets/design-system.css"><script src="../../assets/theme-sync.js" defer></script><style>
+#realRoute.robo-map-shell{position:relative;margin:18px 0!important;padding:0!important;border:0!important;border-radius:22px!important;overflow:hidden;background:#e8f0f4;box-shadow:0 10px 30px #102b4415;min-height:calc(100svh - 160px)}
+.robo-search-panel{position:relative;z-index:500;background:#fff;padding:14px 14px 10px;box-shadow:0 2px 12px #162b4012}
+.robo-search-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.robo-search-heading h2{font-size:19px;margin:4px 0 0;font-weight:750;letter-spacing:-.03em}
+.robo-eyebrow{font-size:9px;letter-spacing:.14em;font-weight:800;color:#5c7b91}
+.robo-icon-btn{width:38px;height:38px;border:1px solid #e2e9ef;border-radius:12px;background:#f6f9fb;font-size:20px}
+.robo-route-fields{display:grid;gap:7px}
+.robo-route-field{display:grid;grid-template-columns:12px 40px 1fr;align-items:center;gap:8px;padding:9px 10px;border:1px solid #e4eaf0;border-radius:11px;background:#f8fafc}
+.robo-route-field>span:nth-child(2){font-size:9px;font-weight:800;color:#758899;letter-spacing:.08em}
+.robo-route-field input{border:0!important;outline:none!important;background:transparent!important;min-width:0;width:100%;font-size:13px;color:#172d40;padding:2px!important}
+.robo-dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.robo-dot-start{background:#2e8b73}.robo-dot-end{background:#e16a61}.robo-dot-stop{background:#e5ad45}
+.robo-mode-row{display:flex;gap:7px;margin:10px 0;overflow:auto}
+.robo-mode{border:1px solid #dce6ed;background:#fff;border-radius:100px;padding:9px 14px;font-size:12px;white-space:nowrap;color:#3d566a}
+.robo-mode.active{background:#e5f4f0;border-color:#9bcfc0;color:#1b7058;font-weight:750}
+.robo-search-actions{display:flex;align-items:center;gap:9px}
+.robo-primary{border:0;border-radius:12px;background:#146c58;color:#fff;font-weight:750;padding:12px 18px;flex:1}
+.robo-fare-toggle{display:flex;align-items:center;gap:5px;font-size:11px;color:#65798a}
+.robo-fare-toggle select{border:1px solid #e0e8ef;border-radius:9px;padding:7px;background:#f7fafb}
+.robo-place-search{display:flex;gap:7px;position:relative;z-index:400;margin:8px 10px;background:white;padding:5px;border:1px solid #e3eaf0;border-radius:13px}
+.robo-place-search input{flex:1;min-width:0;border:0;padding:9px;background:transparent;outline:none;font-size:12px}
+.robo-place-search button{border:0;border-radius:9px;padding:9px 12px;background:#e7f3f0;color:#1d6a56;font-weight:700;font-size:11px}
+.robo-place-results{position:relative;z-index:400;max-height:160px;overflow:auto;margin:0 10px}
+.robo-map-wrap{position:relative}
+#realRoute #lagosMap{height:clamp(280px,48svh,570px)!important;min-height:280px!important;width:100%;border-radius:0!important}
+.robo-map-legend{position:absolute;bottom:9px;left:10px;z-index:400;background:#ffffffdb;padding:5px 8px;border-radius:8px;font-size:9px;color:#4c6578}
+.robo-bottom-sheet{position:relative;z-index:450;background:#fff;border-radius:20px 20px 0 0;margin-top:-12px;padding:6px 16px 16px;box-shadow:0 -6px 24px #142c4010;max-height:38svh;overflow:auto;transition:max-height .22s ease}
+.robo-bottom-sheet.expanded{max-height:70svh}
+.robo-sheet-handle{display:flex;justify-content:center;width:100%;padding:7px;border:0;background:transparent}
+.robo-sheet-handle span{width:42px;height:4px;border-radius:8px;background:#d8e1e8}
+.robo-sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}
+.robo-sheet-head h3{margin:3px 0;font-size:17px}
+.robo-expand{border:1px solid #dce5eb;background:#fff;border-radius:10px;padding:8px 11px;font-size:11px}
+#roboJourneyResults{margin:0!important;border:0!important;padding:0!important;background:transparent!important}
+#roboJourneyResults h3{display:none}
+#roboJourneyResults .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#roboJourneyResults .stat{border:1px solid #e4ebf0;background:#f8fafb;border-radius:12px;padding:11px}
+#roboJourneyResults .stat label{display:block;font-size:9px;letter-spacing:.08em;color:#74889a;margin-bottom:6px}
+#roboJourneyResults .stat b{display:block;font-size:17px!important;color:#193a50;overflow-wrap:anywhere}
+#roboJourneyResults p{font-size:10px;line-height:1.5;color:#6b8090}
+.robo-empty{font-size:12px;color:#718493;margin:4px 0 12px}
+.robo-route-status{font-size:11px;color:#617a8b;margin:9px 0}
+.robo-route-steps{display:grid;gap:5px}
+.robo-route-steps .tool-item{padding:9px 10px!important;border-radius:10px!important;border:1px solid #e6edf2!important}
+.robo-route-steps small{font-size:10px;color:#708494}
+#realRoute .leaflet-control-container{z-index:600}
+@media(min-width:800px){#realRoute.robo-map-shell{min-height:600px;display:grid;grid-template-columns:minmax(300px,390px) minmax(0,1fr);grid-template-rows:auto 1fr;overflow:hidden!important}#realRoute .robo-search-panel{grid-column:1;grid-row:1;padding:18px}#realRoute .robo-place-search{grid-column:1;margin:10px;align-self:start}#realRoute .robo-place-results{grid-column:1;align-self:start}#realRoute .robo-map-wrap{grid-column:2;grid-row:1 / span 2;min-height:600px}#realRoute #lagosMap{height:100%!important;min-height:600px!important}#realRoute .robo-bottom-sheet{grid-column:1;grid-row:2;max-height:100%;margin:0 10px 10px;border-radius:16px;overflow:auto}#realRoute .robo-bottom-sheet.expanded{max-height:100%}}
+@media(max-width:400px){.robo-search-panel{padding:11px}.robo-route-field{grid-template-columns:10px 34px 1fr;padding:8px}.robo-route-field input{font-size:12px}.robo-mode{padding:8px 11px}.robo-fare-toggle{font-size:10px}}
+</style></head>
   <body>
     <nav class="top" aria-label="Main navigation"><a class="brand" href="../../index.html" aria-label="Portfolio Labs home">MLI <span>/ LABS</span></a><button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><span></span><span></span><span></span></button><div class="nav-links" id="site-menu"><p class="menu-heading">CHOOSE A PROJECT</p><a href="../../projects/index.html">All projects</a><a href="../../projects/flowstate/index.html">FlowState</a><a href="../../projects/datalens/index.html">DataLens</a><a href="../../projects/promptlab/index.html">PromptLab</a><a href="../../projects/roboroute/index.html">RoboRoute</a><a href="../../projects/budgetboard/index.html">BudgetBoard</a><a href="../../projects/studykit/index.html">StudyKit</a><a href="../../projects/cvstudio/index.html">CV Studio</a><a href="../../projects/habittrack/index.html">HabitTrack</a><a href="../../code-projects/index.html">C++ & C# · Python · TypeScript · SQL</a><div class="menu-secondary"><a href="../../install.html">Install</a><a href="../../privacy.html">Privacy</a><a href="https://tunrayo-dev.github.io/linda-dev/">About the creator</a></div><button id="installApp" class="install-btn" type="button" hidden>Install app</button></div></nav>
     <main class="wrap">
@@ -216,7 +265,17 @@
         </aside>
       </div>
       
-    <section class="panel" id="realRoute" style="margin-top:20px"><h2>Nigeria route explorer</h2><p class="muted">Plan journeys between local places, landmarks, schools, businesses and addresses. Add stops and compare driving, walking or cycling time.</p><div class="grid two"><label class="label">START LOCATION<input class="input" id="routeFrom" value="Akoka, Lagos, Nigeria" placeholder="School, landmark, street or place"></label><label class="label">DESTINATION<input class="input" id="routeTo" value="Yaba, Lagos, Nigeria" placeholder="Where are you going?"></label></div><label class="label" style="display:block;margin-top:10px">STOP ALONG THE WAY (OPTIONAL)<input class="input" id="routeStops" placeholder="Separate extra stops with commas (e.g. University of Lagos, Jibowu)"></label><div class="grid two" style="margin-top:10px"><label class="label">HOW ARE YOU TRAVELLING?<select class="input" id="routeMode"><option value="drive">Driving / car</option><option value="walk">Walking / on foot</option><option value="bike">Cycling / bicycle</option></select></label><label class="label">CAB FARE ESTIMATE<select class="input" id="cabEstimate"><option value="yes">Include rough cab estimate</option><option value="no">Hide cab estimate</option></select></label></div><div class="btnrow" style="margin:12px 0"><button class="btn" id="routeSearch">Plan my journey →</button><button class="btn alt" id="routeClear">Clear route</button></div><div class="grid two" style="margin-bottom:12px"><label class="label">FIND LOCAL SPOTS<input class="input" id="placeSearch" placeholder="Search schools, hospitals, shops, landmarks…"></label><button class="btn alt" id="placeSearchBtn" style="align-self:end">Search places</button></div><div id="placeResults" class="tool-list" aria-live="polite"></div><div id="lagosMap" style="width:100%;height:clamp(340px,58vh,680px);min-height:340px;border-radius:12px;background:#e8edf0;overflow:hidden"></div><section id="roboJourneyResults" class="panel" aria-live="polite" style="margin-top:14px"><h3>Journey options</h3><p class="muted">Choose your start and destination to compare route estimates.</p></section><p id="routeStatus" class="muted" aria-live="polite">Enter your locations to get started.</p><div id="routeSteps" class="tool-list"></div></section>
+    <section class="robo-map-shell" id="realRoute">
+  <div class="robo-search-panel">
+    <div class="robo-search-heading"><div><span class="robo-eyebrow">ROBOROUTE · NIGERIA</span><h2>Where are you going?</h2></div><button class="robo-icon-btn" id="routeClear" title="Clear journey" aria-label="Clear journey">↺</button></div>
+    <div class="robo-route-fields"><label class="robo-route-field"><span class="robo-dot robo-dot-start"></span><span>FROM</span><input id="routeFrom" value="Akoka, Lagos, Nigeria" placeholder="Your starting point"></label><label class="robo-route-field"><span class="robo-dot robo-dot-end"></span><span>TO</span><input id="routeTo" value="Yaba, Lagos, Nigeria" placeholder="Where to?"></label><label class="robo-route-field robo-route-stop"><span class="robo-dot robo-dot-stop"></span><span>ADD STOPS</span><input id="routeStops" placeholder="Optional stops, separated by commas"></label></div>
+    <div class="robo-mode-row"><button class="robo-mode active" data-mode="drive">🚗 Drive</button><button class="robo-mode" data-mode="walk">🚶 Walk</button><button class="robo-mode" data-mode="bike">🚲 Cycle</button></div>
+    <div class="robo-search-actions"><button id="routeSearch" class="robo-primary">Plan route</button><label class="robo-fare-toggle"><span>Cab estimate</span><select id="cabEstimate"><option value="yes">On</option><option value="no">Off</option></select></label></div>
+  </div>
+  <div class="robo-place-search"><input id="placeSearch" placeholder="Search schools, hospitals, landmarks, shops…"><button id="placeSearchBtn" aria-label="Search places">Search</button></div><div id="placeResults" class="robo-place-results" aria-live="polite"></div>
+  <div class="robo-map-wrap"><div id="lagosMap"></div><div class="robo-map-legend">Map · OpenStreetMap</div></div>
+  <div class="robo-bottom-sheet" id="roboBottomSheet"><button class="robo-sheet-handle" id="roboSheetToggle" aria-label="Expand or collapse trip details"><span></span></button><div class="robo-sheet-head"><div><span class="robo-eyebrow" id="roboSheetEyebrow">YOUR JOURNEY</span><h3 id="roboSheetTitle">Plan a trip</h3></div><button id="roboSheetExpand" class="robo-expand">Details⌄</button></div><div id="roboJourneyResults" aria-live="polite"><p class="robo-empty">Add your start and destination to see estimated time, distance and cab cost.</p></div><p id="routeStatus" class="robo-route-status">Ready when you are.</p><div id="routeSteps" class="robo-route-steps"></div></div>
+</section><p id="routeStatus" class="muted" aria-live="polite">Enter your locations to get started.</p><div id="routeSteps" class="tool-list"></div></section>
     </main>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="../../assets/pwa.js"></script><script src="app.js"></script><script src="enhanced-routing.js"></script><script src="traffic-routing.js" defer></script>
   <footer class="site-footer"><div class="footer-main"><div class="footer-brand"><a class="brand" href="../../index.html">MLI <span>/ LABS</span></a><p>Useful digital tools, thoughtful experiments and practical projects — built to make everyday work a little easier.</p><p class="footer-invite">Have a question, an idea or a collaboration in mind? I’d love to hear from you.</p><a class="footer-email" href="mailto:motunrayoidowu57@gmail.com">Email me ↗</a></div><div class="footer-col"><strong>Explore</strong><a href="../../projects/index.html">All projects</a><a href="../../code-projects/index.html">Code projects</a><a href="../../install.html">Install on your device</a><a href="../../privacy.html">Privacy notes</a></div><div class="footer-col footer-social"><strong>Connect with me</strong><a href="https://www.instagram.com/tunraayo_idowu/" target="_blank" rel="noopener noreferrer">Instagram ↗</a><a href="https://ng.linkedin.com/in/motunrayo-idowu-373330258" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="https://www.facebook.com/tunraayolinda/" target="_blank" rel="noopener noreferrer">Facebook ↗</a><a href="https://github.com/tunrayo-dev" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="https://tunrayo-dev.github.io/linda-dev/" target="_blank" rel="noopener noreferrer">Personal website ↗</a></div></div><div class="footer-bottom"><span>Founded and created by <strong>Linda (Motunrayo Linda Idowu)</strong>.</span><span>© 2026 Portfolio Labs</span></div></footer><script src="../../assets/site-shell.js" defer></script><script src="../../assets/account-link.js" defer></script><script src="../../assets/product-footer.js" defer></script></body>
