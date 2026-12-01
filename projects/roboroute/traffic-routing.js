@@ -10,6 +10,8 @@
   const searchButton = $('routeSearch');
   const clearButton = $('routeClear');
   if (!map || !lookup || !results || !searchButton) return;
+  // Enhanced multi-mode routing owns the journey planner UI when loaded.
+  if (window.roboRouteEnhanced) return;
   // Without a Mapbox token, leave the existing OSRM route handlers in app.js active.
   // Do not attach capture-phase listeners that block the fallback routing buttons.
   if (!token) return;
