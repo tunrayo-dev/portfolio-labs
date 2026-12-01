@@ -534,6 +534,10 @@
    trafficLayer = null;
    button.textContent = 'Show traffic';
    button.setAttribute('aria-pressed','false');
+   const trafficNote = $('roboTrafficAttribution');
+   if (trafficNote) trafficNote.textContent = 'Traffic: off';
+   const legend = document.querySelector('.robo-map-legend');
+   if (legend) legend.textContent = 'OpenStreetMap · Traffic overlay off';
    setStatus('Live traffic overlay hidden.');
    return;
   }
@@ -564,6 +568,10 @@
    if (!response.ok) throw new Error(data.message || data.code || 'Traffic provider returned HTTP '+response.status+'. Check that Traffic is enabled for this browser key.');
    const features = Array.isArray(data.features) ? data.features : [];
    if (!features.length) {
+    const trafficNote = $('roboTrafficAttribution');
+    if (trafficNote) trafficNote.textContent = 'No live readings in this area';
+    const legend = document.querySelector('.robo-map-legend');
+    if (legend) legend.textContent = 'No live traffic readings returned for this area';
     setStatus('No live road readings were returned for this map area. Try zooming into a busier road or checking again later.');
     return;
    }
@@ -585,6 +593,11 @@
    }).addTo(map);
    button.textContent='Hide traffic';
    button.setAttribute('aria-pressed','true');
+   const attribution = data.attribution || 'Live traffic data via N-Ways';
+   const trafficNote = $('roboTrafficAttribution');
+   if (trafficNote) trafficNote.textContent = attribution;
+   const legend = document.querySelector('.robo-map-legend');
+   if (legend) legend.textContent = 'Live traffic · green free · yellow slow · orange heavy · red standstill';
    setStatus('Live traffic snapshot loaded · '+features.length+' road sections. It is a point-in-time reading, not continuous tracking.');
   } catch(error) {
    setStatus('Could not load live traffic: '+(error.message||'Provider request failed'));
