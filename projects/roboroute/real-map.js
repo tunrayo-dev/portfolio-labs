@@ -30,7 +30,8 @@
  trafficNote.onAdd = () => {
   const node = L.DomUtil.create('div','leaflet-control-attribution');
   node.style.cssText = 'background:#fff;padding:5px 8px;border-radius:5px;color:#465564;font-size:11px';
-  node.textContent = 'Traffic: not connected';
+  node.id = 'roboTrafficAttribution';
+  node.textContent = 'Traffic: off';
   return node;
  };
  trafficNote.addTo(map);
