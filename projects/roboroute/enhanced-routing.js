@@ -84,7 +84,7 @@
   const seen = new Set();
   return (data.features || []).filter(feature => {
    const country = String(feature.properties?.country || '').toLowerCase();
-   return country.includes('nigeria');
+   return country.includes('nigeria') || !country;
   }).filter(feature => {
    const point = pointFromFeature(feature);
    const id = point.lat.toFixed(5) + ',' + point.lon.toFixed(5);
