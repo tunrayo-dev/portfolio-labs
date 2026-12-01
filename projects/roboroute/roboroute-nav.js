@@ -10,6 +10,14 @@
   const nav=document.querySelector('.product-sidebar .ps-nav');
   if(!nav)return false;
   nav.replaceChildren();
+  // The shared sidebar auto-hides heading sections. RoboRoute pages are standalone
+  // workspaces, so restore their main content after the shared sidebar initializes.
+  const main=document.querySelector('main');
+  if(main){
+   main.querySelectorAll('.pl-page-hidden').forEach(node=>node.classList.remove('pl-page-hidden'));
+   main.querySelectorAll('[hidden]').forEach(node=>node.removeAttribute('hidden'));
+   main.classList.remove('pl-overview-mode');
+  }
   const current=location.pathname.split('/').pop()||'index.html';
   links.forEach(item=>{
    const a=document.createElement('a');
