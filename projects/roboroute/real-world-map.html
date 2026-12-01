@@ -205,8 +205,8 @@
   <div class="robo-search-panel">
     <div class="robo-search-heading"><div><span class="robo-eyebrow">ROBOROUTE · NIGERIA</span><h2>Where are you going?</h2></div><button class="robo-icon-btn" id="routeClear" title="Clear journey" aria-label="Clear journey">↺</button></div>
     <div class="robo-route-fields">
-      <label class="robo-route-field"><span class="robo-dot robo-dot-start"></span><span>FROM</span><input id="routeFrom" value="Akoka, Lagos, Nigeria" placeholder="Starting point" autocomplete="off"></label>
-      <label class="robo-route-field"><span class="robo-dot robo-dot-end"></span><span>TO</span><input id="routeTo" value="Yaba, Lagos, Nigeria" placeholder="Destination" autocomplete="off"></label>
+      <label class="robo-route-field"><span class="robo-dot robo-dot-start"></span><span>FROM</span><input id="routeFrom" value="Akoka, Lagos, Nigeria" placeholder="House number, street, area or landmark" autocomplete="street-address"></label>
+      <label class="robo-route-field"><span class="robo-dot robo-dot-end"></span><span>TO</span><input id="routeTo" value="Yaba, Lagos, Nigeria" placeholder="House number, street, area or landmark" autocomplete="street-address"></label>
     </div>
     <div class="robo-journey-tools"><button type="button" id="swapRoute">⇅ Swap</button><button type="button" id="useMyLocation">◎ Use my location</button></div>
     <div class="robo-stops-heading"><strong>Stops along the way</strong><button type="button" id="addStop">+ Add stop</button></div>
@@ -221,7 +221,7 @@
     <div class="robo-mode-row"><button type="button" class="robo-mode active" data-mode="drive">🚗 Drive</button><button type="button" class="robo-mode" data-mode="walk">🚶 Walk</button><button type="button" class="robo-mode" data-mode="bike">🚲 Two-wheel (Cycle / Okada)</button><button type="button" class="robo-mode" data-mode="bus">🚌 Public transport (Bus / Danfo)</button><button type="button" class="robo-mode" data-mode="keke">🛺 Keke Napep</button></div>
     <div class="robo-search-actions"><button id="routeSearch" class="robo-primary">Plan route</button><span class="robo-fare-hint">Route time, distance & available fares</span></div>
   </div>
-  <div class="robo-place-search"><input id="placeSearch" placeholder="Search schools, hospitals, landmarks, shops…"><button id="placeSearchBtn" aria-label="Search places">Search</button></div><div id="placeResults" class="robo-place-results" aria-live="polite"></div>
+  <div class="robo-place-search"><input id="placeSearch" placeholder="Search a street address, house number or place…"><button id="placeSearchBtn" aria-label="Search places">Search</button></div><div id="placeResults" class="robo-place-results" aria-live="polite"></div>
   <div class="robo-map-wrap"><div class="robo-map-actions"><button id="locateMe" type="button">◎ Locate me</button><button id="recenterMap" type="button">Recenter</button><button id="toggleTraffic" type="button" aria-pressed="false">Show traffic</button><button id="fullscreenMap" type="button">Fullscreen</button></div><div id="lagosMap"></div><div class="robo-map-legend">OpenStreetMap · Live traffic is not connected</div></div>
   <div class="robo-bottom-sheet" id="roboBottomSheet"><button class="robo-sheet-handle" id="roboSheetToggle" aria-label="Expand or collapse trip details"><span></span></button><div class="robo-sheet-head"><div><span class="robo-eyebrow" id="roboSheetEyebrow">YOUR JOURNEY</span><h3 id="roboSheetTitle">Plan a trip</h3></div><button id="roboSheetExpand" class="robo-expand">Details⌄</button></div><div id="roboJourneyResults" aria-live="polite"><p class="robo-empty">Choose your start and destination, select a travel mode, then plan your trip.</p></div><div id="routeAlternatives" class="robo-route-alternatives"></div><p id="routeStatus" class="robo-route-status">Ready when you are.</p><div id="routeSteps" class="robo-route-steps"></div></div>
 </section>
