@@ -198,101 +198,11 @@
 #realRoute .robo-mode.active{background:#146c58!important;border-color:#146c58!important;color:#fff!important;box-shadow:0 2px 8px #146c5830}
 #realRoute .robo-mode:focus-visible{outline:3px solid #91b9d8;outline-offset:2px}
 #realRoute .robo-fare-hint{font-size:11px;color:#5f788b;padding:0 6px}
-</style></head>
+.robo-ai-shortcut{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 12px;font-size:13px}.robo-ai-shortcut a{font-weight:750;color:#176c58;text-decoration:none}.robo-ai-shortcut span{color:#718493}</style></head>
   <body>
-    <nav class="top" aria-label="Main navigation"><a class="brand" href="../../index.html" aria-label="Portfolio Labs home">MLI <span>/ LABS</span></a><button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><span></span><span></span><span></span></button><div class="nav-links" id="site-menu"><p class="menu-heading">CHOOSE A PROJECT</p><a href="../../projects/index.html">All projects</a><a href="../../projects/flowstate/index.html">FlowState</a><a href="../../projects/datalens/index.html">DataLens</a><a href="../../projects/promptlab/index.html">PromptLab</a><a href="../../projects/roboroute/index.html">RoboRoute</a><a href="../../projects/budgetboard/index.html">BudgetBoard</a><a href="../../projects/studykit/index.html">StudyKit</a><a href="../../projects/cvstudio/index.html">CV Studio</a><a href="../../projects/habittrack/index.html">HabitTrack</a><a href="../../code-projects/index.html">C++ & C# · Python · TypeScript · SQL</a><div class="menu-secondary"><a href="../../install.html">Install</a><a href="../../privacy.html">Privacy</a><a href="https://tunrayo-dev.github.io/linda-dev/">About the creator</a></div><button id="installApp" class="install-btn" type="button" hidden>Install app</button></div></nav>
+    <nav class="top" aria-label="Main navigation"><a class="brand" href="../../index.html" aria-label="Portfolio Labs home">MLI <span>/ LABS</span></a><button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><span></span><span></span><span></span></button><div class="nav-links" id="site-menu"><p class="menu-heading">CHOOSE A PROJECT</p><a href="../../projects/index.html">All projects</a><a href="../../projects/flowstate/index.html">FlowState</a><a href="../../projects/datalens/index.html">DataLens</a><a href="../../projects/promptlab/index.html">PromptLab</a><a href="../../projects/roboroute/index.html">RoboRoute</a><a href="../../projects/roboroute/ai-route-finder.html">AI Route Finder</a><a href="../../projects/budgetboard/index.html">BudgetBoard</a><a href="../../projects/studykit/index.html">StudyKit</a><a href="../../projects/cvstudio/index.html">CV Studio</a><a href="../../projects/habittrack/index.html">HabitTrack</a><a href="../../code-projects/index.html">C++ & C# · Python · TypeScript · SQL</a><div class="menu-secondary"><a href="../../install.html">Install</a><a href="../../privacy.html">Privacy</a><a href="https://tunrayo-dev.github.io/linda-dev/">About the creator</a></div><button id="installApp" class="install-btn" type="button" hidden>Install app</button></div></nav>
     <main class="wrap">
-      <header class="hero">
-        <div>
-          <div class="eyebrow">PATHFINDING · ALGORITHMS</div>
-          <h1>
-            RoboRoute
-          </h1>
-          <p>Explore how search algorithms navigate a grid. Add obstacles, run a simulation and compare the routes they discover.</p>
-        </div>
-        <span class="badge">INTERACTIVE SIMULATION</span>
-      </header>
-      <div class="sim">
-        <section class="panel">
-          <div id="board" class="board">
-          </div>
-          <div class="legend">
-            <span>
-              <i class="swatch start">
-              </i>
-              START
-            </span>
-            <span>
-              <i class="swatch end">
-              </i>
-              GOAL
-            </span>
-            <span>
-              <i class="swatch wall">
-              </i>
-              OBSTACLE
-            </span>
-            <span>
-              <i class="swatch path">
-              </i>
-              ROUTE
-            </span>
-          </div>
-        </section>
-        <aside class="controls">
-          <section class="panel">
-            <h2>
-              Controls
-            </h2>
-            <p class="muted">Choose an algorithm, adjust the animation speed, then run the simulation. Each tile has equal movement cost in this version.</p><label class="label" for="algorithm">ALGORITHM</label><select id="algorithm" class="input"><option value="bfs">Breadth-first search (BFS)</option><option value="dijkstra">Dijkstra</option><option value="astar">A* search</option></select><label class="label" for="speed">ANIMATION SPEED</label><input id="speed" class="input" type="range" min="1" max="10" value="6"><div class="btnrow"><button class="btn alt" id="saveMap">Export map</button><label class="btn alt" for="loadMap" style="cursor:pointer">Import map</label><input id="loadMap" type="file" accept=".json,application/json" hidden></div>
-            <button class="btn" id="solve" style="width:100%">
-              Find route →
-            </button>
-            <button class="btn alt" id="random" style="width:100%;margin-top:8px">
-              Random obstacles
-            </button>
-            <button class="btn alt" id="compare">Compare algorithms</button>
-            <button class="btn alt" id="clear" style="width:100%;margin-top:8px">
-              Clear board
-            </button>
-          </section>
-          <section class="panel">
-            <h3>
-              Simulation
-            </h3>
-            <div class="stats">
-              <div class="stat">
-                <label>
-                  ROUTE LENGTH
-                </label>
-                <b id="length">
-                  —
-                </b>
-              </div>
-              <div class="stat">
-                <label>
-                  CELLS VISITED
-                </label>
-                <b id="visited">
-                  —
-                </b>
-              </div>
-            </div>
-            <p class="muted" id="status" style="margin:12px 0 0">
-              Ready. Add obstacles or find a route.
-            </p>
-          </section>
-          <section class="panel">
-            <h3>
-              How it works
-            </h3>
-            <p class="muted">
-              Breadth-first search explores neighboring cells until it reaches the goal. Since every move has the same cost, the first route found is a shortest path.
-            </p>
-          </section>
-        </aside>
-      </div>
-      
+      <header class="hero"><div><div class="eyebrow">REAL-WORLD TRAVEL · NIGERIA</div><h1>RoboRoute</h1><p>Plan journeys, explore places, compare travel modes and estimate your trip.</p></div><a class="badge" href="ai-route-finder.html" style="text-decoration:none">AI Route Finder ↗</a></header><p class="robo-ai-shortcut"><a href="ai-route-finder.html">Explore the AI Route Finder →</a> <span>Experiment with BFS, Dijkstra and A* pathfinding.</span></p>
     <section class="robo-map-shell" id="realRoute">
   <div class="robo-search-panel">
     <div class="robo-search-heading"><div><span class="robo-eyebrow">ROBOROUTE · NIGERIA</span><h2>Where are you going?</h2></div><button class="robo-icon-btn" id="routeClear" title="Clear journey" aria-label="Clear journey">↺</button></div>
@@ -303,8 +213,8 @@
   <div class="robo-place-search"><input id="placeSearch" placeholder="Search schools, hospitals, landmarks, shops…"><button id="placeSearchBtn" aria-label="Search places">Search</button></div><div id="placeResults" class="robo-place-results" aria-live="polite"></div>
   <div class="robo-map-wrap"><div id="lagosMap"></div><div class="robo-map-legend">Map · OpenStreetMap</div></div>
   <div class="robo-bottom-sheet" id="roboBottomSheet"><button class="robo-sheet-handle" id="roboSheetToggle" aria-label="Expand or collapse trip details"><span></span></button><div class="robo-sheet-head"><div><span class="robo-eyebrow" id="roboSheetEyebrow">YOUR JOURNEY</span><h3 id="roboSheetTitle">Plan a trip</h3></div><button id="roboSheetExpand" class="robo-expand">Details⌄</button></div><div id="roboJourneyResults" aria-live="polite"><p class="robo-empty">Add your start and destination to see estimated time, distance and cab cost.</p></div><p id="routeStatus" class="robo-route-status">Ready when you are.</p><div id="routeSteps" class="robo-route-steps"></div></div>
-</section><p id="routeStatus" class="muted" aria-live="polite">Enter your locations to get started.</p><div id="routeSteps" class="tool-list"></div></section>
+</section>
     </main>
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="../../assets/pwa.js"></script><script src="app.js"></script><script src="enhanced-routing.js"></script><script src="traffic-routing.js" defer></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="../../assets/pwa.js"></script><script src="real-map.js"></script><script src="enhanced-routing.js"></script><script src="traffic-routing.js" defer></script>
   <footer class="site-footer"><div class="footer-main"><div class="footer-brand"><a class="brand" href="../../index.html">MLI <span>/ LABS</span></a><p>Useful digital tools, thoughtful experiments and practical projects — built to make everyday work a little easier.</p><p class="footer-invite">Have a question, an idea or a collaboration in mind? I’d love to hear from you.</p><a class="footer-email" href="mailto:motunrayoidowu57@gmail.com">Email me ↗</a></div><div class="footer-col"><strong>Explore</strong><a href="../../projects/index.html">All projects</a><a href="../../code-projects/index.html">Code projects</a><a href="../../install.html">Install on your device</a><a href="../../privacy.html">Privacy notes</a></div><div class="footer-col footer-social"><strong>Connect with me</strong><a href="https://www.instagram.com/tunraayo_idowu/" target="_blank" rel="noopener noreferrer">Instagram ↗</a><a href="https://ng.linkedin.com/in/motunrayo-idowu-373330258" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a href="https://www.facebook.com/tunraayolinda/" target="_blank" rel="noopener noreferrer">Facebook ↗</a><a href="https://github.com/tunrayo-dev" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a href="https://tunrayo-dev.github.io/linda-dev/" target="_blank" rel="noopener noreferrer">Personal website ↗</a></div></div><div class="footer-bottom"><span>Founded and created by <strong>Linda (Motunrayo Linda Idowu)</strong>.</span><span>© 2026 Portfolio Labs</span></div></footer><script src="../../assets/site-shell.js" defer></script><script src="../../assets/account-link.js" defer></script><script src="../../assets/product-footer.js" defer></script></body>
 </html>
