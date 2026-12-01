@@ -20,6 +20,8 @@
  let activeRouteIndex = 0;
  let activePoints = [];
  let routeLayer = null;
+ let trafficLayer = null;
+ let trafficBusy = false;
  let markerLayers = [];
  let placeMarkers = [];
  let stopSequence = 0;
@@ -524,6 +526,76 @@
  $('recenterMap').addEventListener('click',() => {
   if (routeLayer && routeLayer.getBounds().isValid()) map.fitBounds(routeLayer.getBounds(),{padding:[36,36]});
   else map.setView([6.5244,3.3792],11);
+ });
+ $('toggleTraffic').addEventListener('click',async () => {
+  const button = $('toggleTraffic');
+  if (trafficLayer) {
+   map.removeLayer(trafficLayer);
+   trafficLayer = null;
+   button.textContent = 'Show traffic';
+   button.setAttribute('aria-pressed','false');
+   setStatus('Live traffic overlay hidden.');
+   return;
+  }
+  if (trafficBusy) return;
+  if (!providerKey()) {
+   $('providerStatus').closest('details').open = true;
+   $('providerStatus').scrollIntoView({behavior:'smooth',block:'center'});
+   setStatus('Live traffic needs an N-Ways browser key. Open the provider panel to connect one.');
+   return;
+  }
+  trafficBusy = true;
+  button.disabled = true;
+  button.textContent = 'Loading…';
+  setStatus('Requesting a live traffic snapshot for the visible map area…');
+  try {
+   const bounds = map.getBounds();
+   const center = map.getCenter();
+   const halfSpan = 1.35;
+   const west = Math.max(bounds.getWest(),center.lng-halfSpan);
+   const east = Math.min(bounds.getEast(),center.lng+halfSpan);
+   const south = Math.max(bounds.getSouth(),center.lat-halfSpan);
+   const north = Math.min(bounds.getNorth(),center.lat+halfSpan);
+   const bbox = [west,south,east,north].map(value => Number(value.toFixed(5))).join(',');
+   const response = await fetch('https://nways.ng/maps/v1/traffic?bbox='+encodeURIComponent(bbox),{
+    headers:{'X-NWays-Api-Key':providerKey()}
+   });
+   const data = await response.json().catch(() => ({}));
+   if (!response.ok) throw new Error(data.message || data.code || 'Traffic provider returned HTTP '+response.status+'. Check that Traffic is enabled for this browser key.');
+   const features = Array.isArray(data.features) ? data.features : [];
+   if (!features.length) {
+    setStatus('No live road readings were returned for this map area. Try zooming into a busier road or checking again later.');
+    return;
+   }
+   const colors = {free:'#23956d',slow:'#e0ad36',heavy:'#e67835',standstill:'#c94750'};
+   trafficLayer = L.geoJSON(data,{
+    style:feature=>({color:colors[feature.properties?.levelName] || '#64748b',weight:5,opacity:.9}),
+    onEachFeature:(feature,layer)=>{
+     const p=feature.properties||{};
+     const popup=document.createElement('div');
+     const title=document.createElement('strong');
+     title.textContent='Traffic: '+(p.levelName||'Unknown');
+     const detail=document.createElement('div');
+     detail.textContent='Current speed: '+(Number.isFinite(Number(p.speedKmh))?Number(p.speedKmh).toFixed(0)+' km/h':'Unavailable')+
+      ' · Usual speed: '+(Number.isFinite(Number(p.normalKmh))?Number(p.normalKmh).toFixed(0)+' km/h':'Unavailable')+
+      ' · Confidence: '+(p.confidence||'not stated');
+     popup.append(title,detail);
+     layer.bindPopup(popup);
+    }
+   }).addTo(map);
+   button.textContent='Hide traffic';
+   button.setAttribute('aria-pressed','true');
+   setStatus('Live traffic snapshot loaded · '+features.length+' road sections. It is a point-in-time reading, not continuous tracking.');
+  } catch(error) {
+   setStatus('Could not load live traffic: '+(error.message||'Provider request failed'));
+  } finally {
+   trafficBusy=false;
+   button.disabled=false;
+   if (!trafficLayer) {
+    button.textContent='Show traffic';
+    button.setAttribute('aria-pressed','false');
+   }
+  }
  });
  $('fullscreenMap').addEventListener('click',() => {
   const target = $('realRoute');
