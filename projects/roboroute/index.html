@@ -170,7 +170,29 @@
 #realRoute .leaflet-control-container{z-index:600}
 @media(min-width:800px){#realRoute.robo-map-shell{min-height:600px;display:grid;grid-template-columns:minmax(300px,390px) minmax(0,1fr);grid-template-rows:auto 1fr;overflow:hidden!important}#realRoute .robo-search-panel{grid-column:1;grid-row:1;padding:18px}#realRoute .robo-place-search{grid-column:1;margin:10px;align-self:start}#realRoute .robo-place-results{grid-column:1;align-self:start}#realRoute .robo-map-wrap{grid-column:2;grid-row:1 / span 2;min-height:600px}#realRoute #lagosMap{height:100%!important;min-height:600px!important}#realRoute .robo-bottom-sheet{grid-column:1;grid-row:2;max-height:100%;margin:0 10px 10px;border-radius:16px;overflow:auto}#realRoute .robo-bottom-sheet.expanded{max-height:100%}}
 @media(max-width:400px){.robo-search-panel{padding:11px}.robo-route-field{grid-template-columns:10px 34px 1fr;padding:8px}.robo-route-field input{font-size:12px}.robo-mode{padding:8px 11px}.robo-fare-toggle{font-size:10px}}
-</style></head>
+</style>
+<style>
+/* Map-first stacking and readable route instructions */
+#realRoute.robo-map-shell{display:flex!important;flex-direction:column!important;overflow:visible!important;min-height:0!important}
+#realRoute .robo-search-panel{order:0;position:relative!important}
+#realRoute .robo-place-search{order:1}
+#realRoute .robo-place-results{order:2}
+#realRoute .robo-map-wrap{order:3;width:100%;position:relative}
+#realRoute #lagosMap{height:clamp(300px,52svh,620px)!important;min-height:300px!important}
+#realRoute .robo-bottom-sheet{order:4;margin:0!important;max-height:none!important;height:auto!important;overflow:visible!important;background:#fff!important;color:#183246!important;border-radius:0 0 20px 20px!important;box-shadow:0 8px 26px #102b4414!important;padding:18px 16px 22px!important}
+#realRoute .robo-bottom-sheet.expanded{max-height:none!important}
+#realRoute .robo-sheet-head h3,#realRoute #roboJourneyResults h3{color:#17364c!important}
+#realRoute .robo-empty,#realRoute .robo-route-status,#realRoute #roboJourneyResults p{color:#526b7d!important;background:transparent!important}
+#realRoute .robo-route-steps{color:#19384d!important}
+#realRoute .robo-route-steps .tool-item{background:#f5f8fa!important;color:#183449!important;border:1px solid #dce6ed!important;box-shadow:none!important}
+#realRoute .robo-route-steps .tool-item b{color:#183449!important;display:block!important;font-size:13px!important;line-height:1.5!important}
+#realRoute .robo-route-steps .tool-item small{color:#526b7d!important;display:block!important;margin-top:5px!important;line-height:1.4!important}
+#realRoute .robo-sheet-handle{display:none!important}
+#realRoute .robo-expand{display:none!important}
+#realRoute .robo-map-legend{color:#334d60!important;background:#fff!important}
+@media(min-width:800px){#realRoute.robo-map-shell{display:flex!important;flex-direction:column!important}#realRoute .robo-map-wrap{width:100%!important}#realRoute #lagosMap{height:560px!important;min-height:560px!important}}
+</style>
+</head>
   <body>
     <nav class="top" aria-label="Main navigation"><a class="brand" href="../../index.html" aria-label="Portfolio Labs home">MLI <span>/ LABS</span></a><button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><span></span><span></span><span></span></button><div class="nav-links" id="site-menu"><p class="menu-heading">CHOOSE A PROJECT</p><a href="../../projects/index.html">All projects</a><a href="../../projects/flowstate/index.html">FlowState</a><a href="../../projects/datalens/index.html">DataLens</a><a href="../../projects/promptlab/index.html">PromptLab</a><a href="../../projects/roboroute/index.html">RoboRoute</a><a href="../../projects/budgetboard/index.html">BudgetBoard</a><a href="../../projects/studykit/index.html">StudyKit</a><a href="../../projects/cvstudio/index.html">CV Studio</a><a href="../../projects/habittrack/index.html">HabitTrack</a><a href="../../code-projects/index.html">C++ & C# · Python · TypeScript · SQL</a><div class="menu-secondary"><a href="../../install.html">Install</a><a href="../../privacy.html">Privacy</a><a href="https://tunrayo-dev.github.io/linda-dev/">About the creator</a></div><button id="installApp" class="install-btn" type="button" hidden>Install app</button></div></nav>
     <main class="wrap">
