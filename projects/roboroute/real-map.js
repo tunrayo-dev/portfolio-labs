@@ -1,4 +1,5 @@
 /* Real-world RoboRoute map bootstrap. Journey logic lives in enhanced-routing.js. */
+const $ = id => document.getElementById(id);
 // Nationwide route explorer. Base layers are user-selectable; traffic is not represented without a live data provider.
 if(window.L&&$('lagosMap')){
  const nigeriaBounds=L.latLngBounds([[4.2,2.6],[13.9,14.7]]);
