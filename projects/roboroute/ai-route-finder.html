@@ -1,0 +1,203 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#17212b"><title>AI Route Finder — RoboRoute</title><link rel="stylesheet" href="../../assets/project.css"><link rel="stylesheet" href="../../assets/tech-theme.css"><link rel="stylesheet" href="../../assets/product-sidebar.css"><link rel="stylesheet" href="../../assets/product-visuals.css"><link rel="stylesheet" href="../../assets/design-system.css"><style>
+.sim {
+  display:grid;
+  grid-template-columns:1fr 250px;
+  gap:16px
+}
+.board {
+  display:grid;
+  grid-template-columns:repeat(14,1fr);
+  gap:3px;
+  aspect-ratio:1;
+  width:100%;
+  max-width:590px;
+  margin:auto
+}
+.cell {
+  border:1px solid #e0e8ed;
+  border-radius:3px;
+  background:#f9fbfc;
+  cursor:pointer;
+  transition:background .1s
+}
+.cell.wall {
+  background:#344b5d;
+  border-color:#344b5d
+}
+.cell.start {
+  background:#a7d5bc;
+  border-color:#79b593
+}
+.cell.end {
+  background:#f1d4a4;
+  border-color:#e2b56e
+}
+.cell.path {
+  background:#b4d4ea;
+  border-color:#95bed9
+}
+.cell.visited {
+  background:#e5edf4
+}
+.cell:hover {
+  border-color:#7198b5
+}
+.controls {
+  display:grid;
+  gap:10px;
+  align-content:start
+}
+.stats {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px
+}
+.stat {
+  background:#f3f6f8;
+  border-radius:9px;
+  padding:12px
+}
+.stat label {
+  font:10px 'DM Mono';
+  color:#788690
+}
+.stat b {
+  font-size:22px;
+  display:block;
+  margin-top:6px
+}
+.legend {
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+  font:10px 'DM Mono';
+  color:#74818c;
+  margin-top:14px
+}
+.legend span {
+  display:flex;
+  gap:6px;
+  align-items:center
+}
+.swatch {
+  width:12px;
+  height:12px;
+  border-radius:3px;
+  display:inline-block
+}
+.swatch.start {
+  background:#a7d5bc
+}
+.swatch.end {
+  background:#f1d4a4
+}
+.swatch.wall {
+  background:#344b5d
+}
+.swatch.path {
+  background:#b4d4ea
+}
+@media(max-width:750px) {
+  .sim {
+    grid-template-columns:1fr
+  }
+  .board {
+    gap:2px
+  }
+  .controls {
+    grid-template-columns:1fr 1fr
+  }
+  .controls .panel {
+    grid-column:1/-1
+  }
+}
+    .ai-page-intro{margin:12px 0 20px}.ai-page-intro a{color:#176c58;font-weight:700;text-decoration:none}@media(max-width:750px){.sim{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}.controls .panel{grid-column:1/-1}}</style><script src="../../assets/product-suite.js" defer></script><script src="../../assets/product-sidebar.js" defer></script><script src="../../assets/theme-sync.js" defer></script></head><body><nav class="top" aria-label="Main navigation"><a class="brand" href="../../index.html">MLI <span>/ LABS</span></a><button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><span></span><span></span><span></span></button><div class="nav-links" id="site-menu"><p class="menu-heading">CHOOSE A PROJECT</p><a href="../../projects/index.html">All projects</a><a href="../../projects/flowstate/index.html">FlowState</a><a href="../../projects/datalens/index.html">DataLens</a><a href="../../projects/promptlab/index.html">PromptLab</a><a href="index.html">RoboRoute · Real map</a><a href="ai-route-finder.html">AI Route Finder</a><a href="../../projects/budgetboard/index.html">BudgetBoard</a><a href="../../projects/studykit/index.html">StudyKit</a><a href="../../projects/cvstudio/index.html">CV Studio</a><a href="../../projects/habittrack/index.html">HabitTrack</a><a href="../../code-projects/index.html">C++ & C# · Python · TypeScript · SQL</a><div class="menu-secondary"><a href="../../install.html">Install</a><a href="../../privacy.html">Privacy</a><a href="https://tunrayo-dev.github.io/linda-dev/">About the creator</a></div></div></nav><main class="wrap"><header class="hero"><div><div class="eyebrow">PATHFINDING · ALGORITHM LAB</div><h1>AI Route Finder</h1><p>Experiment with pathfinding algorithms, obstacles and route efficiency on a grid.</p></div><span class="badge">INTERACTIVE SIMULATION</span></header><p class="ai-page-intro"><a href="index.html">← Back to real-world navigation</a></p><header class="hero">
+        <div>
+          <div class="eyebrow">PATHFINDING · ALGORITHMS</div>
+          <h1>
+            RoboRoute
+          </h1>
+          <p>Explore how search algorithms navigate a grid. Add obstacles, run a simulation and compare the routes they discover.</p>
+        </div>
+        <span class="badge">INTERACTIVE SIMULATION</span>
+      </header>
+      <div class="sim">
+        <section class="panel">
+          <div id="board" class="board">
+          </div>
+          <div class="legend">
+            <span>
+              <i class="swatch start">
+              </i>
+              START
+            </span>
+            <span>
+              <i class="swatch end">
+              </i>
+              GOAL
+            </span>
+            <span>
+              <i class="swatch wall">
+              </i>
+              OBSTACLE
+            </span>
+            <span>
+              <i class="swatch path">
+              </i>
+              ROUTE
+            </span>
+          </div>
+        </section>
+        <aside class="controls">
+          <section class="panel">
+            <h2>
+              Controls
+            </h2>
+            <p class="muted">Choose an algorithm, adjust the animation speed, then run the simulation. Each tile has equal movement cost in this version.</p><label class="label" for="algorithm">ALGORITHM</label><select id="algorithm" class="input"><option value="bfs">Breadth-first search (BFS)</option><option value="dijkstra">Dijkstra</option><option value="astar">A* search</option></select><label class="label" for="speed">ANIMATION SPEED</label><input id="speed" class="input" type="range" min="1" max="10" value="6"><div class="btnrow"><button class="btn alt" id="saveMap">Export map</button><label class="btn alt" for="loadMap" style="cursor:pointer">Import map</label><input id="loadMap" type="file" accept=".json,application/json" hidden></div>
+            <button class="btn" id="solve" style="width:100%">
+              Find route →
+            </button>
+            <button class="btn alt" id="random" style="width:100%;margin-top:8px">
+              Random obstacles
+            </button>
+            <button class="btn alt" id="compare">Compare algorithms</button>
+            <button class="btn alt" id="clear" style="width:100%;margin-top:8px">
+              Clear board
+            </button>
+          </section>
+          <section class="panel">
+            <h3>
+              Simulation
+            </h3>
+            <div class="stats">
+              <div class="stat">
+                <label>
+                  ROUTE LENGTH
+                </label>
+                <b id="length">
+                  —
+                </b>
+              </div>
+              <div class="stat">
+                <label>
+                  CELLS VISITED
+                </label>
+                <b id="visited">
+                  —
+                </b>
+              </div>
+            </div>
+            <p class="muted" id="status" style="margin:12px 0 0">
+              Ready. Add obstacles or find a route.
+            </p>
+          </section>
+          <section class="panel">
+            <h3>
+              How it works
+            </h3>
+            <p class="muted">
+              Breadth-first search explores neighboring cells until it reaches the goal. Since every move has the same cost, the first route found is a shortest path.
+            </p>
+          </section>
+        </aside>
+      </div></main><footer class="site-footer"><div class="footer-main"><div class="footer-brand"><a class="brand" href="../../index.html">MLI <span>/ LABS</span></a><p>Useful digital tools, thoughtful experiments and practical projects — built to make everyday work a little easier.</p><a class="footer-email" href="mailto:motunrayoidowu57@gmail.com">Email me ↗</a></div><div class="footer-col"><strong>Explore</strong><a href="../../projects/index.html">All projects</a><a href="../../code-projects/index.html">Code projects</a><a href="../../install.html">Install on your device</a><a href="../../privacy.html">Privacy notes</a></div></div><div class="footer-bottom"><span>Created by <strong>Motunrayo Linda Idowu</strong>.</span><span>© 2026 Portfolio Labs</span></div></footer><script src="../../assets/pwa.js"></script><script src="app.js"></script><script src="../../assets/site-shell.js" defer></script><script src="../../assets/account-link.js" defer></script><script src="../../assets/product-footer.js" defer></script></body></html>
