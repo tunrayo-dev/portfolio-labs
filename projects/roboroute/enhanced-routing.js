@@ -170,7 +170,7 @@
   const endpoint = fallbackEndpoint[mode];
   if (!endpoint) throw new Error(labels[mode] + ' routing needs the Nigerian route provider. Open “Connect Nigerian transport routes & fare data” and add a restricted browser key.');
   const coordinates = points.map(point => point.lon + ',' + point.lat).join(';');
-  const response = await fetch(endpoint + coordinates + '?overview=full&geometries=geojson&steps=true&alternatives=true');
+  const response = await fetch(endpoint + coordinates + '?overview=full&geometries=geojson&steps=true&alternatives=' + (points.length === 2 ? 'true' : 'false'));
   if (!response.ok) throw new Error(labels[mode] + ' route service is temporarily unavailable. Please try again later.');
   const data = await response.json();
   if (data.code !== 'Ok' || !data.routes?.length) throw new Error('No ' + labels[mode].toLowerCase() + ' route was found between these places.');
@@ -212,7 +212,7 @@
  const saveRecent = (from,to,mode,distance) => {
   try {
    const list = JSON.parse(localStorage.getItem('roboRecentJourneys') || '[]');
-   list.unshift({from,to,mode:labels[mode],distance,when:new Date().toLocaleString()});
+   list.unshift({from,to,mode:labels[mode],modeKey:mode,distance,when:new Date().toLocaleString()});
    localStorage.setItem('roboRecentJourneys',JSON.stringify(list.slice(0,12)));
   } catch (error) {}
  };
@@ -252,8 +252,21 @@
   const trafficNote = route.speedSource === 'live' ? ' Live traffic observations were used.' :
    route.speedSource === 'typical' ? ' Typical traffic patterns were used; this is not live traffic.' :
    ' Live traffic was not available for this route.';
-  note.textContent = speedSource + fareNote + trafficNote;
+  note.textContent = speedSource + fareNote + trafficNote + (route.fallbackNotice ? ' ' + route.fallbackNotice : '');
   box.append(note);
+  if (Array.isArray(route.legs) && route.legs.length > 1) {
+   const legHeading = document.createElement('h4');
+   legHeading.textContent = 'Journey by leg';
+   box.append(legHeading);
+   route.legs.forEach((leg,index) => {
+    const row = document.createElement('p');
+    const legDistance = leg.distanceM ?? leg.distance ?? 0;
+    const legDuration = leg.durationS ?? leg.duration ?? 0;
+    row.textContent = 'Leg ' + (index + 1) + ' · ' + (activePoints[index]?.label || 'Stop ' + index) + ' → ' +
+     (activePoints[index + 1]?.label || 'Next stop') + ' · ' + formatDistance(legDistance) + ' · ' + formatTime(legDuration);
+    box.append(row);
+   });
+  }
   const actions = document.createElement('div');
   actions.className = 'robo-journey-tools';
   addButton(actions,'Save journey','',() => {
@@ -334,7 +347,18 @@
    const fields = [{id:'routeFrom',value:from},...stopValues.map(item => ({id:'stop-' + item.id,value:item.value})),{id:'routeTo',value:to}];
    const points = [];
    for (const field of fields) points.push(await resolvePlace(field.id,field.value));
-   const routes = providerKey() ? await requestNways(points,activeMode) : await requestOpenRoute(points,activeMode);
+   let routes;
+   if (providerKey()) {
+    try {
+     routes = await requestNways(points,activeMode);
+    } catch (providerError) {
+     if (!fallbackEndpoint[activeMode]) throw providerError;
+     routes = await requestOpenRoute(points,activeMode);
+     routes.forEach(route => {route.fallbackNotice = 'Nigeria-specific routing was unavailable, so this route uses OpenStreetMap. Live traffic and provider fares are not included.';});
+    }
+   } else {
+    routes = await requestOpenRoute(points,activeMode);
+   }
    if (!routes || !routes.length) throw new Error('No route was returned.');
    activePoints = points;
    activeRoutes = routes;
@@ -523,5 +547,15 @@
  const params = new URLSearchParams(location.search);
  if (params.get('from')) $('routeFrom').value = params.get('from');
  if (params.get('to')) $('routeTo').value = params.get('to');
+ const requestedMode = params.get('mode');
+ if (requestedMode && Object.prototype.hasOwnProperty.call(labels,requestedMode)) {
+  activeMode = requestedMode;
+  document.querySelectorAll('.robo-mode').forEach(button => {
+   const selected = button.dataset.mode === activeMode;
+   button.classList.toggle('active',selected);
+   button.setAttribute('aria-pressed',String(selected));
+  });
+  $('roboSheetEyebrow').textContent = labels[activeMode].toUpperCase() + ' SELECTED';
+ }
  setTimeout(() => map.invalidateSize(),250);
 })();
