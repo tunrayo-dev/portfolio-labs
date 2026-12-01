@@ -6,7 +6,7 @@
  if (!map || !window.L) return;
  window.roboRouteEnhanced = true;
 
- const labels = {drive:'Driving',cab:'Cab',walk:'Walking',bike:'Cycling',okada:'Okada',keke:'Keke',bus:'Bus / Danfo'};
+ const labels = {drive:'Driving',cab:'Cab',walk:'Walk / Leg',bike:'Cycling',okada:'Okada',keke:'Keke',bus:'Bus / Danfo'};
  const providerMode = {drive:'drive',cab:'drive',walk:'walk',bike:'bicycle',okada:'okada',keke:'keke',bus:'danfo'};
  const fareModes = {cab:['taxi','ridehail','shared_taxi'],okada:['okada'],keke:['keke'],bus:['bus']};
  const fallbackEndpoint = {
@@ -440,6 +440,17 @@
      $('routeTo').value = point.label;
      chosen.routeTo = {value:point.label,point};
      setStatus('Destination selected.');
+    });
+    addButton(actions,'Save place','',() => {
+     try {
+      const saved = JSON.parse(localStorage.getItem('roboSavedPlaces') || '[]');
+      const exists = saved.some(item => Number(item.lat).toFixed(5) === point.lat.toFixed(5) && Number(item.lon).toFixed(5) === point.lon.toFixed(5));
+      if (!exists) {
+       saved.unshift({name:point.properties.name || point.label,label:point.label,lat:point.lat,lon:point.lon});
+       localStorage.setItem('roboSavedPlaces',JSON.stringify(saved.slice(0,30)));
+      }
+      setStatus(exists ? 'This place is already saved on this device.' : 'Place saved on this device.');
+     } catch (error) { setStatus('This browser could not save the place.'); }
     });
     row.append(info,actions);
     list.append(row);
