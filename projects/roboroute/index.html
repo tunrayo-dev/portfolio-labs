@@ -29,6 +29,7 @@
     if(item.from)params.set('from',item.from);
     if(item.to)params.set('to',item.to);
     if(item.modeKey)params.set('mode',item.modeKey);
+    if(Array.isArray(item.stops))item.stops.forEach(function(stop){params.append('stop',stop)});
     return 'real-world-map.html?'+params.toString();
   }
   try{
