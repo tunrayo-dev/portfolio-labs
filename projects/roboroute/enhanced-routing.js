@@ -148,8 +148,8 @@
    destination:{lat:points[points.length-1].lat,lng:points[points.length-1].lon},
    intermediates:points.slice(1,-1).map(point => ({lat:point.lat,lng:point.lon})),
    mode:providerMode[mode],
-   alternatives:true,
-   routingPreference:'traffic_unaware',
+   alternatives:points.length === 2,
+   routingPreference:$('trafficAware')?.checked ? 'traffic_aware' : 'traffic_unaware',
    fares:true,
    lang:'en'
   };
@@ -225,7 +225,10 @@
   const fare = fareOf(route);
   const stats = document.createElement('div');
   stats.className = 'stats';
-  const fareValue = fare ? '₦' + fmt(fare.low) + ' – ₦' + fmt(fare.high) : (['cab','okada','keke','bus'].includes(activeMode) ? 'Not available' : 'Not applicable');
+  const fareCurrency = fare?.currency === 'NGN' || !fare?.currency ? '₦' : fare.currency + ' ';
+  const fareValue = fare ? (fare.text || fareCurrency + fmt(fare.low) + ' – ' + fareCurrency + fmt(fare.high)) +
+   (Number.isFinite(Number(fare.typical)) ? ' · typical ' + fareCurrency + fmt(fare.typical) : '') :
+   (['cab','okada','keke','bus'].includes(activeMode) ? 'Not available' : 'Not applicable');
   const values = [
    ['DISTANCE',formatDistance(distanceOf(route))],
    [labels[activeMode].toUpperCase() + ' TIME',formatTime(durationOf(route))],
@@ -246,7 +249,10 @@
   const note = document.createElement('p');
   const speedSource = route.speedSource ? ' Route-time source: ' + route.speedSource + '.' : ' Route time is supplied by the selected OpenStreetMap routing service.';
   const fareNote = fare ? ' Fare is a provider estimate, not a booking or fixed operator quote.' : (['cab','okada','keke','bus'].includes(activeMode) ? ' Fare data was not returned. Connect the Nigerian route provider for fare estimates; no price has been invented.' : '');
-  note.textContent = speedSource + fareNote + ' Live traffic is not included in this calculation.';
+  const trafficNote = route.speedSource === 'live' ? ' Live traffic observations were used.' :
+   route.speedSource === 'typical' ? ' Typical traffic patterns were used; this is not live traffic.' :
+   ' Live traffic was not available for this route.';
+  note.textContent = speedSource + fareNote + trafficNote;
   box.append(note);
   const actions = document.createElement('div');
   actions.className = 'robo-journey-tools';
@@ -259,13 +265,22 @@
    } catch (error) { setStatus('This browser could not save the journey.'); }
   });
   addButton(actions,'Share','',() => {
+   const shareUrl = new URL(window.location.href);
+   shareUrl.searchParams.set('from',$('routeFrom').value);
+   shareUrl.searchParams.set('to',$('routeTo').value);
+   shareUrl.searchParams.set('mode',activeMode);
    const text = $('routeFrom').value + ' → ' + $('routeTo').value + ' (' + labels[activeMode] + ')';
-   if (navigator.share) navigator.share({title:'RoboRoute journey',text}).catch(() => {});
-   else if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(() => setStatus('Journey copied to clipboard.')).catch(() => setStatus('Could not copy this journey.'));
+   if (navigator.share) navigator.share({title:'RoboRoute journey',text,url:shareUrl.toString()}).catch(() => {});
+   else if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text + '\\n' + shareUrl.toString()).then(() => setStatus('Journey link copied to clipboard.')).catch(() => setStatus('Could not copy this journey.'));
    else setStatus('Sharing is not supported in this browser.');
   });
   const external = document.createElement('a');
-  external.href = 'https://www.google.com/maps/dir/?api=1&origin=' + encodeURIComponent($('routeFrom').value) + '&destination=' + encodeURIComponent($('routeTo').value);
+  const mapsMode = activeMode === 'walk' ? 'walking' : activeMode === 'bike' ? 'bicycling' : 'driving';
+  const waypoints = stops.map(stop => stop.value.trim()).filter(Boolean);
+  external.href = 'https://www.google.com/maps/dir/?api=1&origin=' + encodeURIComponent($('routeFrom').value) +
+   '&destination=' + encodeURIComponent($('routeTo').value) +
+   (waypoints.length ? '&waypoints=' + encodeURIComponent(waypoints.join('|')) : '') +
+   '&travelmode=' + mapsMode;
   external.target = '_blank';
   external.rel = 'noopener noreferrer';
   external.textContent = 'Open in Maps ↗';
@@ -316,7 +331,7 @@
   $('locationResults').replaceChildren();
   setStatus('Checking each place and calculating your ' + labels[activeMode].toLowerCase() + ' route…');
   try {
-   const fields = [{id:'routeFrom',value:from},{id:'routeTo',value:to},...stopValues.map(item => ({id:'stop-' + item.id,value:item.value}))];
+   const fields = [{id:'routeFrom',value:from},...stopValues.map(item => ({id:'stop-' + item.id,value:item.value})),{id:'routeTo',value:to}];
    const points = [];
    for (const field of fields) points.push(await resolvePlace(field.id,field.value));
    const routes = providerKey() ? await requestNways(points,activeMode) : await requestOpenRoute(points,activeMode);
@@ -461,20 +476,24 @@
  $('placeSearch').addEventListener('keydown',event => {
   if (event.key === 'Enter') {event.preventDefault();searchPlaces();}
  });
- const locate = () => {
+ const locate = (setOrigin) => {
   if (!navigator.geolocation) {setStatus('Location access is not available in this browser.');return;}
   setStatus('Finding your location…');
   navigator.geolocation.getCurrentPosition(position => {
    const point = {lat:position.coords.latitude,lon:position.coords.longitude,label:'My current location'};
-   $('routeFrom').value = point.label;
-   chosen.routeFrom = {value:point.label,point};
+   if (setOrigin) {
+    $('routeFrom').value = point.label;
+    chosen.routeFrom = {value:point.label,point};
+    setStatus('Your current location is set as the starting point.');
+   } else {
+    setStatus('Map centred on your current location.');
+   }
    map.setView([point.lat,point.lon],16);
    placeMarkers.push(L.marker([point.lat,point.lon]).addTo(map).bindPopup('Your current location').openPopup());
-   setStatus('Your location is set as the starting point.');
-  },() => setStatus('Location permission was not granted. You can type your starting point instead.'),{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
+  },() => setStatus('Location permission was not granted. You can enter your starting point instead.'),{enableHighAccuracy:true,timeout:12000,maximumAge:60000});
  };
- $('useMyLocation').addEventListener('click',locate);
- $('locateMe').addEventListener('click',locate);
+ $('useMyLocation').addEventListener('click',() => locate(true));
+ $('locateMe').addEventListener('click',() => locate(false));
  $('recenterMap').addEventListener('click',() => {
   if (routeLayer && routeLayer.getBounds().isValid()) map.fitBounds(routeLayer.getBounds(),{padding:[36,36]});
   else map.setView([6.5244,3.3792],11);
