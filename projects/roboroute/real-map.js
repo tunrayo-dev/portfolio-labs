@@ -2,8 +2,18 @@
 (() => {
  'use strict';
  const $ = id => document.getElementById(id);
- if (!window.L || !$('lagosMap')) return;
- const map = window.roboRouteMap = L.map('lagosMap',{scrollWheelZoom:true,zoomControl:true}).fitBounds([[4.2,2.6],[13.9,14.7]]);
+ if (!$('lagosMap')) return;
+ if (!window.L) {
+  $('lagosMap').innerHTML='<div style="padding:24px;color:#334155;font:14px system-ui">The map library could not load. Check your internet connection and reload this page.</div>';
+  return;
+ }
+ let map;
+ try {
+  map = window.roboRouteMap = L.map('lagosMap',{scrollWheelZoom:true,zoomControl:true}).setView([6.5244,3.3792],11);
+ } catch(error) {
+  $('lagosMap').innerHTML='<div style="padding:24px;color:#334155;font:14px system-ui">Map initialization failed. Reload the page or try another browser.</div>';
+  return;
+ }
  const standard = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
   maxZoom:19,attribution:'&copy; OpenStreetMap contributors'
  });
