@@ -359,6 +359,8 @@
    note.append(document.createElement('br'),link);
   }
   box.append(note);
+  const approximatePoints=activePoints.filter(point=>isAreaFeature({properties:point.properties||{}}));
+  if(approximatePoints.length){const precision=document.createElement('p');precision.className='robo-empty';precision.textContent='Area-level match: '+approximatePoints.map(point=>point.label).join('; ')+'. For a more precise door-to-door route, enter a street, building number, estate, or named landmark.';box.append(precision);}
   if (Array.isArray(route.legs) && route.legs.length > 1) {
    const legHeading = document.createElement('h4');
    legHeading.textContent = 'Journey by leg';
