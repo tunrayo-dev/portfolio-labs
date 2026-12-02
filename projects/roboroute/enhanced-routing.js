@@ -197,8 +197,7 @@
    lang:'en'
   };
   const response = await fetch('https://nways.ng/maps/v1/routes/compute',{
-   method:'POST',   headers:{'Content-Type':'application/json','X-NWays-Api-Key':providerKey()},
-   body:JSON.stringify(body)
+   method:'POST',   headers:{'Content-Type':'application/json','X-NWays-Api-Key':providerKey()},   body:JSON.stringify(body)
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
@@ -207,6 +206,19 @@
   }
   if (!Array.isArray(data.routes) || !data.routes.length) throw new Error('The Nigerian route provider did not return a route for these places.');
   return data.routes.map(route => ({...route,distance:route.distanceM,duration:route.durationS}));
+ };
+ const requestMapboxTraffic = async points => {
+  const token = document.querySelector('meta[name="mapbox-public-token"]')?.content?.trim();
+  if (!token) return null;
+  const coordinates = points.map(point => point.lon + ',' + point.lat).join(';');
+  const url = 'https://api.mapbox.com/directions/v5/mapbox/driving-traffic/' + coordinates +
+   '?alternatives=true&steps=true&geometries=geojson&overview=full&annotations=congestion,duration,distance&language=en&access_token=' + encodeURIComponent(token);
+  const response = await fetch(url,{headers:{Accept:'application/json'}});
+  const data = await response.json().catch(()=>({}));
+  if (!response.ok || data.code !== 'Ok' || !Array.isArray(data.routes) || !data.routes.length) {
+   throw new Error(data.message || 'Traffic-aware directions are temporarily unavailable.');
+  }
+  return data.routes.map(route=>({...route,distanceM:route.distance,durationS:route.duration,speedSource:'traffic-aware'}));
  };
  const requestOpenRoute = async (points,mode) => {  const endpoint = fallbackEndpoint[mode];  if (!endpoint) throw new Error(labels[mode] + ' routing needs the Nigerian route provider. Open “Connect Nigerian transport routes & fare data” and add a restricted browser key.');  const coordinates = points.map(point => point.lon + ',' + point.lat).join(';');
   const suffix = coordinates + '?overview=full&geometries=geojson&steps=true&alternatives=' + (points.length === 2 ? 'true' : 'false');
@@ -225,7 +237,21 @@
   }  throw new Error(labels[mode] + ' directions could not be loaded. ' + (lastError?.message || 'Please check your connection and try again.')); };
  const drawRoute = route => {
   if (routeLayer) map.removeLayer(routeLayer);
-  routeLayer = L.geoJSON(route.geometry,{style:{color:'#176d59',weight:6,opacity:.92}}).addTo(map);
+  const coordinates = route.geometry?.coordinates || [];
+  const congestion = route.legs?.flatMap(leg => leg.annotation?.congestion || []) || [];
+  if (coordinates.length > 1 && congestion.length) {
+   const colors = {low:'#15966b',moderate:'#e0a52b',heavy:'#df7438',severe:'#bd3542'};
+   const segments = L.featureGroup();
+   for (let i=0;i<coordinates.length-1;i++) {
+    const level = congestion[i] || 'unknown';
+    L.polyline([[coordinates[i][1],coordinates[i][0]],[coordinates[i+1][1],coordinates[i+1][0]]],{
+     color:colors[level] || '#176d59',weight:6,opacity:.94
+    }).addTo(segments);
+   }
+   routeLayer = segments.addTo(map);
+  } else {
+   routeLayer = L.geoJSON(route.geometry,{style:{color:'#176d59',weight:6,opacity:.92}}).addTo(map);
+  }
   const bounds = routeLayer.getBounds();
   if (bounds.isValid()) map.fitBounds(bounds,{padding:[36,36]});
  };
@@ -301,7 +327,7 @@
   const fareNote = fare ? ' Fare is a provider estimate, not a booking or fixed operator quote.' :
    fareGuide ? ' This is a broad published Lagos fare guide, not a route-specific quote; actual fares vary by distance, operator, traffic and negotiation. Confirm before travelling.' :
    ' Fare data was not returned. Connect a supported Nigerian fare provider to show a route-specific estimate.';
-  const trafficNote = route.speedSource === 'live' ? ' Live traffic observations were used.' :
+  const trafficNote = route.speedSource === 'traffic-aware' ? ' Traffic-aware estimates are shown; live observations may not be available on every road.' : route.speedSource === 'live' ? ' Live traffic observations were used.' :
    route.speedSource === 'typical' ? ' Typical traffic patterns were used; this is not live traffic.' :
    ' Live traffic was not available for this route.';
   const modeNote = '';
@@ -397,8 +423,7 @@
   const from = $('routeFrom').value.trim();
   const to = $('routeTo').value.trim();
   const stopValues = stops.filter(item => item.value.trim());  if (!from || !to) {setStatus('Enter both a starting point and a destination.');return;}
-  if (stopValues.length > 25) {setStatus('A route can include up to 25 stops.');return;}
-  const button = $('routeSearch');
+  if (stopValues.length > 25) {setStatus('A route can include up to 25 stops.');return;}  const button = $('routeSearch');
   button.disabled = true;
   $('routeSteps').replaceChildren();
   $('routeAlternatives').replaceChildren();
@@ -414,11 +439,19 @@
     try {
      routes = await requestNways(points,activeMode);
     } catch (providerError) {
-     if (!fallbackEndpoint[activeMode]) throw providerError;
-     routes = await requestOpenRoute(points,activeMode);     routes.forEach(route => {route.fallbackNotice = 'Nigeria-specific routing was unavailable, so this route uses OpenStreetMap road data. Live traffic is not included.';});
+     routes = await requestOpenRoute(points,activeMode);
+     routes.forEach(route => {route.fallbackNotice = 'Nigeria-specific routing was unavailable. This is a road-network fallback, not a verified transit itinerary or fare quote.';});
+    }
+   } else if (activeMode === 'drive' && document.querySelector('meta[name="mapbox-public-token"]')?.content?.trim()) {
+    try {
+     routes = await requestMapboxTraffic(points);
+    } catch (trafficError) {
+     routes = await requestOpenRoute(points,activeMode);
+     routes.forEach(route=>{route.fallbackNotice='Traffic-aware routing was unavailable, so standard road directions are shown instead.';});
     }
    } else {
-    routes = await requestOpenRoute(points,activeMode);   }
+    routes = await requestOpenRoute(points,activeMode);
+   }
    if (!routes || !routes.length) throw new Error('No route was returned.');   activePoints = points;
    activeRoutes = routes;
    activeRouteIndex = 0;
@@ -597,8 +630,7 @@
   else map.setView([6.5244,3.3792],11);
  }); $('toggleTraffic').addEventListener('click',async () => {
   const button = $('toggleTraffic');
-  if (trafficLayer) {
-   map.removeLayer(trafficLayer);
+  if (trafficLayer) {   map.removeLayer(trafficLayer);
    trafficLayer = null;
    button.textContent = 'Show traffic';
    button.setAttribute('aria-pressed','false');
