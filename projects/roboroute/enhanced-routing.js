@@ -282,8 +282,10 @@
    throw new Error('The route could not be drawn because the start and destination coordinates are missing.');
   }
   routeLayer=L.featureGroup(layers).addTo(map);
+  if(typeof routeLayer.bringToFront==='function')routeLayer.bringToFront();
   const bounds=routeLayer.getBounds();
   if(bounds.isValid())map.fitBounds(bounds,{padding:[48,48],maxZoom:16});
+  map.invalidateSize(true);
  };
  const renderSteps = route => {  const wrap = $('routeSteps');
   wrap.replaceChildren();
@@ -437,8 +439,11 @@
   clearRouteLayers();
   drawRoute(route);
   markerLayers = activePoints.map((point,i) => {
-   const label = i === 0 ? 'Start' : i === activePoints.length - 1 ? 'Destination' : 'Stop ' + i;
-   return L.marker([point.lat,point.lon]).addTo(map).bindPopup(label + ': ' + point.label);
+   const isStart=i===0,isEnd=i===activePoints.length-1;
+   const label=isStart?'Start':isEnd?'Destination':'Stop '+i;
+   const color=isStart?'#16a36a':isEnd?'#e65353':'#e6a329';
+   const icon=L.divIcon({className:'robo-location-pin-wrap',html:'<span style="display:block;width:22px;height:22px;border:3px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:'+color+';box-shadow:0 2px 8px #102b4466"></span>',iconSize:[28,28],iconAnchor:[14,26],popupAnchor:[0,-24]});
+   return L.marker([point.lat,point.lon],{icon,zIndexOffset:isStart||isEnd?1000:500}).addTo(map).bindPopup('<b>'+label+'</b><br>'+point.label);
   });
   renderSummary(route);
   renderSteps(route);
