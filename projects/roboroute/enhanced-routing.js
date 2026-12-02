@@ -49,7 +49,8 @@
   return (route.fares || []).find(item => accepted.includes(String(item.mode || '').toLowerCase())) || null;
  };
  const durationForMode = route => Number(durationOf(route));
- const setStatus = message => { $('routeStatus').textContent = message; };
+ const setStatus = message => { const node=$('routeStatus'); node.textContent=message; node.classList.remove('is-loading'); node.removeAttribute('aria-busy'); };
+ const setLoadingStatus = message => { const node=$('routeStatus'); node.classList.add('is-loading'); node.setAttribute('aria-busy','true'); node.replaceChildren(); const spinner=document.createElement('span'); spinner.className='robo-inline-spinner'; spinner.setAttribute('aria-hidden','true'); const label=document.createElement('span'); label.textContent=message; node.append(spinner,label); };
  const addButton = (parent,label,className,handler) => {
   const button = document.createElement('button');
   button.type = 'button';
@@ -420,7 +421,11 @@
   const to = $('routeTo').value.trim();
   const stopValues = stops.filter(item => item.value.trim());  if (!from || !to) {setStatus('Enter both a starting point and a destination.');return;}
   if (stopValues.length > 25) {setStatus('A route can include up to 25 stops.');return;}  const button = $('routeSearch');
+  const originalButtonLabel=button.textContent;
   button.disabled = true;
+  button.classList.add('is-loading');
+  button.setAttribute('aria-busy','true');
+  button.innerHTML='<span class="robo-button-spinner" aria-hidden="true"></span><span>Finding route…</span>';
   $('routeSteps').replaceChildren();
   $('routeAlternatives').replaceChildren();
   $('roboJourneyResults').replaceChildren();
@@ -428,11 +433,12 @@
   clearRouteLayers();
   activeRoutes = [];
   activePoints = [];
-  setStatus('Finding the exact start and destination, then requesting turn-by-turn directions…');
+  setLoadingStatus('Finding your start and destination…');
   try {
    const fields = [{id:'routeFrom',value:from},...stopValues.map(item => ({id:'stop-' + item.id,value:item.value})),{id:'routeTo',value:to}];
    const points = [];
    for (const field of fields) points.push(await resolvePlace(field.id,field.value));
+   setLoadingStatus('Places found. Loading the best route and directions…');
    let routes;
    if (activeMode === 'bus') {
     if (!providerKey()) throw new Error('Public-transport itineraries are not connected yet. Add an approved N-Ways browser key to enable bus routes, stops, transfers and route-specific fares.');
@@ -466,6 +472,9 @@
    }
   } finally {
    button.disabled = false;
+   button.classList.remove('is-loading');
+   button.removeAttribute('aria-busy');
+   button.textContent=originalButtonLabel;
   }
  }; $('routeSearch').addEventListener('click',planRoute);
  $('routeClear').addEventListener('click',() => {
