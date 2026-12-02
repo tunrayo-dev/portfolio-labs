@@ -12,7 +12,7 @@
  const fallbackEndpoint = {
   drive:'https://routing.openstreetmap.de/routed-car/route/v1/driving/',
   walk:'https://routing.openstreetmap.de/routed-foot/route/v1/driving/',
-  bus:'https://routing.openstreetmap.de/routed-car/route/v1/driving/'
+  bus:null
  };
  const routeParams = new URLSearchParams(location.search);
  let activeMode = ['drive','walk','bus'].includes(routeParams.get('mode')) ? routeParams.get('mode') : 'drive';
@@ -220,7 +220,7 @@
  };
  const requestOpenRoute = async (points,mode) => {  const endpoint = fallbackEndpoint[mode];  if (!endpoint) throw new Error(labels[mode] + ' routing needs the Nigerian route provider. Open “Connect Nigerian transport routes & fare data” and add a restricted browser key.');  const coordinates = points.map(point => point.lon + ',' + point.lat).join(';');
   const suffix = coordinates + '?overview=full&geometries=geojson&steps=true&alternatives=' + (points.length === 2 ? 'true' : 'false');
-  const endpoints = mode === 'drive' || mode === 'bus' ? [endpoint,'https://router.project-osrm.org/route/v1/driving/'] : [endpoint];
+  const endpoints = mode === 'drive' ? [endpoint,'https://router.project-osrm.org/route/v1/driving/'] : [endpoint];
   let lastError;
   for (const base of endpoints) {
    try {
@@ -298,8 +298,7 @@
   const stats = document.createElement('div');
   stats.className = 'stats';
   const fareCurrency = fare?.currency === 'NGN' || !fare?.currency ? '₦' : fare.currency + ' ';
-  const fareGuide = activeMode === 'bus' ? '₦1,431 national average city-bus fare (NBS, May 2026)' :
-   activeMode === 'walk' ? 'No fare' : '';
+  const fareGuide = activeMode === 'walk' ? 'No fare' : '';
   const fareValue = fare ? (fare.text || fareCurrency + fmt(fare.low) + ' – ' + fareCurrency + fmt(fare.high)) +
    (Number.isFinite(Number(fare.typical)) ? ' · typical ' + fareCurrency + fmt(fare.typical) : '') :
    (fareGuide || (activeMode === 'drive' ? 'Fuel cost not calculated' : 'Not available'));
@@ -307,7 +306,7 @@
    ['DISTANCE',formatDistance(distanceOf(route))],
    [route.fallbackNotice ? 'ROAD TIME REFERENCE' : labels[activeMode].toUpperCase() + ' TIME',formatTime(journeySeconds)],
    [route.fallbackNotice ? 'ROAD ARRIVAL REF.' : 'ARRIVAL (EST.)',new Date(Date.now() + journeySeconds*1000).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})],
-   [activeMode === 'bus' && !fare ? 'FARE REFERENCE' : 'FARE',fareValue]
+   ['FARE',fareValue]
   ];
   values.forEach(([label,value]) => {
    const item = document.createElement('div');
@@ -323,22 +322,13 @@
   const note = document.createElement('p');
   const speedSource = route.speedSource ? ' Route-time source: ' + route.speedSource + '.' : ' Route time is supplied by the selected OpenStreetMap routing service.';
   const fareNote = fare ? ' Fare is a provider estimate, not a booking or fixed operator quote.' :
-   fareGuide && activeMode === 'bus' ? ' Reference only: NBS national average per city-bus journey, not a route-specific or Lagos-only quote. Actual fares vary by route and operator.' :
+   activeMode === 'bus' ? ' Public-transport fare is unavailable until a supported Nigerian transit provider is connected.' :
    ' Fare data was not returned. Connect a supported Nigerian fare provider to show a route-specific estimate.';
   const trafficNote = route.speedSource === 'traffic-aware' ? ' Traffic-aware estimates are shown; live observations may not be available on every road.' : route.speedSource === 'live' ? ' Live traffic observations were used.' :
    route.speedSource === 'typical' ? ' Typical traffic patterns were used; this is not live traffic.' :
    ' Live traffic was not available for this route.';
   const modeNote = '';
   note.textContent = speedSource + fareNote + trafficNote + modeNote + (route.fallbackNotice ? ' ' + route.fallbackNotice : '');
-  if (activeMode === 'bus' && !fare) {
-   const source = document.createElement('a');
-   source.href = 'https://microdata.nigerianstat.gov.ng/index.php/catalog/161';
-   source.target = '_blank';
-   source.rel = 'noopener noreferrer';
-   source.textContent = 'NBS Transport Fare Watch source';
-   source.style.cssText = 'display:inline-block;margin:4px 0;font-size:10px;font-weight:700;color:#176c58';
-   note.append(document.createElement('br'),source);
-  }
   if (activeMode === 'bus' && activePoints.length >= 2) {
    const link = document.createElement('a');
    link.href = 'https://www.google.com/maps/dir/?api=1&origin=' + encodeURIComponent(activePoints[0].label) + '&destination=' + encodeURIComponent(activePoints[activePoints.length-1].label) + '&travelmode=transit';
@@ -440,12 +430,9 @@
    for (const field of fields) points.push(await resolvePlace(field.id,field.value));
    let routes;
    if (activeMode === 'bus') {
-    if (providerKey()) {
-     try { routes = await requestNways(points,activeMode); }
-     catch (providerError) { routes = await requestOpenRoute(points,activeMode); routes.forEach(route=>{route.fallbackNotice='Transit provider unavailable. This is a road-route reference only, not a bus itinerary.';}); }
-    } else {
-     routes = await requestOpenRoute(points,activeMode);
-    }
+    if (!providerKey()) throw new Error('Public-transport itineraries are not connected yet. Add an approved N-Ways browser key to enable bus routes, stops, transfers and route-specific fares.');
+    try { routes = await requestNways(points,activeMode); }
+    catch (providerError) { throw new Error('Public-transport directions could not be loaded: ' + providerError.message); }
    } else if (activeMode === 'drive' && document.querySelector('meta[name="mapbox-public-token"]')?.content?.trim()) {
     try {
      routes = await requestMapboxTraffic(points);
@@ -461,7 +448,17 @@
    activeRouteIndex = 0;
    showRoute(routes[0],0,true);
   } catch (error) {
-   if (!String(error.message).startsWith('Choose the correct match')) setStatus((error.message || 'Route planning failed') + ' If a place has multiple matches, select the correct address above and press Plan route again.');
+   if (!String(error.message).startsWith('Choose the correct match')) {
+    setStatus((error.message || 'Route planning failed') + ' If a place has multiple matches, select the correct address above and press Plan route again.');
+    if (activeMode === 'bus' && activePoints.length >= 0 && from && to) {
+     const link = document.createElement('a');
+     link.href = 'https://www.google.com/maps/dir/?api=1&origin=' + encodeURIComponent(from) + '&destination=' + encodeURIComponent(to) + '&travelmode=transit';
+     link.target = '_blank'; link.rel = 'noopener noreferrer';
+     link.textContent = ' Open public-transport directions in Google Maps ↗';
+     link.style.cssText = 'display:inline-block;margin:4px 0;font-size:11px;font-weight:750;color:#176c58';
+     $('routeStatus').append(link);
+    }
+   }
   } finally {
    button.disabled = false;
   }
