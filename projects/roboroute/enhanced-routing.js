@@ -79,30 +79,29 @@
  const photonCandidates = async query => {
   const cleaned = query.replace(/,?\s*nigeria\s*$/i,'').trim();
   if (!cleaned) return [];
-  // Search the exact user-entered address first, then try the Nigeria-qualified form.
-  // This gives house-number and street-name matches a better chance of being returned.
-  const queries = [cleaned, cleaned + ', Nigeria'];
+  // Keep Nigerian results and bias ambiguous searches towards Lagos, where this map opens.
+  // The country filter prevents similarly named places in other countries from appearing.
+  const params = new URLSearchParams({
+   q:cleaned,limit:'15',lang:'en',countrycode:'NG',
+   lat:'6.5244',lon:'3.3792',zoom:'12',location_bias_scale:'0.2'
+  });
+  const response = await fetch('https://photon.komoot.io/api/?' + params.toString(),{headers:{Accept:'application/json'}});
+  if (!response.ok) throw new Error('Nigerian address search is temporarily unavailable. Please try again.');
+  const data = await response.json();
   const seen = new Set();
-  const matches = [];
-  for (let index=0; index<queries.length; index++) {
-   const response = await fetch('https://photon.komoot.io/api/?limit=15&lang=en&q=' + encodeURIComponent(queries[index]),{headers:{Accept:'application/json'}});
-   if (!response.ok) {
-    if (index === queries.length-1 && !matches.length) throw new Error('Address search is temporarily unavailable. Please try again.');
-    continue;
-   }
-   const data = await response.json();
-   (data.features || []).forEach(feature => {
-    const country = String(feature.properties?.country || '').toLowerCase();
-    if (country && !country.includes('nigeria')) return;
-    const point = pointFromFeature(feature);
-    const id = point.lat.toFixed(5) + ',' + point.lon.toFixed(5);
-    if (seen.has(id)) return;
-    seen.add(id);
-    matches.push(feature);
-   });
-   if (matches.length) break;
-  }
-  return matches.slice(0,8);
+  return (data.features || []).filter(feature => {
+   const p = feature.properties || {};
+   const country = String(p.country || '').toLowerCase();
+   const countryCode = String(p.countrycode || '').toLowerCase();
+   return countryCode === 'ng' || country === 'nigeria';
+  }).filter(feature => {
+   const point = pointFromFeature(feature);
+   if (!Number.isFinite(point.lat) || !Number.isFinite(point.lon)) return false;
+   const id = point.lat.toFixed(5) + ',' + point.lon.toFixed(5);
+   if (seen.has(id)) return false;
+   seen.add(id);
+   return true;
+  }).slice(0,8);
  };
  const showChoices = (fieldId,query,features) => {
   const panel = $('locationResults');
@@ -197,8 +196,7 @@
     if (data.code !== 'Ok' || !Array.isArray(data.routes) || !data.routes.length) throw new Error(data.message || 'No route was returned by this routing service.');
     const usable = data.routes.filter(route => route.geometry && Array.isArray(route.geometry.coordinates) && route.geometry.coordinates.length > 1);
     if (!usable.length) throw new Error('The routing service returned a route without map geometry.');
-    return usable;
-   } catch (error) { lastError = error; }
+    return usable;   } catch (error) { lastError = error; }
   }
   throw new Error(labels[mode] + ' directions could not be loaded. ' + (lastError?.message || 'Please check your connection and try again.'));
  };
@@ -254,7 +252,7 @@
   const fareCurrency = fare?.currency === 'NGN' || !fare?.currency ? '₦' : fare.currency + ' ';
   const fareValue = fare ? (fare.text || fareCurrency + fmt(fare.low) + ' – ' + fareCurrency + fmt(fare.high)) +
    (Number.isFinite(Number(fare.typical)) ? ' · typical ' + fareCurrency + fmt(fare.typical) : '') :
-   (['bike','keke','bus'].includes(activeMode) ? 'Not available' : 'Not applicable');
+   (['bike','keke','bus','drive'].includes(activeMode) ? 'Not available — connect fare data' : 'Not available');
   const values = [
    ['DISTANCE',formatDistance(distanceOf(route))],
    [labels[activeMode].toUpperCase() + ' TIME',formatTime(journeySeconds)],
@@ -397,8 +395,7 @@
   } finally {
    button.disabled = false;
   }
- };
- $('routeSearch').addEventListener('click',planRoute);
+ }; $('routeSearch').addEventListener('click',planRoute);
  $('routeClear').addEventListener('click',() => {
   clearRouteLayers();
   $('routeSteps').replaceChildren();
@@ -597,8 +594,7 @@
    const bounds = map.getBounds();
    const center = map.getCenter();
    const halfSpan = 1.35;
-   const west = Math.max(bounds.getWest(),center.lng-halfSpan);
-   const east = Math.min(bounds.getEast(),center.lng+halfSpan);
+   const west = Math.max(bounds.getWest(),center.lng-halfSpan);   const east = Math.min(bounds.getEast(),center.lng+halfSpan);
    const south = Math.max(bounds.getSouth(),center.lat-halfSpan);
    const north = Math.min(bounds.getNorth(),center.lat+halfSpan);
    const bbox = [west,south,east,north].map(value => Number(value.toFixed(5))).join(',');
