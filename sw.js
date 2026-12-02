@@ -1,4 +1,4 @@
-const CACHE='portfolio-labs-v37';
+const CACHE='portfolio-labs-v38';
 const CORE=[
  './','./index.html','./assets/site.css','./assets/tech-theme.css','./assets/redesign.css',
  './assets/cinematic.css','./assets/launch-theme.css','./assets/master-home.css',
@@ -11,6 +11,7 @@ const CORE=[
  './projects/datalens/index.html','./projects/datalens/app.js',
  './projects/promptlab/index.html','./projects/promptlab/app.js',
  './projects/roboroute/index.html','./projects/roboroute/app.js',
+ './projects/roboroute/real-world-map.html','./projects/roboroute/real-map.js','./projects/roboroute/enhanced-routing.js',
  './assets/extra-projects.css','./projects/index.html',
  './projects/budgetboard/index.html','./projects/budgetboard/app.js',
  './projects/studykit/index.html','./projects/studykit/app.jsx',
