@@ -6,18 +6,16 @@
  if (!map || !window.L) return;
  window.roboRouteEnhanced = true;
 
- const labels = {drive:'Driving',walk:'Walking',bike:'Two-wheel (Cycle / Okada)',keke:'Keke Napep',bus:'Public transport (Bus / Danfo)'};
- const providerMode = {drive:'drive',walk:'walk',bike:'okada',keke:'keke',bus:'danfo'};
- const fareModes = {bike:['okada'],keke:['keke'],bus:['bus','danfo']};
+ const labels = {drive:'Driving',walk:'Walking',bike:'Cycling',bus:'Public transport (Bus / Danfo)'};
+ const providerMode = {drive:'drive',walk:'walk',bike:'bike',bus:'bus'};
+ const fareModes = {bus:['bus','danfo']};
  const fallbackEndpoint = {
-  drive:'https://router.project-osrm.org/route/v1/driving/',
+  drive:'https://routing.openstreetmap.de/routed-car/route/v1/driving/',
   walk:'https://routing.openstreetmap.de/routed-foot/route/v1/driving/',
-  bike:'https://routing.openstreetmap.de/routed-bike/route/v1/driving/',
-  keke:'https://router.project-osrm.org/route/v1/driving/',
-  bus:'https://router.project-osrm.org/route/v1/driving/'
+  bike:'https://routing.openstreetmap.de/routed-bike/route/v1/driving/'
  };
  const routeParams = new URLSearchParams(location.search);
- let activeMode = ['drive','walk','bike','keke','bus'].includes(routeParams.get('mode')) ? routeParams.get('mode') : 'drive';
+ let activeMode = ['drive','walk','bike','bus'].includes(routeParams.get('mode')) ? routeParams.get('mode') : 'drive';
  let activeRoutes = [];
  let activeRouteIndex = 0;
  let activePoints = [];
@@ -219,7 +217,7 @@
  };
  const requestOpenRoute = async (points,mode) => {  const endpoint = fallbackEndpoint[mode];  if (!endpoint) throw new Error(labels[mode] + ' routing needs the Nigerian route provider. Open “Connect Nigerian transport routes & fare data” and add a restricted browser key.');  const coordinates = points.map(point => point.lon + ',' + point.lat).join(';');
   const suffix = coordinates + '?overview=full&geometries=geojson&steps=true&alternatives=' + (points.length === 2 ? 'true' : 'false');
-  const endpoints = ['drive','keke','bus'].includes(mode) ? [endpoint,'https://routing.openstreetmap.de/routed-car/route/v1/driving/'] : [endpoint];
+  const endpoints = mode === 'drive' ? [endpoint,'https://router.project-osrm.org/route/v1/driving/'] : [endpoint];
   let lastError;
   for (const base of endpoints) {
    try {
@@ -229,7 +227,7 @@
     if (data.code !== 'Ok' || !Array.isArray(data.routes) || !data.routes.length) throw new Error(data.message || 'No route was returned by this routing service.');
     const usable = data.routes.filter(route => route.geometry && Array.isArray(route.geometry.coordinates) && route.geometry.coordinates.length > 1);
     if (!usable.length) throw new Error('The routing service returned a route without map geometry.');
-    if (mode === 'keke' || mode === 'bus') usable.forEach(route => { route.fallbackNotice = 'This is a road-network path only. Keke/bus stops, actual transit connections, mode-specific journey times and fares are not available without the Nigerian transport provider.'; });
+
     return usable;   } catch (error) { lastError = error; }
   }  throw new Error(labels[mode] + ' directions could not be loaded. ' + (lastError?.message || 'Please check your connection and try again.')); };
  const drawRoute = route => {
@@ -300,15 +298,14 @@
    const area = [point.properties?.state,point.properties?.city,point.properties?.county].filter(Boolean).join(' ').toLowerCase();
    return area.includes('lagos');
   });
-  const fareGuide = isLagosTrip && !fare && activeMode === 'bus' ? '₦200–₦900 per leg (Danfo guide)' :
-   isLagosTrip && !fare && activeMode === 'keke' ? '₦200–₦500 short-hop guide' :
-   isLagosTrip && !fare && activeMode === 'bike' ? 'Okada: ₦200–₦500 short-hop guide; cycling: free' : '';
+  const fareGuide = activeMode === 'bus' ? '₦1,431 national average city-bus fare (NBS, May 2026)' :
+   activeMode === 'bike' || activeMode === 'walk' ? 'No fare' : '';
   const fareValue = fare ? (fare.text || fareCurrency + fmt(fare.low) + ' – ' + fareCurrency + fmt(fare.high)) +
    (Number.isFinite(Number(fare.typical)) ? ' · typical ' + fareCurrency + fmt(fare.typical) : '') :
-   (fareGuide || (['bike','keke','bus','drive'].includes(activeMode) ? 'Unavailable — provider quote needed' : 'Not available'));
+   (fareGuide || (activeMode === 'drive' ? 'Fuel cost not calculated' : 'Not available'));
   const values = [
    ['DISTANCE',formatDistance(distanceOf(route))],
-   [route.fallbackNotice && ['keke','bus'].includes(activeMode) ? 'ROAD TIME PROXY' : labels[activeMode].toUpperCase() + ' TIME',formatTime(journeySeconds)],
+   [route.fallbackNotice ? 'ROAD TIME PROXY' : labels[activeMode].toUpperCase() + ' TIME',formatTime(journeySeconds)],
    ['ARRIVAL (EST.)',new Date(Date.now() + journeySeconds*1000).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})],
    ['FARE',fareValue]
   ];
@@ -326,19 +323,19 @@
   const note = document.createElement('p');
   const speedSource = route.speedSource ? ' Route-time source: ' + route.speedSource + '.' : ' Route time is supplied by the selected OpenStreetMap routing service.';
   const fareNote = fare ? ' Fare is a provider estimate, not a booking or fixed operator quote.' :
-   fareGuide ? ' This is a broad published Lagos fare guide, not a route-specific quote; actual fares vary by distance, operator, traffic and negotiation. Confirm before travelling.' :
+   fareGuide && activeMode === 'bus' ? ' This is the NBS national average per city-bus drop, not a route-specific fare or a Lagos-only quote. Actual fares vary by route and operator.' :
    ' Fare data was not returned. Connect a supported Nigerian fare provider to show a route-specific estimate.';
   const trafficNote = route.speedSource === 'traffic-aware' ? ' Traffic-aware estimates are shown; live observations may not be available on every road.' : route.speedSource === 'live' ? ' Live traffic observations were used.' :
    route.speedSource === 'typical' ? ' Typical traffic patterns were used; this is not live traffic.' :
    ' Live traffic was not available for this route.';
   const modeNote = '';
   note.textContent = speedSource + fareNote + trafficNote + modeNote + (route.fallbackNotice ? ' ' + route.fallbackNotice : '');
-  if (fareGuide) {
+  if (activeMode === 'bus' && !fare) {
    const source = document.createElement('a');
-   source.href = 'https://www.ajala.live/';
+   source.href = 'https://microdata.nigerianstat.gov.ng/index.php/catalog/161';
    source.target = '_blank';
    source.rel = 'noopener noreferrer';
-   source.textContent = 'Open published Lagos fare guide';
+   source.textContent = 'NBS Transport Fare Watch source';
    source.style.cssText = 'display:inline-block;margin:4px 0;font-size:10px;font-weight:700;color:#176c58';
    note.append(document.createElement('br'),source);
   }
@@ -433,13 +430,12 @@
    const points = [];
    for (const field of fields) points.push(await resolvePlace(field.id,field.value));
    let routes;
-   if (providerKey() && ['bike','keke','bus'].includes(activeMode)) {
-    try {
-     routes = await requestNways(points,activeMode);
-    } catch (providerError) {
-     routes = await requestOpenRoute(points,activeMode);
-     routes.forEach(route => {route.fallbackNotice = 'Nigeria-specific routing was unavailable. This is a road-network fallback, not a verified transit itinerary or fare quote.';});
-    }
+   if (activeMode === 'bus') {
+    if (!providerKey()) throw new Error('Public-transport directions need a connected Nigerian transit provider. Add a provider key in the optional connection panel; RoboRoute will not show a car route as a bus journey.');
+    routes = await requestNways(points,activeMode);
+   } else if (activeMode === 'bike' && providerKey()) {
+    try { routes = await requestNways(points,activeMode); }
+    catch (providerError) { routes = await requestOpenRoute(points,activeMode); routes.forEach(route=>{route.fallbackNotice='Cycling provider unavailable; showing an OpenStreetMap cycling route.';}); }
    } else if (activeMode === 'drive' && document.querySelector('meta[name="mapbox-public-token"]')?.content?.trim()) {
     try {
      routes = await requestMapboxTraffic(points);
