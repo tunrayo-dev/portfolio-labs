@@ -197,8 +197,7 @@
     const usable = data.routes.filter(route => route.geometry && Array.isArray(route.geometry.coordinates) && route.geometry.coordinates.length > 1);
     if (!usable.length) throw new Error('The routing service returned a route without map geometry.');
     return usable;   } catch (error) { lastError = error; }
-  }
-  throw new Error(labels[mode] + ' directions could not be loaded. ' + (lastError?.message || 'Please check your connection and try again.'));
+  }  throw new Error(labels[mode] + ' directions could not be loaded. ' + (lastError?.message || 'Please check your connection and try again.'));
  };
  const drawRoute = route => {
   if (routeLayer) map.removeLayer(routeLayer);
@@ -272,7 +271,7 @@
   box.append(stats);
   const note = document.createElement('p');
   const speedSource = route.speedSource ? ' Route-time source: ' + route.speedSource + '.' : ' Route time is supplied by the selected OpenStreetMap routing service.';
-  const fareNote = fare ? ' Fare is a provider estimate, not a booking or fixed operator quote.' : (['cab','okada','keke','bus'].includes(activeMode) ? ' Fare data was not returned. Connect the Nigerian route provider for fare estimates; no price has been invented.' : '');
+  const fareNote = fare ? ' Fare is a provider estimate, not a booking or fixed operator quote.' : ' Fare data was not returned. Connect a supported Nigerian fare provider to show an estimate; no price has been invented.';
   const trafficNote = route.speedSource === 'live' ? ' Live traffic observations were used.' :
    route.speedSource === 'typical' ? ' Typical traffic patterns were used; this is not live traffic.' :
    ' Live traffic was not available for this route.';
@@ -397,8 +396,7 @@
   }
  }; $('routeSearch').addEventListener('click',planRoute);
  $('routeClear').addEventListener('click',() => {
-  clearRouteLayers();
-  $('routeSteps').replaceChildren();
+  clearRouteLayers();  $('routeSteps').replaceChildren();
   $('routeAlternatives').replaceChildren();
   $('locationResults').replaceChildren();
   $('roboJourneyResults').innerHTML = '<p class="robo-empty">Choose your start and destination, select a travel mode, then plan your trip.</p>';
@@ -597,8 +595,7 @@
    const west = Math.max(bounds.getWest(),center.lng-halfSpan);   const east = Math.min(bounds.getEast(),center.lng+halfSpan);
    const south = Math.max(bounds.getSouth(),center.lat-halfSpan);
    const north = Math.min(bounds.getNorth(),center.lat+halfSpan);
-   const bbox = [west,south,east,north].map(value => Number(value.toFixed(5))).join(',');
-   const response = await fetch('https://nways.ng/maps/v1/traffic?bbox='+encodeURIComponent(bbox),{
+   const bbox = [west,south,east,north].map(value => Number(value.toFixed(5))).join(',');   const response = await fetch('https://nways.ng/maps/v1/traffic?bbox='+encodeURIComponent(bbox),{
     headers:{'X-NWays-Api-Key':providerKey()}
    });
    const data = await response.json().catch(() => ({}));
