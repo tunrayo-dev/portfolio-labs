@@ -81,7 +81,8 @@
   const cleaned=query.replace(/[.,]\s*$/,'').replace(/,?\s*nigeria\s*$/i,'').trim();
   if(!cleaned)return [];
   const aliases=cleaned.replace(/\bunilag\b/ig,'University of Lagos').replace(/\b2nd\b/ig,'Second');
-  const unilagQuery=/\b(unilag|akoka|yaba)\b/i.test(cleaned);
+  const unilagQuery=/\bunilag\b/i.test(cleaned);
+   const broadAreaQuery=!/\d/.test(cleaned)&&!/\b(street|road|avenue|close|estate|mall|cinema|hospital|school|university|hotel|church|mosque|gate|junction|bus stop|shop|restaurant)\b/i.test(cleaned);
   const searches=[...new Set(unilagQuery?[cleaned,'University of Lagos, Akoka, Lagos']:[cleaned,aliases.replace(/\s+Second Gate$/i,''),aliases+' Akoka, Lagos'])];
   const tokens=value=>String(value||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().split(/\s+/).filter(token=>token.length>1&&!['the','of','and','in','at','to','nigeria','lagos'].includes(token));
   const ranked=new Map();
@@ -98,13 +99,16 @@
     const coverage=wanted.length?matched/wanted.length:1;
     if(wanted.length&&coverage<0.5)continue;
     const bias=Math.hypot(point.lat-6.5244,point.lon-3.3792);
-    const score=coverage*100-Math.min(bias,3)*2+(p.housenumber?8:0);
+    const area=isAreaFeature(feature);
+     if(broadAreaQuery&&!area&&p.osm_key==='place')continue;
+     const score=coverage*100-Math.min(bias,3)*2+(p.housenumber?8:0)+(area?100:0);
     const id=point.lat.toFixed(5)+','+point.lon.toFixed(5),old=ranked.get(id);
     if(!old||score>old.score)ranked.set(id,{feature,score});
    }
   };
   const requests=searches.map(async search=>{
    const params=new URLSearchParams({q:search,limit:'12',lang:'en',countrycode:'NG',lat:'6.5244',lon:'3.3792',zoom:'12',location_bias_scale:'0.05'});
+    if(broadAreaQuery)params.set('layer','locality,district,city,county');
    if(unilagQuery)params.set('bbox','2.65,6.30,4.05,6.85');
    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),6500);
    try{
