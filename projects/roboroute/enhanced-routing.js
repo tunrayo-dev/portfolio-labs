@@ -7,7 +7,7 @@
  window.roboRouteEnhanced = true;
 
  const labels = {drive:'Driving',walk:'Walking',bike:'Cycling',bus:'Public transport (Bus / Danfo)'};
- const providerMode = {drive:'drive',walk:'walk',bike:'bike',bus:'bus'};
+ const providerMode = {drive:'drive',walk:'walk',bike:'bike',bus:'danfo'};
  const fareModes = {bus:['bus','danfo']};
  const fallbackEndpoint = {
   drive:'https://routing.openstreetmap.de/routed-car/route/v1/driving/',
@@ -81,7 +81,8 @@
   const cleaned = query.replace(/[.,]\s*$/,'').replace(/,?\s*nigeria\s*$/i,'').trim();
   if (!cleaned) return [];
   const aliases = cleaned.replace(/\bunilag\b/ig,'University of Lagos').replace(/\b2nd\b/ig,'Second');
-  const searches = [...new Set([cleaned,aliases,aliases.replace(/\s+Second Gate$/i,''),aliases + ' Akoka, Lagos'])];
+  const unilagQuery = /\b(unilag|akoka|yaba)\b/i.test(cleaned);
+  const searches = unilagQuery ? [...new Set([cleaned,'University of Lagos, Akoka, Lagos', 'University of Lagos Main Gate, Akoka, Lagos'])] : [...new Set([cleaned,aliases,aliases.replace(/\s+Second Gate$/i,''),aliases + ' Akoka, Lagos'])];
   const tokens = value => String(value || '').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().split(/\s+/).filter(token => token.length > 1 && !['the','of','and','in','at','to','nigeria','lagos'].includes(token));
   const seen = new Set();
   const ranked = [];
@@ -92,6 +93,7 @@
     const country = String(p.country || '').toLowerCase();
     const countryCode = String(p.countrycode || '').toLowerCase();
     if (!(countryCode === 'ng' || country === 'nigeria')) continue;
+    if (unilagQuery) { const region = [p.state,p.city,p.county,p.district,p.suburb].filter(Boolean).join(' ').toLowerCase(); if (!region.includes('lagos') && !(pointFromFeature(feature).lat > 6.3 && pointFromFeature(feature).lat < 6.85 && pointFromFeature(feature).lon > 2.65 && pointFromFeature(feature).lon < 4.05)) continue; }
     const point = pointFromFeature(feature);
     if (!Number.isFinite(point.lat) || !Number.isFinite(point.lon)) continue;
     const labelTokens = new Set(tokens([p.name,p.housenumber,p.street,p.district,p.suburb,p.city,p.state].filter(Boolean).join(' ')));
@@ -118,6 +120,7 @@
   }
   for (const search of searches) {
    const params = new URLSearchParams({q:search,limit:'20',lang:'en',countrycode:'NG',lat:'6.5244',lon:'3.3792',zoom:'12',location_bias_scale:'0.05'});
+   if (unilagQuery) params.set('bbox','2.65,6.30,4.05,6.85');
    const response = await fetch('https://photon.komoot.io/api/?' + params.toString(),{headers:{Accept:'application/json'}});
    if (!response.ok) {
     if (search === searches[searches.length-1] && !ranked.length) throw new Error('Nigerian address search is temporarily unavailable. Please try again.');
@@ -218,7 +221,7 @@
  };
  const requestOpenRoute = async (points,mode) => {  const endpoint = fallbackEndpoint[mode];  if (!endpoint) throw new Error(labels[mode] + ' routing needs the Nigerian route provider. Open “Connect Nigerian transport routes & fare data” and add a restricted browser key.');  const coordinates = points.map(point => point.lon + ',' + point.lat).join(';');
   const suffix = coordinates + '?overview=full&geometries=geojson&steps=true&alternatives=' + (points.length === 2 ? 'true' : 'false');
-  const endpoints = mode === 'drive' || mode === 'bus' ? [endpoint,'https://router.project-osrm.de/route/v1/driving/'] : [endpoint];
+  const endpoints = mode === 'drive' || mode === 'bus' ? [endpoint,'https://router.project-osrm.org/route/v1/driving/'] : [endpoint];
   let lastError;
   for (const base of endpoints) {
    try {
@@ -325,7 +328,7 @@
   const note = document.createElement('p');
   const speedSource = route.speedSource ? ' Route-time source: ' + route.speedSource + '.' : ' Route time is supplied by the selected OpenStreetMap routing service.';
   const fareNote = fare ? ' Fare is a provider estimate, not a booking or fixed operator quote.' :
-   fareGuide && activeMode === 'bus' ? ' This is the NBS national average per city-bus drop, not a route-specific fare or a Lagos-only quote. Actual fares vary by route and operator.' :
+   fareGuide && activeMode === 'bus' ? ' Reference only: NBS national average per city-bus journey, not a route-specific or Lagos-only quote. Actual fares vary by route and operator.' :
    ' Fare data was not returned. Connect a supported Nigerian fare provider to show a route-specific estimate.';
   const trafficNote = route.speedSource === 'traffic-aware' ? ' Traffic-aware estimates are shown; live observations may not be available on every road.' : route.speedSource === 'live' ? ' Live traffic observations were used.' :
    route.speedSource === 'typical' ? ' Typical traffic patterns were used; this is not live traffic.' :
