@@ -12,7 +12,9 @@
  const fallbackEndpoint = {
   drive:'https://router.project-osrm.org/route/v1/driving/',
   walk:'https://routing.openstreetmap.de/routed-foot/route/v1/driving/',
-  bike:'https://routing.openstreetmap.de/routed-bike/route/v1/driving/'
+  bike:'https://routing.openstreetmap.de/routed-bike/route/v1/driving/',
+  keke:'https://router.project-osrm.org/route/v1/driving/',
+  bus:'https://router.project-osrm.org/route/v1/driving/'
  };
  const routeParams = new URLSearchParams(location.search);
  let activeMode = ['drive','walk','bike','keke','bus'].includes(routeParams.get('mode')) ? routeParams.get('mode') : 'drive';
@@ -77,11 +79,11 @@
   return {lat:Number(coordinates[1]),lon:Number(coordinates[0]),label:label || 'Selected place',properties:p};
  };
  const photonCandidates = async query => {
-  const cleaned = query.replace(/,?\\s*nigeria\\s*$/i,'').trim();
+  const cleaned = query.replace(/,?\s*nigeria\s*$/i,'').trim();
   if (!cleaned) return [];
-  const aliases = cleaned.replace(/\\bunilag\\b/ig,'University of Lagos');
+  const aliases = cleaned.replace(/\bunilag\b/ig,'University of Lagos');
   const searches = [...new Set([cleaned,aliases,cleaned + ', Lagos, Nigeria'])];
-  const tokens = value => String(value || '').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().split(/\\s+/).filter(token => token.length > 1 && !['the','of','and','in','at','to','nigeria','lagos'].includes(token));
+  const tokens = value => String(value || '').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().split(/\s+/).filter(token => token.length > 1 && !['the','of','and','in','at','to','nigeria','lagos'].includes(token));
   const wanted = tokens(cleaned);
   const seen = new Set();
   const ranked = [];
@@ -197,8 +199,7 @@
  };
  const requestOpenRoute = async (points,mode) => {
   const endpoint = fallbackEndpoint[mode];
-  if (!endpoint) throw new Error(labels[mode] + ' routing needs the Nigerian route provider. Open “Connect Nigerian transport routes & fare data” and add a restricted browser key.');
-  const coordinates = points.map(point => point.lon + ',' + point.lat).join(';');
+  if (!endpoint) throw new Error(labels[mode] + ' routing needs the Nigerian route provider. Open “Connect Nigerian transport routes & fare data” and add a restricted browser key.');  const coordinates = points.map(point => point.lon + ',' + point.lat).join(';');
   const suffix = coordinates + '?overview=full&geometries=geojson&steps=true&alternatives=' + (points.length === 2 ? 'true' : 'false');
   const endpoints = ['drive','keke','bus'].includes(mode) ? [endpoint,'https://routing.openstreetmap.de/routed-car/route/v1/driving/'] : [endpoint];
   let lastError;
@@ -210,7 +211,8 @@
     if (data.code !== 'Ok' || !Array.isArray(data.routes) || !data.routes.length) throw new Error(data.message || 'No route was returned by this routing service.');
     const usable = data.routes.filter(route => route.geometry && Array.isArray(route.geometry.coordinates) && route.geometry.coordinates.length > 1);
     if (!usable.length) throw new Error('The routing service returned a route without map geometry.');
-    if (mode === 'keke' || mode === 'bus') usable.forEach(route => { route.fallbackNotice = 'This is a road-network path only. Keke/bus stops, actual transit connections, mode-specific journey times and fares are not available without the Nigerian transport provider.'; });\n    return usable;   } catch (error) { lastError = error; }
+    if (mode === 'keke' || mode === 'bus') usable.forEach(route => { route.fallbackNotice = 'This is a road-network path only. Keke/bus stops, actual transit connections, mode-specific journey times and fares are not available without the Nigerian transport provider.'; });
+    return usable;   } catch (error) { lastError = error; }
   }  throw new Error(labels[mode] + ' directions could not be loaded. ' + (lastError?.message || 'Please check your connection and try again.')); };
  const drawRoute = route => {
   if (routeLayer) map.removeLayer(routeLayer);
@@ -397,8 +399,7 @@
    } else {
     routes = await requestOpenRoute(points,activeMode);
    }
-   if (!routes || !routes.length) throw new Error('No route was returned.');
-   activePoints = points;
+   if (!routes || !routes.length) throw new Error('No route was returned.');   activePoints = points;
    activeRoutes = routes;
    activeRouteIndex = 0;
    showRoute(routes[0],0,true);
@@ -597,8 +598,7 @@
    return;
   }
   trafficBusy = true;
-  button.disabled = true;
-  button.textContent = 'Loading…';
+  button.disabled = true;  button.textContent = 'Loading…';
   setStatus('Requesting a live traffic snapshot for the visible map area…');
   try {
    const bounds = map.getBounds();
