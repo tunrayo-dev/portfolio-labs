@@ -197,8 +197,7 @@
    lang:'en'
   };
   const response = await fetch('https://nways.ng/maps/v1/routes/compute',{
-   method:'POST',   headers:{'Content-Type':'application/json','X-NWays-Api-Key':providerKey()},   body:JSON.stringify(body)  });  const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
+   method:'POST',   headers:{'Content-Type':'application/json','X-NWays-Api-Key':providerKey()},   body:JSON.stringify(body)  });  const data = await response.json().catch(() => ({}));  if (!response.ok) {
    const reason = data.message || data.error?.message || data.code || 'The Nigerian route provider rejected this request.';
    throw new Error(reason + ' Check that the browser key is active and restricted to this website.');
   }
@@ -397,8 +396,7 @@
  };
  const renderAlternatives = () => {
   const wrap = $('routeAlternatives');  wrap.replaceChildren();
-  if (activeRoutes.length < 2) return;
-  activeRoutes.slice(0,3).forEach((route,index) => {   const button = addButton(wrap,'Option ' + (index+1) + ' · ' + formatTime(durationForMode(route)) + ' · ' + formatDistance(distanceOf(route)),index === activeRouteIndex ? 'active' : '',() => {
+  if (activeRoutes.length < 2) return;  activeRoutes.slice(0,3).forEach((route,index) => {   const button = addButton(wrap,'Option ' + (index+1) + ' · ' + formatTime(durationForMode(route)) + ' · ' + formatDistance(distanceOf(route)),index === activeRouteIndex ? 'active' : '',() => {
     activeRouteIndex = index;
     renderAlternatives();
     showRoute(route,index,false);
@@ -597,8 +595,7 @@
    const feature = data.features?.[0];
    if (!feature) return null;   const point = pointFromFeature(feature);
    return point.label && point.label !== 'Selected place' ? point.label : null;  } catch (error) { return null; }
- };
- const locate = (setOrigin) => {
+ }; const locate = (setOrigin) => {
   if (!navigator.geolocation) {setStatus('Location access is not available in this browser.');return;}
   setStatus('Requesting device location permission…');
   navigator.geolocation.getCurrentPosition(async position => {
@@ -621,6 +618,32 @@
    setStatus(messages[error.code] || 'Could not get your location. You can enter your starting point instead.');
   },{enableHighAccuracy:true,timeout:20000,maximumAge:15000});
  };
+ $('shareMyLocation')?.addEventListener('click',() => {
+  if (!navigator.geolocation) {setStatus('Location sharing is not available in this browser.');return;}
+  setStatus('Requesting your permission to share your current location…');
+  navigator.geolocation.getCurrentPosition(async position => {
+   const lat=position.coords.latitude,lon=position.coords.longitude;
+   const mapUrl='https://www.google.com/maps?q='+encodeURIComponent(lat+','+lon);
+   const message='My current location: '+mapUrl;
+   try {
+    if (navigator.share) {
+     await navigator.share({title:'My location',text:'I am sharing my current location with you.',url:mapUrl});
+     setStatus('Location share sheet opened. Choose who receives it.');
+    } else if (navigator.clipboard?.writeText) {
+     await navigator.clipboard.writeText(message);
+     setStatus('A map link to your location was copied. Share it only with someone you trust.');
+    } else {
+     setStatus('Sharing is not supported on this device. You can use Locate me instead.');
+    }
+   } catch (error) {
+    if (error.name === 'AbortError') setStatus('Location sharing cancelled.');
+    else setStatus('Could not share your location. Try again.');
+   }
+  },error=>{
+   const messages={1:'Location permission was not granted.',2:'Your device could not determine its location.',3:'Location lookup timed out.'};
+   setStatus(messages[error.code]||'Could not get your location.');
+  },{enableHighAccuracy:true,timeout:20000,maximumAge:15000});
+ });
  $('useMyLocation').addEventListener('click',() => locate(true));
  $('locateMe').addEventListener('click',() => locate(false));
  $('recenterMap').addEventListener('click',() => {
