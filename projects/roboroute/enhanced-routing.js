@@ -6,17 +6,16 @@
  if (!map || !window.L) return;
  window.roboRouteEnhanced = true;
 
- const labels = {drive:'Driving',walk:'Walking',bike:'Cycling',bus:'Public transport (Bus / Danfo)'};
- const providerMode = {drive:'drive',walk:'walk',bike:'bike',bus:'danfo'};
+ const labels = {drive:'Driving',walk:'Walking',bus:'Public transport (Bus / Danfo)'};
+ const providerMode = {drive:'drive',walk:'walk',bus:'danfo'};
  const fareModes = {bus:['bus','danfo']};
  const fallbackEndpoint = {
   drive:'https://routing.openstreetmap.de/routed-car/route/v1/driving/',
   walk:'https://routing.openstreetmap.de/routed-foot/route/v1/driving/',
-  bike:'https://routing.openstreetmap.de/routed-bike/route/v1/driving/',
   bus:'https://routing.openstreetmap.de/routed-car/route/v1/driving/'
  };
  const routeParams = new URLSearchParams(location.search);
- let activeMode = ['drive','walk','bike','bus'].includes(routeParams.get('mode')) ? routeParams.get('mode') : 'drive';
+ let activeMode = ['drive','walk','bus'].includes(routeParams.get('mode')) ? routeParams.get('mode') : 'drive';
  let activeRoutes = [];
  let activeRouteIndex = 0;
  let activePoints = [];
@@ -300,7 +299,7 @@
   stats.className = 'stats';
   const fareCurrency = fare?.currency === 'NGN' || !fare?.currency ? '₦' : fare.currency + ' ';
   const fareGuide = activeMode === 'bus' ? '₦1,431 national average city-bus fare (NBS, May 2026)' :
-   activeMode === 'bike' || activeMode === 'walk' ? 'No fare' : '';
+   activeMode === 'walk' ? 'No fare' : '';
   const fareValue = fare ? (fare.text || fareCurrency + fmt(fare.low) + ' – ' + fareCurrency + fmt(fare.high)) +
    (Number.isFinite(Number(fare.typical)) ? ' · typical ' + fareCurrency + fmt(fare.typical) : '') :
    (fareGuide || (activeMode === 'drive' ? 'Fuel cost not calculated' : 'Not available'));
@@ -447,9 +446,6 @@
     } else {
      routes = await requestOpenRoute(points,activeMode);
     }
-   } else if (activeMode === 'bike' && providerKey()) {
-    try { routes = await requestNways(points,activeMode); }
-    catch (providerError) { routes = await requestOpenRoute(points,activeMode); routes.forEach(route=>{route.fallbackNotice='Cycling provider unavailable; showing an OpenStreetMap cycling route.';}); }
    } else if (activeMode === 'drive' && document.querySelector('meta[name="mapbox-public-token"]')?.content?.trim()) {
     try {
      routes = await requestMapboxTraffic(points);
