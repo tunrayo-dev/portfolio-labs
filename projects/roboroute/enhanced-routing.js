@@ -83,7 +83,7 @@
   const aliases=cleaned.replace(/\bunilag\b/ig,'University of Lagos').replace(/\b2nd\b/ig,'Second');
   const unilagQuery=/\bunilag\b/i.test(cleaned);
    const broadAreaQuery=!/\d/.test(cleaned)&&!/\b(street|road|avenue|close|estate|mall|cinema|hospital|school|university|hotel|church|mosque|gate|junction|bus stop|shop|restaurant)\b/i.test(cleaned);
-  const searches=[...new Set(unilagQuery?[cleaned,'University of Lagos, Akoka, Lagos']:[cleaned,aliases.replace(/\s+Second Gate$/i,''),aliases+' Akoka, Lagos'])];
+  const searches=[...new Set(unilagQuery?[cleaned,'University of Lagos, Akoka, Lagos']:broadAreaQuery?[cleaned,aliases]:[cleaned,aliases.replace(/\s+Second Gate$/i,''),aliases+' Akoka, Lagos'])];
   const tokens=value=>String(value||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().split(/\s+/).filter(token=>token.length>1&&!['the','of','and','in','at','to','nigeria','lagos'].includes(token));
   const isAreaFeature=feature=>{const p=feature.properties||{};return (p.osm_key==='place'&&['suburb','neighbourhood','quarter','city','town','village','district','borough','locality','hamlet'].includes(String(p.osm_value||'').toLowerCase()))||['locality','district','city','county'].includes(String(p.type||'').toLowerCase());};
   const ranked=new Map();
@@ -95,7 +95,7 @@
     const point=pointFromFeature(feature);
     if(!Number.isFinite(point.lat)||!Number.isFinite(point.lon))continue;
     if(unilagQuery&&!(point.lat>6.3&&point.lat<6.85&&point.lon>2.65&&point.lon<4.05))continue;
-    const labelTokens=new Set(tokens([p.name,p.housenumber,p.street,p.district,p.suburb,p.city,p.state].filter(Boolean).join(' ')));
+    const labelTokens=new Set(tokens([p.name,p.housenumber,p.street,p.locality,p.district,p.suburb,p.city,p.state].filter(Boolean).join(' ')));
     const matched=wanted.filter(token=>labelTokens.has(token)).length;
     const coverage=wanted.length?matched/wanted.length:1;
     if(wanted.length&&coverage<0.5)continue;
