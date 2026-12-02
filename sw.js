@@ -1,4 +1,4 @@
-const CACHE='portfolio-labs-v49';;;
+const CACHE='portfolio-labs-v50';;;
 const CORE=[
  './','./index.html','./assets/site.css','./assets/tech-theme.css','./assets/redesign.css',
  './assets/cinematic.css','./assets/launch-theme.css','./assets/master-home.css',
