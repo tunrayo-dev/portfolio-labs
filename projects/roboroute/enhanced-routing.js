@@ -168,7 +168,7 @@
   if (chosen[fieldId] && chosen[fieldId].value === query) return chosen[fieldId].point;
   const features = await photonCandidates(query);
   if (!features.length) throw new Error('No matching place found for “' + query + '”. Add its neighbourhood and city.');
-  if(features.length>1){
+  if(features.length>1&&!isAreaFeature(features[0])){
    const first=pointFromFeature(features[0]),second=pointFromFeature(features[1]);
    const names=new Set(tokensForPlace([first.properties.name,first.properties.street,first.properties.suburb,first.properties.city].filter(Boolean).join(' ')));
    const wanted=tokensForPlace(query),coverage=wanted.length?wanted.filter(token=>names.has(token)).length/wanted.length:0;
