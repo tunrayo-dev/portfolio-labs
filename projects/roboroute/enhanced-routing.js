@@ -218,22 +218,36 @@
   }
   return data.routes.map(route=>({...route,distanceM:route.distance,durationS:route.duration,speedSource:'traffic-aware'}));
  };
- const requestOpenRoute = async (points,mode) => {  const endpoint = fallbackEndpoint[mode];  if (!endpoint) throw new Error(labels[mode] + ' routing needs the Nigerian route provider. Open “Connect Nigerian transport routes & fare data” and add a restricted browser key.');  const coordinates = points.map(point => point.lon + ',' + point.lat).join(';');
+ const requestOpenRoute = async (points,mode) => {
+  const endpoint = fallbackEndpoint[mode];
+  if (!endpoint) throw new Error(labels[mode] + ' routing needs an approved Nigerian transit provider.');
+  const coordinates = points.map(point => point.lon + ',' + point.lat).join(';');
   const suffix = coordinates + '?overview=full&geometries=geojson&steps=true&alternatives=' + (points.length === 2 ? 'true' : 'false');
-  const endpoints = mode === 'drive' ? [endpoint,'https://router.project-osrm.org/route/v1/driving/'] : [endpoint];
+  // Try the public OSRM road router first for driving; retain the OSM routing
+  // service as a secondary source. Walking uses the dedicated foot profile.
+  const endpoints = mode === 'drive'
+   ? ['https://router.project-osrm.org/route/v1/driving/',endpoint]
+   : [endpoint];
   let lastError;
   for (const base of endpoints) {
    try {
-    const response = await fetch(base + suffix,{headers:{Accept:'application/json'}});
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(),18000);
+    let response;
+    try { response = await fetch(base + suffix,{headers:{Accept:'application/json'},signal:controller.signal}); }
+    finally { clearTimeout(timeout); }
     if (!response.ok) throw new Error('Routing service returned HTTP ' + response.status + '.');
     const data = await response.json();
     if (data.code !== 'Ok' || !Array.isArray(data.routes) || !data.routes.length) throw new Error(data.message || 'No route was returned by this routing service.');
     const usable = data.routes.filter(route => route.geometry && Array.isArray(route.geometry.coordinates) && route.geometry.coordinates.length > 1);
     if (!usable.length) throw new Error('The routing service returned a route without map geometry.');
-
-    if (mode === 'bus') usable.forEach(route => { route.fallbackNotice = 'Road-route reference only. This is not a public-transport itinerary; connect the Nigerian transit provider for bus stops, transfers and route-specific fares.'; });
-    return usable;   } catch (error) { lastError = error; }
-  }  throw new Error(labels[mode] + ' directions could not be loaded. ' + (lastError?.message || 'Please check your connection and try again.')); };
+    return usable;
+   } catch (error) {
+    lastError = error.name === 'AbortError' ? new Error('The routing service timed out.') : error;
+   }
+  }
+  throw new Error(labels[mode] + ' directions could not be loaded. ' + (lastError?.message || 'Please check your connection and try again.'));
+ };
  const drawRoute = route => {
   if (routeLayer) map.removeLayer(routeLayer);
   const coordinates = route.geometry?.coordinates || [];
@@ -423,6 +437,9 @@
   $('routeAlternatives').replaceChildren();
   $('roboJourneyResults').replaceChildren();
   $('locationResults').replaceChildren();
+  clearRouteLayers();
+  activeRoutes = [];
+  activePoints = [];
   setStatus('Finding the exact start and destination, then requesting turn-by-turn directions…');
   try {
    const fields = [{id:'routeFrom',value:from},...stopValues.map(item => ({id:'stop-' + item.id,value:item.value})),{id:'routeTo',value:to}];
