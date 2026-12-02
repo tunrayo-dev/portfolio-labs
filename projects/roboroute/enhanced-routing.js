@@ -307,7 +307,7 @@
   const values = [
    ['DISTANCE',formatDistance(distanceOf(route))],
    [route.fallbackNotice ? 'ROAD TIME REFERENCE' : labels[activeMode].toUpperCase() + ' TIME',formatTime(journeySeconds)],
-   ['ARRIVAL (EST.)',new Date(Date.now() + journeySeconds*1000).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})],
+   [route.fallbackNotice ? 'ROAD ARRIVAL REF.' : 'ARRIVAL (EST.)',new Date(Date.now() + journeySeconds*1000).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})],
    [activeMode === 'bus' && !fare ? 'FARE REFERENCE' : 'FARE',fareValue]
   ];
   values.forEach(([label,value]) => {
@@ -421,7 +421,7 @@
   renderSummary(route);
   renderSteps(route);
   renderAlternatives();
-  setStatus(labels[activeMode] + ' route ready · ' + formatDistance(distanceOf(route)) + ' · ' + formatTime(durationForMode(route)) + ' estimated.');
+  setStatus(route.fallbackNotice ? labels[activeMode] + ' road reference ready · ' + formatDistance(distanceOf(route)) + ' · ' + formatTime(durationForMode(route)) + ' road-network estimate.' : labels[activeMode] + ' route ready · ' + formatDistance(distanceOf(route)) + ' · ' + formatTime(durationForMode(route)) + ' estimated.');
   if (save) saveRecent($('routeFrom').value,$('routeTo').value,activeMode,formatDistance(distanceOf(route)),stops.map(stop=>stop.value.trim()).filter(Boolean));
  };
  const planRoute = async () => {
