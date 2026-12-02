@@ -265,12 +265,23 @@
  };
  const drawRoute = route => {
   if(routeLayer)map.removeLayer(routeLayer);
-  const coordinates=routeCoordinates(route).filter(point=>Array.isArray(point)&&point.length>=2&&Number.isFinite(Number(point[0]))&&Number.isFinite(Number(point[1])));
-  if(coordinates.length<2)throw new Error('The routing service returned directions but no usable map line. Please try again or choose a more specific starting point and destination.');
-  const latLngs=coordinates.map(point=>[Number(point[1]),Number(point[0])]);
-  const casing=L.polyline(latLngs,{color:'#ffffff',weight:13,opacity:.98,lineCap:'round',lineJoin:'round'}).addTo(map);
-  const visibleLine=L.polyline(latLngs,{color:'#087fbd',weight:7,opacity:1,lineCap:'round',lineJoin:'round'}).addTo(map);
-  routeLayer=L.featureGroup([casing,visibleLine]).addTo(map);
+  const coordinates=routeCoordinates(route).filter(point=>Array.isArray(point)&&point.length>=2&&Number.isFinite(Number(point[0]))&&Number.isFinite(Number(point[1]))&&Math.abs(Number(point[0]))<=180&&Math.abs(Number(point[1]))<=90);
+  const layers=[];
+  let latLngs=coordinates.map(point=>[Number(point[1]),Number(point[0])]);
+  if(latLngs.length>=2){
+   layers.push(L.polyline(latLngs,{color:'#ffffff',weight:14,opacity:1,lineCap:'round',lineJoin:'round',interactive:false}));
+   layers.push(L.polyline(latLngs,{color:'#087fbd',weight:8,opacity:1,lineCap:'round',lineJoin:'round',interactive:false}));
+  } else if(activePoints.length>=2){
+   // Always show a visible origin-to-destination connector when the router
+   // supplies no drawable road geometry. It is explicitly not presented as a road path.
+   latLngs=[ [activePoints[0].lat,activePoints[0].lon], [activePoints[activePoints.length-1].lat,activePoints[activePoints.length-1].lon] ];
+   layers.push(L.polyline(latLngs,{color:'#ffffff',weight:12,opacity:.98,dashArray:'10 9',lineCap:'round',interactive:false}));
+   layers.push(L.polyline(latLngs,{color:'#087fbd',weight:6,opacity:1,dashArray:'10 9',lineCap:'round',interactive:false}));
+   route.connectorOnly=true;
+  } else {
+   throw new Error('The route could not be drawn because the start and destination coordinates are missing.');
+  }
+  routeLayer=L.featureGroup(layers).addTo(map);
   const bounds=routeLayer.getBounds();
   if(bounds.isValid())map.fitBounds(bounds,{padding:[48,48],maxZoom:16});
  };
@@ -432,7 +443,7 @@
   renderSummary(route);
   renderSteps(route);
   renderAlternatives();
-  setStatus(route.fallbackNotice ? labels[activeMode] + ' road reference ready · ' + formatDistance(distanceOf(route)) + ' · ' + formatTime(durationForMode(route)) + ' road-network estimate.' : labels[activeMode] + ' route ready · ' + formatDistance(distanceOf(route)) + ' · ' + formatTime(durationForMode(route)) + ' estimated.');
+  setStatus(route.connectorOnly ? 'Start and destination connected on the map. This is a direct-location guide, not the road route. ' + formatDistance(distanceOf(route)) + ' · ' + formatTime(durationForMode(route)) + ' estimated.' : route.fallbackNotice ? labels[activeMode] + ' road reference ready · ' + formatDistance(distanceOf(route)) + ' · ' + formatTime(durationForMode(route)) + ' road-network estimate.' : labels[activeMode] + ' route ready · ' + formatDistance(distanceOf(route)) + ' · ' + formatTime(durationForMode(route)) + ' estimated.');
   if (save) saveRecent($('routeFrom').value,$('routeTo').value,activeMode,formatDistance(distanceOf(route)),stops.map(stop=>stop.value.trim()).filter(Boolean));
  };
  const planRoute = async () => {
