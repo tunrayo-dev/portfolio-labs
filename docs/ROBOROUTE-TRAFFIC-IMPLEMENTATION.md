@@ -3,11 +3,11 @@
 ## Implemented in the current release
 
 - Keeps the Leaflet map with standard, satellite and terrain layers.
-- Provides four everyday travel choices: driving, public transport, walking and cycling. Keke Napep and Okada are not offered as modes.
+- Provides three everyday travel choices: driving, public transport and walking. Keke Napep and Okada are not offered as modes.
 - Uses Photon for Nigerian place lookup, with structured address search for house numbers where OpenStreetMap address data exists.
 - Applies a Lagos-area search bias for UNILAG, Akoka and Yaba queries to reduce unrelated matches elsewhere in Nigeria.
 - Requests device geolocation only after the user chooses a location control; the browser must grant permission.
-- Requests car, foot and bicycle routes from the corresponding FOSSGIS OpenStreetMap routing profiles.
+- Requests car and foot routes from the corresponding FOSSGIS OpenStreetMap routing profiles.
 - Draws returned route geometry, start/stop/destination markers, alternatives and step instructions when the provider returns them.
 - Displays route distance, provider-derived duration and estimated arrival.
 - Provides editable stops, swapping start and destination, recent/saved journeys, map layers, fullscreen, location sharing and route clearing.
