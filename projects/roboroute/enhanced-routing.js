@@ -11,8 +11,8 @@
  const fareModes = {bike:['okada'],keke:['keke'],bus:['bus','danfo']};
  const fallbackEndpoint = {
   drive:'https://router.project-osrm.org/route/v1/driving/',
-  walk:'https://routing.openstreetmap.de/routed-foot/route/v1/foot/',
-  bike:'https://routing.openstreetmap.de/routed-bike/route/v1/cycling/'
+  walk:'https://routing.openstreetmap.de/routed-foot/route/v1/driving/',
+  bike:'https://routing.openstreetmap.de/routed-bike/route/v1/driving/'
  };
  const routeParams = new URLSearchParams(location.search);
  let activeMode = ['drive','walk','bike','keke','bus'].includes(routeParams.get('mode')) ? routeParams.get('mode') : 'drive';
@@ -78,20 +78,31 @@
  };
  const photonCandidates = async query => {
   const cleaned = query.replace(/,?\s*nigeria\s*$/i,'').trim();
-  const response = await fetch('https://photon.komoot.io/api/?limit=10&lang=en&q=' + encodeURIComponent(cleaned + ', Nigeria'),{headers:{Accept:'application/json'}});
-  if (!response.ok) throw new Error('Address search is temporarily unavailable. Please try again.');
-  const data = await response.json();
+  if (!cleaned) return [];
+  // Search the exact user-entered address first, then try the Nigeria-qualified form.
+  // This gives house-number and street-name matches a better chance of being returned.
+  const queries = [cleaned, cleaned + ', Nigeria'];
   const seen = new Set();
-  return (data.features || []).filter(feature => {
-   const country = String(feature.properties?.country || '').toLowerCase();
-   return country.includes('nigeria') || !country;
-  }).filter(feature => {
-   const point = pointFromFeature(feature);
-   const id = point.lat.toFixed(5) + ',' + point.lon.toFixed(5);
-   if (seen.has(id)) return false;
-   seen.add(id);
-   return true;
-  }).slice(0,8);
+  const matches = [];
+  for (let index=0; index<queries.length; index++) {
+   const response = await fetch('https://photon.komoot.io/api/?limit=15&lang=en&q=' + encodeURIComponent(queries[index]),{headers:{Accept:'application/json'}});
+   if (!response.ok) {
+    if (index === queries.length-1 && !matches.length) throw new Error('Address search is temporarily unavailable. Please try again.');
+    continue;
+   }
+   const data = await response.json();
+   (data.features || []).forEach(feature => {
+    const country = String(feature.properties?.country || '').toLowerCase();
+    if (country && !country.includes('nigeria')) return;
+    const point = pointFromFeature(feature);
+    const id = point.lat.toFixed(5) + ',' + point.lon.toFixed(5);
+    if (seen.has(id)) return;
+    seen.add(id);
+    matches.push(feature);
+   });
+   if (matches.length) break;
+  }
+  return matches.slice(0,8);
  };
  const showChoices = (fieldId,query,features) => {
   const panel = $('locationResults');
@@ -197,8 +208,7 @@
   const bounds = routeLayer.getBounds();
   if (bounds.isValid()) map.fitBounds(bounds,{padding:[36,36]});
  };
- const renderSteps = route => {
-  const wrap = $('routeSteps');
+ const renderSteps = route => {  const wrap = $('routeSteps');
   wrap.replaceChildren();
   const steps = stepsOf(route).filter(step => Number(step.distanceM ?? step.distance ?? 0) > 0 || step.instruction);
   if (!steps.length) {
@@ -397,8 +407,7 @@
   $('roboJourneyResults').innerHTML = '<p class="robo-empty">Choose your start and destination, select a travel mode, then plan your trip.</p>';
   setStatus('Journey cleared. The map is still available.');
  });
- const renderStops = () => {
-  const wrap = $('routeStopsList');
+ const renderStops = () => {  const wrap = $('routeStopsList');
   wrap.replaceChildren();
   stops.forEach((stop,index) => {
    const row = document.createElement('div');
@@ -597,8 +606,7 @@
     headers:{'X-NWays-Api-Key':providerKey()}
    });
    const data = await response.json().catch(() => ({}));
-   if (!response.ok) throw new Error(data.message || data.code || 'Traffic provider returned HTTP '+response.status+'. Check that Traffic is enabled for this browser key.');
-   const features = Array.isArray(data.features) ? data.features : [];
+   if (!response.ok) throw new Error(data.message || data.code || 'Traffic provider returned HTTP '+response.status+'. Check that Traffic is enabled for this browser key.');   const features = Array.isArray(data.features) ? data.features : [];
    if (!features.length) {
     const trafficNote = $('roboTrafficAttribution');
     if (trafficNote) trafficNote.textContent = 'No live readings in this area';
