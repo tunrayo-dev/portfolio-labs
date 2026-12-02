@@ -197,8 +197,7 @@
    lang:'en'
   };
   const response = await fetch('https://nways.ng/maps/v1/routes/compute',{
-   method:'POST',   headers:{'Content-Type':'application/json','X-NWays-Api-Key':providerKey()},   body:JSON.stringify(body)
-  });
+   method:'POST',   headers:{'Content-Type':'application/json','X-NWays-Api-Key':providerKey()},   body:JSON.stringify(body)  });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
    const reason = data.message || data.error?.message || data.code || 'The Nigerian route provider rejected this request.';
@@ -299,15 +298,19 @@
   const stats = document.createElement('div');
   stats.className = 'stats';
   const fareCurrency = fare?.currency === 'NGN' || !fare?.currency ? '₦' : fare.currency + ' ';
-  const fareGuide = !fare && activeMode === 'bus' ? '₦200–₦900 per leg (Danfo guide)' :
-   !fare && activeMode === 'keke' ? '₦200–₦500 short-hop guide' :
-   !fare && activeMode === 'bike' ? 'Okada: ₦200–₦500 short-hop guide; cycling: free' : '';
+  const isLagosTrip = activePoints.length >= 2 && activePoints.every(point => {
+   const area = [point.properties?.state,point.properties?.city,point.properties?.county].filter(Boolean).join(' ').toLowerCase();
+   return area.includes('lagos');
+  });
+  const fareGuide = isLagosTrip && !fare && activeMode === 'bus' ? '₦200–₦900 per leg (Danfo guide)' :
+   isLagosTrip && !fare && activeMode === 'keke' ? '₦200–₦500 short-hop guide' :
+   isLagosTrip && !fare && activeMode === 'bike' ? 'Okada: ₦200–₦500 short-hop guide; cycling: free' : '';
   const fareValue = fare ? (fare.text || fareCurrency + fmt(fare.low) + ' – ' + fareCurrency + fmt(fare.high)) +
    (Number.isFinite(Number(fare.typical)) ? ' · typical ' + fareCurrency + fmt(fare.typical) : '') :
    (fareGuide || (['bike','keke','bus','drive'].includes(activeMode) ? 'Unavailable — provider quote needed' : 'Not available'));
   const values = [
    ['DISTANCE',formatDistance(distanceOf(route))],
-   [labels[activeMode].toUpperCase() + ' TIME',formatTime(journeySeconds)],
+   [route.fallbackNotice && ['keke','bus'].includes(activeMode) ? 'ROAD TIME PROXY' : labels[activeMode].toUpperCase() + ' TIME',formatTime(journeySeconds)],
    ['ARRIVAL (EST.)',new Date(Date.now() + journeySeconds*1000).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})],
    ['FARE',fareValue]
   ];
@@ -397,8 +400,7 @@
   const wrap = $('routeAlternatives');
   wrap.replaceChildren();
   if (activeRoutes.length < 2) return;
-  activeRoutes.slice(0,3).forEach((route,index) => {
-   const button = addButton(wrap,'Option ' + (index+1) + ' · ' + formatTime(durationForMode(route)) + ' · ' + formatDistance(distanceOf(route)),index === activeRouteIndex ? 'active' : '',() => {
+  activeRoutes.slice(0,3).forEach((route,index) => {   const button = addButton(wrap,'Option ' + (index+1) + ' · ' + formatTime(durationForMode(route)) + ' · ' + formatDistance(distanceOf(route)),index === activeRouteIndex ? 'active' : '',() => {
     activeRouteIndex = index;
     renderAlternatives();
     showRoute(route,index,false);
@@ -597,8 +599,7 @@
    const feature = data.features?.[0];
    if (!feature) return null;
    const point = pointFromFeature(feature);
-   return point.label && point.label !== 'Selected place' ? point.label : null;
-  } catch (error) { return null; }
+   return point.label && point.label !== 'Selected place' ? point.label : null;  } catch (error) { return null; }
  };
  const locate = (setOrigin) => {
   if (!navigator.geolocation) {setStatus('Location access is not available in this browser.');return;}
