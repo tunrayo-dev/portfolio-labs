@@ -12,7 +12,8 @@
  const fallbackEndpoint = {
   drive:'https://routing.openstreetmap.de/routed-car/route/v1/driving/',
   walk:'https://routing.openstreetmap.de/routed-foot/route/v1/driving/',
-  bike:'https://routing.openstreetmap.de/routed-bike/route/v1/driving/'
+  bike:'https://routing.openstreetmap.de/routed-bike/route/v1/driving/',
+  bus:'https://routing.openstreetmap.de/routed-car/route/v1/driving/'
  };
  const routeParams = new URLSearchParams(location.search);
  let activeMode = ['drive','walk','bike','bus'].includes(routeParams.get('mode')) ? routeParams.get('mode') : 'drive';
@@ -217,7 +218,7 @@
  };
  const requestOpenRoute = async (points,mode) => {  const endpoint = fallbackEndpoint[mode];  if (!endpoint) throw new Error(labels[mode] + ' routing needs the Nigerian route provider. Open “Connect Nigerian transport routes & fare data” and add a restricted browser key.');  const coordinates = points.map(point => point.lon + ',' + point.lat).join(';');
   const suffix = coordinates + '?overview=full&geometries=geojson&steps=true&alternatives=' + (points.length === 2 ? 'true' : 'false');
-  const endpoints = mode === 'drive' ? [endpoint,'https://router.project-osrm.org/route/v1/driving/'] : [endpoint];
+  const endpoints = mode === 'drive' || mode === 'bus' ? [endpoint,'https://router.project-osrm.de/route/v1/driving/'] : [endpoint];
   let lastError;
   for (const base of endpoints) {
    try {
@@ -228,6 +229,7 @@
     const usable = data.routes.filter(route => route.geometry && Array.isArray(route.geometry.coordinates) && route.geometry.coordinates.length > 1);
     if (!usable.length) throw new Error('The routing service returned a route without map geometry.');
 
+    if (mode === 'bus') usable.forEach(route => { route.fallbackNotice = 'Road-route reference only. This is not a public-transport itinerary; connect the Nigerian transit provider for bus stops, transfers and route-specific fares.'; });
     return usable;   } catch (error) { lastError = error; }
   }  throw new Error(labels[mode] + ' directions could not be loaded. ' + (lastError?.message || 'Please check your connection and try again.')); };
  const drawRoute = route => {
@@ -305,7 +307,7 @@
    (fareGuide || (activeMode === 'drive' ? 'Fuel cost not calculated' : 'Not available'));
   const values = [
    ['DISTANCE',formatDistance(distanceOf(route))],
-   [route.fallbackNotice ? 'ROAD TIME PROXY' : labels[activeMode].toUpperCase() + ' TIME',formatTime(journeySeconds)],
+   [route.fallbackNotice ? 'ROAD TIME REFERENCE' : labels[activeMode].toUpperCase() + ' TIME',formatTime(journeySeconds)],
    ['ARRIVAL (EST.)',new Date(Date.now() + journeySeconds*1000).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})],
    ['FARE',fareValue]
   ];
@@ -338,6 +340,15 @@
    source.textContent = 'NBS Transport Fare Watch source';
    source.style.cssText = 'display:inline-block;margin:4px 0;font-size:10px;font-weight:700;color:#176c58';
    note.append(document.createElement('br'),source);
+  }
+  if (activeMode === 'bus' && activePoints.length >= 2) {
+   const link = document.createElement('a');
+   link.href = 'https://www.google.com/maps/dir/?api=1&origin=' + encodeURIComponent(activePoints[0].label) + '&destination=' + encodeURIComponent(activePoints[activePoints.length-1].label) + '&travelmode=transit';
+   link.target = '_blank';
+   link.rel = 'noopener noreferrer';
+   link.textContent = 'Open public-transport directions in Google Maps';
+   link.style.cssText = 'display:inline-block;margin:4px 0;font-size:10px;font-weight:700;color:#176c58';
+   note.append(document.createElement('br'),link);
   }
   box.append(note);
   if (Array.isArray(route.legs) && route.legs.length > 1) {
@@ -431,8 +442,12 @@
    for (const field of fields) points.push(await resolvePlace(field.id,field.value));
    let routes;
    if (activeMode === 'bus') {
-    if (!providerKey()) throw new Error('Public-transport directions need a connected Nigerian transit provider. Add a provider key in the optional connection panel; RoboRoute will not show a car route as a bus journey.');
-    routes = await requestNways(points,activeMode);
+    if (providerKey()) {
+     try { routes = await requestNways(points,activeMode); }
+     catch (providerError) { routes = await requestOpenRoute(points,activeMode); routes.forEach(route=>{route.fallbackNotice='Transit provider unavailable. This is a road-route reference only, not a bus itinerary.';}); }
+    } else {
+     routes = await requestOpenRoute(points,activeMode);
+    }
    } else if (activeMode === 'bike' && providerKey()) {
     try { routes = await requestNways(points,activeMode); }
     catch (providerError) { routes = await requestOpenRoute(points,activeMode); routes.forEach(route=>{route.fallbackNotice='Cycling provider unavailable; showing an OpenStreetMap cycling route.';}); }
