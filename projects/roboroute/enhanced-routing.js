@@ -242,25 +242,37 @@
   }
   throw new Error(labels[mode] + ' directions could not be loaded. ' + (lastError?.message || 'Please check your connection and try again.'));
  };
- const drawRoute = route => {
-  if (routeLayer) map.removeLayer(routeLayer);
-  const coordinates = route.geometry?.coordinates || [];
-  const congestion = route.legs?.flatMap(leg => leg.annotation?.congestion || []) || [];
-  if (coordinates.length > 1 && congestion.length) {
-   const colors = {low:'#15966b',moderate:'#e0a52b',heavy:'#df7438',severe:'#bd3542'};
-   const segments = L.featureGroup();
-   for (let i=0;i<coordinates.length-1;i++) {
-    const level = congestion[i] || 'unknown';
-    L.polyline([[coordinates[i][1],coordinates[i][0]],[coordinates[i+1][1],coordinates[i+1][0]]],{
-     color:colors[level] || '#176d59',weight:6,opacity:.94
-    }).addTo(segments);
-   }
-   routeLayer = segments.addTo(map);
-  } else {
-   routeLayer = L.geoJSON(route.geometry,{style:{color:'#176d59',weight:6,opacity:.92}}).addTo(map);
+ const decodeRoutePolyline = encoded => {
+  let index=0,lat=0,lon=0,coordinates=[];
+  while(index<encoded.length){
+   let result=0,shift=0,byte;
+   do{byte=encoded.charCodeAt(index++)-63;result|=(byte&0x1f)<<shift;shift+=5;}while(byte>=0x20&&index<encoded.length);
+   lat+=result&1?~(result>>1):(result>>1);
+   result=0;shift=0;
+   do{byte=encoded.charCodeAt(index++)-63;result|=(byte&0x1f)<<shift;shift+=5;}while(byte>=0x20&&index<encoded.length);
+   lon+=result&1?~(result>>1):(result>>1);
+   coordinates.push([lon/1e5,lat/1e5]);
   }
-  const bounds = routeLayer.getBounds();
-  if (bounds.isValid()) map.fitBounds(bounds,{padding:[36,36]});
+  return coordinates;
+ };
+ const routeCoordinates = route => {
+  const geometry=route.geometry||route.routeGeometry||route.overview_polyline||route.polyline;
+  if(Array.isArray(geometry))return geometry;
+  if(geometry&&Array.isArray(geometry.coordinates))return geometry.coordinates;
+  const encoded=typeof geometry==='string'?geometry:geometry?.points;
+  if(typeof encoded==='string'&&encoded.length>2){try{return decodeRoutePolyline(encoded);}catch(error){return [];}}
+  return [];
+ };
+ const drawRoute = route => {
+  if(routeLayer)map.removeLayer(routeLayer);
+  const coordinates=routeCoordinates(route).filter(point=>Array.isArray(point)&&point.length>=2&&Number.isFinite(Number(point[0]))&&Number.isFinite(Number(point[1])));
+  if(coordinates.length<2)throw new Error('The routing service returned directions but no usable map line. Please try again or choose a more specific starting point and destination.');
+  const latLngs=coordinates.map(point=>[Number(point[1]),Number(point[0])]);
+  const casing=L.polyline(latLngs,{color:'#ffffff',weight:13,opacity:.98,lineCap:'round',lineJoin:'round'}).addTo(map);
+  const visibleLine=L.polyline(latLngs,{color:'#087fbd',weight:7,opacity:1,lineCap:'round',lineJoin:'round'}).addTo(map);
+  routeLayer=L.featureGroup([casing,visibleLine]).addTo(map);
+  const bounds=routeLayer.getBounds();
+  if(bounds.isValid())map.fitBounds(bounds,{padding:[48,48],maxZoom:16});
  };
  const renderSteps = route => {  const wrap = $('routeSteps');
   wrap.replaceChildren();
