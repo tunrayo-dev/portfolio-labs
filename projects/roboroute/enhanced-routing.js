@@ -77,60 +77,44 @@
   return {lat:Number(coordinates[1]),lon:Number(coordinates[0]),label:label || 'Selected place',properties:p};
  };
  const photonCandidates = async query => {
-  const cleaned = query.replace(/[.,]\s*$/,'').replace(/,?\s*nigeria\s*$/i,'').trim();
-  if (!cleaned) return [];
-  const aliases = cleaned.replace(/\bunilag\b/ig,'University of Lagos').replace(/\b2nd\b/ig,'Second');
-  const unilagQuery = /\b(unilag|akoka|yaba)\b/i.test(cleaned);
-  const searches = unilagQuery ? [...new Set([cleaned,'University of Lagos, Akoka, Lagos', 'University of Lagos Main Gate, Akoka, Lagos'])] : [...new Set([cleaned,aliases,aliases.replace(/\s+Second Gate$/i,''),aliases + ' Akoka, Lagos'])];
-  const tokens = value => String(value || '').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().split(/\s+/).filter(token => token.length > 1 && !['the','of','and','in','at','to','nigeria','lagos'].includes(token));
-  const seen = new Set();
-  const ranked = [];
-  const addFeatures = (features, search) => {
-   const wanted = tokens(search);
-   for (const feature of features || []) {
-    const p = feature.properties || {};
-    const country = String(p.country || '').toLowerCase();
-    const countryCode = String(p.countrycode || '').toLowerCase();
-    if (!(countryCode === 'ng' || country === 'nigeria')) continue;
-    if (unilagQuery) { const region = [p.state,p.city,p.county,p.district,p.suburb].filter(Boolean).join(' ').toLowerCase(); if (!region.includes('lagos') && !(pointFromFeature(feature).lat > 6.3 && pointFromFeature(feature).lat < 6.85 && pointFromFeature(feature).lon > 2.65 && pointFromFeature(feature).lon < 4.05)) continue; }
-    const point = pointFromFeature(feature);
-    if (!Number.isFinite(point.lat) || !Number.isFinite(point.lon)) continue;
-    const labelTokens = new Set(tokens([p.name,p.housenumber,p.street,p.district,p.suburb,p.city,p.state].filter(Boolean).join(' ')));
-    const matched = wanted.filter(token => labelTokens.has(token)).length;
-    const coverage = wanted.length ? matched / wanted.length : 1;
-    if (wanted.length && coverage < 0.5) continue;
-    const lagosBias = Math.hypot(point.lat-6.5244,point.lon-3.3792);
-    const score = coverage * 100 - Math.min(lagosBias,3) * 2 + (p.housenumber ? 8 : 0);
-    const id = point.lat.toFixed(5) + ',' + point.lon.toFixed(5);
-    const existing = ranked.find(item => item.id === id);
-    if (existing) { if (score > existing.score) { existing.score=score; existing.feature=feature; existing.coverage=coverage; } }
-    else ranked.push({id,feature,score,coverage});
+  const cleaned=query.replace(/[.,]\\s*$/,'').replace(/,?\\s*nigeria\\s*$/i,'').trim();
+  if(!cleaned)return [];
+  const aliases=cleaned.replace(/\\bunilag\\b/ig,'University of Lagos').replace(/\\b2nd\\b/ig,'Second');
+  const unilagQuery=/\\b(unilag|akoka|yaba)\\b/i.test(cleaned);
+  const searches=[...new Set(unilagQuery?[cleaned,'University of Lagos, Akoka, Lagos']:[cleaned,aliases.replace(/\\s+Second Gate$/i,''),aliases+' Akoka, Lagos'])];
+  const tokens=value=>String(value||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().split(/\\s+/).filter(token=>token.length>1&&!['the','of','and','in','at','to','nigeria','lagos'].includes(token));
+  const ranked=new Map();
+  const addFeatures=(features,search)=>{
+   const wanted=tokens(search);
+   for(const feature of features||[]){
+    const p=feature.properties||{};
+    if(!(String(p.countrycode||'').toLowerCase()==='ng'||String(p.country||'').toLowerCase()==='nigeria'))continue;
+    const point=pointFromFeature(feature);
+    if(!Number.isFinite(point.lat)||!Number.isFinite(point.lon))continue;
+    if(unilagQuery&&!(point.lat>6.3&&point.lat<6.85&&point.lon>2.65&&point.lon<4.05))continue;
+    const labelTokens=new Set(tokens([p.name,p.housenumber,p.street,p.district,p.suburb,p.city,p.state].filter(Boolean).join(' ')));
+    const matched=wanted.filter(token=>labelTokens.has(token)).length;
+    const coverage=wanted.length?matched/wanted.length:1;
+    if(wanted.length&&coverage<0.5)continue;
+    const bias=Math.hypot(point.lat-6.5244,point.lon-3.3792);
+    const score=coverage*100-Math.min(bias,3)*2+(p.housenumber?8:0);
+    const id=point.lat.toFixed(5)+','+point.lon.toFixed(5),old=ranked.get(id);
+    if(!old||score>old.score)ranked.set(id,{feature,score});
    }
   };
-  // Structured address lookup gives house numbers and street names their own fields.
-  const addressMatch = cleaned.match(/^(\d+[a-z]?)\s*,?\s+(.+?)(?:,\s*([^,]+))?$/i);
-  if (addressMatch) {
-   const params = new URLSearchParams({housenumber:addressMatch[1],street:addressMatch[2],city:addressMatch[3] || 'Lagos',country:'Nigeria',countrycode:'NG',lang:'en',limit:'10'});
-   const response = await fetch('https://photon.komoot.io/structured?' + params.toString(),{headers:{Accept:'application/json'}});
-   if (response.ok) {
-    const data = await response.json();
-    addFeatures(data.features,cleaned);
-   }
-  }
-  for (const search of searches) {
-   const params = new URLSearchParams({q:search,limit:'20',lang:'en',countrycode:'NG',lat:'6.5244',lon:'3.3792',zoom:'12',location_bias_scale:'0.05'});
-   if (unilagQuery) params.set('bbox','2.65,6.30,4.05,6.85');
-   const response = await fetch('https://photon.komoot.io/api/?' + params.toString(),{headers:{Accept:'application/json'}});
-   if (!response.ok) {
-    if (search === searches[searches.length-1] && !ranked.length) throw new Error('Nigerian address search is temporarily unavailable. Please try again.');
-    continue;
-   }
-   const data = await response.json();
-   addFeatures(data.features,search);
-   if (ranked.some(item => item.coverage >= 0.75)) break;
-  }
-  ranked.sort((a,b)=>b.score-a.score);
-  return ranked.slice(0,8).map(item=>item.feature);
+  const requests=searches.map(async search=>{
+   const params=new URLSearchParams({q:search,limit:'12',lang:'en',countrycode:'NG',lat:'6.5244',lon:'3.3792',zoom:'12',location_bias_scale:'0.05'});
+   if(unilagQuery)params.set('bbox','2.65,6.30,4.05,6.85');
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),6500);
+   try{
+    const response=await fetch('https://photon.komoot.io/api/?'+params.toString(),{headers:{Accept:'application/json'},signal:controller.signal});
+    if(!response.ok)throw new Error('Address search returned HTTP '+response.status+'.');
+    const data=await response.json();addFeatures(data.features,search);
+   }finally{clearTimeout(timer);}
+  });
+  const results=await Promise.allSettled(requests);
+  if(!ranked.size&&results.every(result=>result.status==='rejected'))throw new Error('Nigerian address search is temporarily unavailable. Check your connection and try again.');
+  return [...ranked.values()].sort((a,b)=>b.score-a.score).slice(0,8).map(item=>item.feature);
  };
  const showChoices = (fieldId,query,features) => {
   const panel = $('locationResults');
@@ -169,6 +153,7 @@
   panel.append(list);
   setStatus('Choose the correct matching place from the list.');
  };
+ const tokensForPlace=value=>String(value||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().split(/\\s+/).filter(token=>token.length>1&&!['the','of','and','in','at','to','nigeria','lagos'].includes(token));
  const resolvePlace = async (fieldId,value) => {
   const query = value.trim();
   if (!query) throw new Error('Enter a place for every route field.');
@@ -177,11 +162,14 @@
   if (chosen[fieldId] && chosen[fieldId].value === query) return chosen[fieldId].point;
   const features = await photonCandidates(query);
   if (!features.length) throw new Error('No matching place found for “' + query + '”. Add its neighbourhood and city.');
-  if (features.length > 1) {
-   showChoices(fieldId,query,features);
-   throw new Error('Choose the correct match for “' + query + '”.');
+  if(features.length>1){
+   const first=pointFromFeature(features[0]),second=pointFromFeature(features[1]);
+   const names=new Set(tokensForPlace([first.properties.name,first.properties.street,first.properties.suburb,first.properties.city].filter(Boolean).join(' ')));
+   const wanted=tokensForPlace(query),coverage=wanted.length?wanted.filter(token=>names.has(token)).length/wanted.length:0;
+   const gap=Math.hypot(first.lat-second.lat,first.lon-second.lon);
+   if(coverage<0.75||gap<0.001){showChoices(fieldId,query,features);throw new Error('Choose the correct match for “'+query+'”.');}
   }
-  const point = pointFromFeature(features[0]);
+  const point=pointFromFeature(features[0]);
   chosen[fieldId] = {value:query,point};
   return point;
  };
@@ -232,7 +220,7 @@
   for (const base of endpoints) {
    try {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(),18000);
+    const timeout = setTimeout(() => controller.abort(),8000);
     let response;
     try { response = await fetch(base + suffix,{headers:{Accept:'application/json'},signal:controller.signal}); }
     finally { clearTimeout(timeout); }
