@@ -77,12 +77,12 @@
   return {lat:Number(coordinates[1]),lon:Number(coordinates[0]),label:label || 'Selected place',properties:p};
  };
  const photonCandidates = async query => {
-  const cleaned=query.replace(/[.,]\\s*$/,'').replace(/,?\\s*nigeria\\s*$/i,'').trim();
+  const cleaned=query.replace(/[.,]\s*$/,'').replace(/,?\s*nigeria\s*$/i,'').trim();
   if(!cleaned)return [];
-  const aliases=cleaned.replace(/\\bunilag\\b/ig,'University of Lagos').replace(/\\b2nd\\b/ig,'Second');
-  const unilagQuery=/\\b(unilag|akoka|yaba)\\b/i.test(cleaned);
-  const searches=[...new Set(unilagQuery?[cleaned,'University of Lagos, Akoka, Lagos']:[cleaned,aliases.replace(/\\s+Second Gate$/i,''),aliases+' Akoka, Lagos'])];
-  const tokens=value=>String(value||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().split(/\\s+/).filter(token=>token.length>1&&!['the','of','and','in','at','to','nigeria','lagos'].includes(token));
+  const aliases=cleaned.replace(/\bunilag\b/ig,'University of Lagos').replace(/\b2nd\b/ig,'Second');
+  const unilagQuery=/\b(unilag|akoka|yaba)\b/i.test(cleaned);
+  const searches=[...new Set(unilagQuery?[cleaned,'University of Lagos, Akoka, Lagos']:[cleaned,aliases.replace(/\s+Second Gate$/i,''),aliases+' Akoka, Lagos'])];
+  const tokens=value=>String(value||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().split(/\s+/).filter(token=>token.length>1&&!['the','of','and','in','at','to','nigeria','lagos'].includes(token));
   const ranked=new Map();
   const addFeatures=(features,search)=>{
    const wanted=tokens(search);
@@ -153,7 +153,7 @@
   panel.append(list);
   setStatus('Choose the correct matching place from the list.');
  };
- const tokensForPlace=value=>String(value||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().split(/\\s+/).filter(token=>token.length>1&&!['the','of','and','in','at','to','nigeria','lagos'].includes(token));
+ const tokensForPlace=value=>String(value||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().split(/\s+/).filter(token=>token.length>1&&!['the','of','and','in','at','to','nigeria','lagos'].includes(token));
  const resolvePlace = async (fieldId,value) => {
   const query = value.trim();
   if (!query) throw new Error('Enter a place for every route field.');
