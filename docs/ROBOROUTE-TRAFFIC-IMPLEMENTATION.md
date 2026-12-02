@@ -11,8 +11,8 @@
 - Draws returned route geometry, start/stop/destination markers, alternatives and step instructions when the provider returns them.
 - Displays route distance, provider-derived duration and estimated arrival.
 - Provides editable stops, swapping start and destination, recent/saved journeys, map layers, fullscreen, location sharing and route clearing.
-- Displays a clearly labelled national bus-fare reference from the NBS Transport Fare Watch (May 2026): ₦1,431 average city-bus journey. This is not a Lagos-only or route-specific quote.
-- For public transport without a connected transit provider, displays a road-network reference only and links to external transit directions. It does not pretend that a car route is a bus itinerary.
+- Does not invent or display a national or route-specific bus-fare estimate when no transit fare provider has returned one.
+- Public transport is provider-gated: without an active N-Ways key, the app explains that transit itineraries are unavailable and offers an external Google Maps transit link. It does not draw a car route and label it as a bus journey.
 - Does not claim live traffic when no traffic provider is configured.
 
 ## Provider-dependent work still pending
@@ -20,7 +20,7 @@
 ### Nigerian public-transport itineraries and route-specific fares
 - Requires a valid N-Ways browser key with the appropriate route and fare permissions.
 - Until configured, RoboRoute cannot reliably provide bus stops, transfers, route-specific bus fares or actual transit journey times.
-- The current in-app public-transport line is explicitly a road reference only; use the external transit link for a real transit itinerary.
+- Without the provider, RoboRoute shows no in-app bus route, bus ETA or bus fare. Use the external transit link for a separately generated transit itinerary.
 
 ### Traffic-aware driving
 - The page contains an empty `meta[name="mapbox-public-token"]` slot.
