@@ -74,7 +74,7 @@
   const coordinates = feature.geometry.coordinates;
   const p = feature.properties || {};
   const streetAddress = [p.housenumber,p.street].filter(Boolean).join(' ');
-  const label = [p.name,streetAddress,p.district,p.suburb,p.city,p.state,p.country].filter(Boolean).filter((value,index,array)=>array.indexOf(value)===index).join(', ');
+  const label = [p.name,streetAddress,p.locality,p.district,p.suburb,p.city,p.state,p.country].filter(Boolean).filter((value,index,array)=>array.indexOf(value)===index).join(', ');
   return {lat:Number(coordinates[1]),lon:Number(coordinates[0]),label:label || 'Selected place',properties:p};
  };
  const photonCandidates = async query => {
@@ -85,6 +85,7 @@
    const broadAreaQuery=!/\d/.test(cleaned)&&!/\b(street|road|avenue|close|estate|mall|cinema|hospital|school|university|hotel|church|mosque|gate|junction|bus stop|shop|restaurant)\b/i.test(cleaned);
   const searches=[...new Set(unilagQuery?[cleaned,'University of Lagos, Akoka, Lagos']:[cleaned,aliases.replace(/\s+Second Gate$/i,''),aliases+' Akoka, Lagos'])];
   const tokens=value=>String(value||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().split(/\s+/).filter(token=>token.length>1&&!['the','of','and','in','at','to','nigeria','lagos'].includes(token));
+  const isAreaFeature=feature=>{const p=feature.properties||{};return (p.osm_key==='place'&&['suburb','neighbourhood','quarter','city','town','village','district','borough','locality','hamlet'].includes(String(p.osm_value||'').toLowerCase()))||['locality','district','city','county'].includes(String(p.type||'').toLowerCase());};
   const ranked=new Map();
   const addFeatures=(features,search)=>{
    const wanted=tokens(search);
@@ -108,7 +109,7 @@
   };
   const requests=searches.map(async search=>{
    const params=new URLSearchParams({q:search,limit:'12',lang:'en',countrycode:'NG',lat:'6.5244',lon:'3.3792',zoom:'12',location_bias_scale:'0.05'});
-    if(broadAreaQuery)params.set('layer','locality,district,city,county');
+    if(broadAreaQuery)['locality','district','city','county'].forEach(layer=>params.append('layer',layer));
    if(unilagQuery)params.set('bbox','2.65,6.30,4.05,6.85');
    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),6500);
    try{
