@@ -299,10 +299,6 @@
   const stats = document.createElement('div');
   stats.className = 'stats';
   const fareCurrency = fare?.currency === 'NGN' || !fare?.currency ? '₦' : fare.currency + ' ';
-  const isLagosTrip = activePoints.length >= 2 && activePoints.every(point => {
-   const area = [point.properties?.state,point.properties?.city,point.properties?.county].filter(Boolean).join(' ').toLowerCase();
-   return area.includes('lagos');
-  });
   const fareGuide = activeMode === 'bus' ? '₦1,431 national average city-bus fare (NBS, May 2026)' :
    activeMode === 'bike' || activeMode === 'walk' ? 'No fare' : '';
   const fareValue = fare ? (fare.text || fareCurrency + fmt(fare.low) + ' – ' + fareCurrency + fmt(fare.high)) +
@@ -312,7 +308,7 @@
    ['DISTANCE',formatDistance(distanceOf(route))],
    [route.fallbackNotice ? 'ROAD TIME REFERENCE' : labels[activeMode].toUpperCase() + ' TIME',formatTime(journeySeconds)],
    ['ARRIVAL (EST.)',new Date(Date.now() + journeySeconds*1000).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})],
-   ['FARE',fareValue]
+   [activeMode === 'bus' && !fare ? 'FARE REFERENCE' : 'FARE',fareValue]
   ];
   values.forEach(([label,value]) => {
    const item = document.createElement('div');
