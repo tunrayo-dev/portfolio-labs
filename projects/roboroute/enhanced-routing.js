@@ -108,7 +108,7 @@
    }
   };
   // Structured address lookup gives house numbers and street names their own fields.
-  const addressMatch = cleaned.match(/^(\d+[a-z]?)\s+(.+?)(?:,\s*([^,]+))?$/i);
+  const addressMatch = cleaned.match(/^(\d+[a-z]?)\s*,?\s+(.+?)(?:,\s*([^,]+))?$/i);
   if (addressMatch) {
    const params = new URLSearchParams({housenumber:addressMatch[1],street:addressMatch[2],city:addressMatch[3] || 'Lagos',country:'Nigeria',countrycode:'NG',lang:'en',limit:'10'});
    const response = await fetch('https://photon.komoot.io/structured?' + params.toString(),{headers:{Accept:'application/json'}});
@@ -197,8 +197,7 @@
    lang:'en'
   };
   const response = await fetch('https://nways.ng/maps/v1/routes/compute',{
-   method:'POST',
-   headers:{'Content-Type':'application/json','X-NWays-Api-Key':providerKey()},
+   method:'POST',   headers:{'Content-Type':'application/json','X-NWays-Api-Key':providerKey()},
    body:JSON.stringify(body)
   });
   const data = await response.json().catch(() => ({}));
@@ -397,8 +396,7 @@
  const planRoute = async () => {
   const from = $('routeFrom').value.trim();
   const to = $('routeTo').value.trim();
-  const stopValues = stops.filter(item => item.value.trim());
-  if (!from || !to) {setStatus('Enter both a starting point and a destination.');return;}
+  const stopValues = stops.filter(item => item.value.trim());  if (!from || !to) {setStatus('Enter both a starting point and a destination.');return;}
   if (stopValues.length > 25) {setStatus('A route can include up to 25 stops.');return;}
   const button = $('routeSearch');
   button.disabled = true;
@@ -597,8 +595,7 @@
  $('recenterMap').addEventListener('click',() => {
   if (routeLayer && routeLayer.getBounds().isValid()) map.fitBounds(routeLayer.getBounds(),{padding:[36,36]});
   else map.setView([6.5244,3.3792],11);
- });
- $('toggleTraffic').addEventListener('click',async () => {
+ }); $('toggleTraffic').addEventListener('click',async () => {
   const button = $('toggleTraffic');
   if (trafficLayer) {
    map.removeLayer(trafficLayer);
