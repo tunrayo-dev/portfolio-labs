@@ -79,10 +79,10 @@
   return {lat:Number(coordinates[1]),lon:Number(coordinates[0]),label:label || 'Selected place',properties:p};
  };
  const photonCandidates = async query => {
-  const cleaned = query.replace(/,?\s*nigeria\s*$/i,'').trim();
+  const cleaned = query.replace(/[.,]\s*$/,'').replace(/,?\s*nigeria\s*$/i,'').trim();
   if (!cleaned) return [];
   const aliases = cleaned.replace(/\bunilag\b/ig,'University of Lagos').replace(/\b2nd\b/ig,'Second');
-  const searches = [...new Set([cleaned,aliases,aliases + ' Akoka, Lagos'])];
+  const searches = [...new Set([cleaned,aliases,aliases.replace(/\s+Second Gate$/i,''),aliases + ' Akoka, Lagos'])];
   const tokens = value => String(value || '').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().split(/\s+/).filter(token => token.length > 1 && !['the','of','and','in','at','to','nigeria','lagos'].includes(token));
   const seen = new Set();
   const ranked = [];
@@ -197,8 +197,7 @@
    lang:'en'
   };
   const response = await fetch('https://nways.ng/maps/v1/routes/compute',{
-   method:'POST',   headers:{'Content-Type':'application/json','X-NWays-Api-Key':providerKey()},   body:JSON.stringify(body)  });
-  const data = await response.json().catch(() => ({}));
+   method:'POST',   headers:{'Content-Type':'application/json','X-NWays-Api-Key':providerKey()},   body:JSON.stringify(body)  });  const data = await response.json().catch(() => ({}));
   if (!response.ok) {
    const reason = data.message || data.error?.message || data.code || 'The Nigerian route provider rejected this request.';
    throw new Error(reason + ' Check that the browser key is active and restricted to this website.');
@@ -397,8 +396,7 @@
   $('roboBottomSheet').classList.add('expanded');
  };
  const renderAlternatives = () => {
-  const wrap = $('routeAlternatives');
-  wrap.replaceChildren();
+  const wrap = $('routeAlternatives');  wrap.replaceChildren();
   if (activeRoutes.length < 2) return;
   activeRoutes.slice(0,3).forEach((route,index) => {   const button = addButton(wrap,'Option ' + (index+1) + ' · ' + formatTime(durationForMode(route)) + ' · ' + formatDistance(distanceOf(route)),index === activeRouteIndex ? 'active' : '',() => {
     activeRouteIndex = index;
@@ -597,8 +595,7 @@
    if (!response.ok) return null;
    const data = await response.json();
    const feature = data.features?.[0];
-   if (!feature) return null;
-   const point = pointFromFeature(feature);
+   if (!feature) return null;   const point = pointFromFeature(feature);
    return point.label && point.label !== 'Selected place' ? point.label : null;  } catch (error) { return null; }
  };
  const locate = (setOrigin) => {
