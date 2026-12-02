@@ -70,6 +70,7 @@
   placeMarkers.forEach(layer => map.removeLayer(layer));
   placeMarkers = [];
  };
+ const isAreaFeature=feature=>{const p=feature.properties||{};return (p.osm_key==='place'&&['suburb','neighbourhood','quarter','city','town','village','district','borough','locality','hamlet'].includes(String(p.osm_value||'').toLowerCase()))||['locality','district','city','county'].includes(String(p.type||'').toLowerCase());};
  const pointFromFeature = feature => {
   const coordinates = feature.geometry.coordinates;
   const p = feature.properties || {};
@@ -85,7 +86,6 @@
    const broadAreaQuery=!/\d/.test(cleaned)&&!/\b(street|road|avenue|close|estate|mall|cinema|hospital|school|university|hotel|church|mosque|gate|junction|bus stop|shop|restaurant)\b/i.test(cleaned);
   const searches=[...new Set(unilagQuery?[cleaned,'University of Lagos, Akoka, Lagos']:broadAreaQuery?[cleaned,aliases]:[cleaned,aliases.replace(/\s+Second Gate$/i,''),aliases+' Akoka, Lagos'])];
   const tokens=value=>String(value||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().split(/\s+/).filter(token=>token.length>1&&!['the','of','and','in','at','to','nigeria','lagos'].includes(token));
-  const isAreaFeature=feature=>{const p=feature.properties||{};return (p.osm_key==='place'&&['suburb','neighbourhood','quarter','city','town','village','district','borough','locality','hamlet'].includes(String(p.osm_value||'').toLowerCase()))||['locality','district','city','county'].includes(String(p.type||'').toLowerCase());};
   const ranked=new Map();
   const addFeatures=(features,search)=>{
    const wanted=tokens(search);
