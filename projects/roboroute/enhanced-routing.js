@@ -81,21 +81,14 @@
  const photonCandidates = async query => {
   const cleaned = query.replace(/,?\s*nigeria\s*$/i,'').trim();
   if (!cleaned) return [];
-  const aliases = cleaned.replace(/\bunilag\b/ig,'University of Lagos');
-  const searches = [...new Set([cleaned,aliases,cleaned + ', Lagos, Nigeria'])];
+  const aliases = cleaned.replace(/\bunilag\b/ig,'University of Lagos').replace(/\b2nd\b/ig,'Second');
+  const searches = [...new Set([cleaned,aliases,aliases + ' Akoka, Lagos'])];
   const tokens = value => String(value || '').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().split(/\s+/).filter(token => token.length > 1 && !['the','of','and','in','at','to','nigeria','lagos'].includes(token));
-  const wanted = tokens(cleaned);
   const seen = new Set();
   const ranked = [];
-  for (const search of searches) {
-   const params = new URLSearchParams({q:search,limit:'20',lang:'en',countrycode:'NG',lat:'6.5244',lon:'3.3792',zoom:'12',location_bias_scale:'0.05'});
-   const response = await fetch('https://photon.komoot.io/api/?' + params.toString(),{headers:{Accept:'application/json'}});
-   if (!response.ok) {
-    if (search === searches[searches.length-1] && !ranked.length) throw new Error('Nigerian address search is temporarily unavailable. Please try again.');
-    continue;
-   }
-   const data = await response.json();
-   for (const feature of data.features || []) {
+  const addFeatures = (features, search) => {
+   const wanted = tokens(search);
+   for (const feature of features || []) {
     const p = feature.properties || {};
     const country = String(p.country || '').toLowerCase();
     const countryCode = String(p.countrycode || '').toLowerCase();
@@ -105,15 +98,34 @@
     const labelTokens = new Set(tokens([p.name,p.housenumber,p.street,p.district,p.suburb,p.city,p.state].filter(Boolean).join(' ')));
     const matched = wanted.filter(token => labelTokens.has(token)).length;
     const coverage = wanted.length ? matched / wanted.length : 1;
-    // Reject geographically unrelated fuzzy matches instead of asking users to choose them.
     if (wanted.length && coverage < 0.5) continue;
     const lagosBias = Math.hypot(point.lat-6.5244,point.lon-3.3792);
-    const score = coverage * 100 - Math.min(lagosBias,3) * 2 + (p.housenumber ? 5 : 0);
+    const score = coverage * 100 - Math.min(lagosBias,3) * 2 + (p.housenumber ? 8 : 0);
     const id = point.lat.toFixed(5) + ',' + point.lon.toFixed(5);
-    if (seen.has(id)) continue;
-    seen.add(id);
-    ranked.push({feature,score,coverage});
+    const existing = ranked.find(item => item.id === id);
+    if (existing) { if (score > existing.score) { existing.score=score; existing.feature=feature; existing.coverage=coverage; } }
+    else ranked.push({id,feature,score,coverage});
    }
+  };
+  // Structured address lookup gives house numbers and street names their own fields.
+  const addressMatch = cleaned.match(/^(\d+[a-z]?)\s+(.+?)(?:,\s*([^,]+))?$/i);
+  if (addressMatch) {
+   const params = new URLSearchParams({housenumber:addressMatch[1],street:addressMatch[2],city:addressMatch[3] || 'Lagos',country:'Nigeria',countrycode:'NG',lang:'en',limit:'10'});
+   const response = await fetch('https://photon.komoot.io/structured?' + params.toString(),{headers:{Accept:'application/json'}});
+   if (response.ok) {
+    const data = await response.json();
+    addFeatures(data.features,cleaned);
+   }
+  }
+  for (const search of searches) {
+   const params = new URLSearchParams({q:search,limit:'20',lang:'en',countrycode:'NG',lat:'6.5244',lon:'3.3792',zoom:'12',location_bias_scale:'0.05'});
+   const response = await fetch('https://photon.komoot.io/api/?' + params.toString(),{headers:{Accept:'application/json'}});
+   if (!response.ok) {
+    if (search === searches[searches.length-1] && !ranked.length) throw new Error('Nigerian address search is temporarily unavailable. Please try again.');
+    continue;
+   }
+   const data = await response.json();
+   addFeatures(data.features,search);
    if (ranked.some(item => item.coverage >= 0.75)) break;
   }
   ranked.sort((a,b)=>b.score-a.score);
@@ -197,8 +209,7 @@
   if (!Array.isArray(data.routes) || !data.routes.length) throw new Error('The Nigerian route provider did not return a route for these places.');
   return data.routes.map(route => ({...route,distance:route.distanceM,duration:route.durationS}));
  };
- const requestOpenRoute = async (points,mode) => {  const endpoint = fallbackEndpoint[mode];
-  if (!endpoint) throw new Error(labels[mode] + ' routing needs the Nigerian route provider. Open “Connect Nigerian transport routes & fare data” and add a restricted browser key.');  const coordinates = points.map(point => point.lon + ',' + point.lat).join(';');
+ const requestOpenRoute = async (points,mode) => {  const endpoint = fallbackEndpoint[mode];  if (!endpoint) throw new Error(labels[mode] + ' routing needs the Nigerian route provider. Open “Connect Nigerian transport routes & fare data” and add a restricted browser key.');  const coordinates = points.map(point => point.lon + ',' + point.lat).join(';');
   const suffix = coordinates + '?overview=full&geometries=geojson&steps=true&alternatives=' + (points.length === 2 ? 'true' : 'false');
   const endpoints = ['drive','keke','bus'].includes(mode) ? [endpoint,'https://routing.openstreetmap.de/routed-car/route/v1/driving/'] : [endpoint];
   let lastError;
@@ -296,6 +307,15 @@
    ' Live traffic was not available for this route.';
   const modeNote = '';
   note.textContent = speedSource + fareNote + trafficNote + modeNote + (route.fallbackNotice ? ' ' + route.fallbackNotice : '');
+  if (fareGuide) {
+   const source = document.createElement('a');
+   source.href = 'https://www.ajala.live/';
+   source.target = '_blank';
+   source.rel = 'noopener noreferrer';
+   source.textContent = 'Open published Lagos fare guide';
+   source.style.cssText = 'display:inline-block;margin:4px 0;font-size:10px;font-weight:700;color:#176c58';
+   note.append(document.createElement('br'),source);
+  }
   box.append(note);
   if (Array.isArray(route.legs) && route.legs.length > 1) {
    const legHeading = document.createElement('h4');
@@ -397,8 +417,7 @@
      routes = await requestNways(points,activeMode);
     } catch (providerError) {
      if (!fallbackEndpoint[activeMode]) throw providerError;
-     routes = await requestOpenRoute(points,activeMode);
-     routes.forEach(route => {route.fallbackNotice = 'Nigeria-specific routing was unavailable, so this route uses OpenStreetMap road data. Live traffic is not included.';});
+     routes = await requestOpenRoute(points,activeMode);     routes.forEach(route => {route.fallbackNotice = 'Nigeria-specific routing was unavailable, so this route uses OpenStreetMap road data. Live traffic is not included.';});
     }
    } else {
     routes = await requestOpenRoute(points,activeMode);   }
@@ -597,8 +616,7 @@
   if (!providerKey()) {
    $('providerStatus').closest('details').open = true;
    $('providerStatus').scrollIntoView({behavior:'smooth',block:'center'});
-   setStatus('Live traffic needs an N-Ways browser key. Open the provider panel to connect one.');
-   return;
+   setStatus('Live traffic needs an N-Ways browser key. Open the provider panel to connect one.');   return;
   }
   trafficBusy = true;  button.disabled = true;  button.textContent = 'Loading…';
   setStatus('Requesting a live traffic snapshot for the visible map area…');
