@@ -52,7 +52,8 @@
    return {lat:Number(coordinates[1]),lon:Number(coordinates[0]),label:[p.name,p.city,p.state,p.country].filter(Boolean).join(', ')||query};
   };
   const routing=document.createElement('script');routing.src='enhanced-routing.js';routing.async=false;
-  routing.onerror=()=>{const s=$('routeStatus');if(s)s.textContent='The map loaded, but the route-planning module failed to load. Reload the page.';};
+  routing.onerror=()=>{showError('The map loaded, but the route-planning module could not be downloaded. Check your connection and reload the page.');};
+  routing.onload=()=>{setTimeout(()=>{if(!window.roboRouteEnhanced){const message='The map loaded, but the route planner did not initialise. Reload the page; if this continues, report this message.';const s=$('routeStatus');if(s)s.textContent=message;}},0);};
   document.body.append(routing);
  };
  (async()=>{try{await ensureLeaflet();start();}catch(error){showError('The interactive map could not start. Check your internet connection, disable content blockers for this page, and reload. ('+(error.message||'Map library unavailable')+')');}})();
