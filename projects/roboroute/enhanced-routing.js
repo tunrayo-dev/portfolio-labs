@@ -197,8 +197,7 @@
   if (!Array.isArray(data.routes) || !data.routes.length) throw new Error('The Nigerian route provider did not return a route for these places.');
   return data.routes.map(route => ({...route,distance:route.distanceM,duration:route.durationS}));
  };
- const requestOpenRoute = async (points,mode) => {
-  const endpoint = fallbackEndpoint[mode];
+ const requestOpenRoute = async (points,mode) => {  const endpoint = fallbackEndpoint[mode];
   if (!endpoint) throw new Error(labels[mode] + ' routing needs the Nigerian route provider. Open “Connect Nigerian transport routes & fare data” and add a restricted browser key.');  const coordinates = points.map(point => point.lon + ',' + point.lat).join(';');
   const suffix = coordinates + '?overview=full&geometries=geojson&steps=true&alternatives=' + (points.length === 2 ? 'true' : 'false');
   const endpoints = ['drive','keke','bus'].includes(mode) ? [endpoint,'https://routing.openstreetmap.de/routed-car/route/v1/driving/'] : [endpoint];
@@ -264,9 +263,12 @@
   const stats = document.createElement('div');
   stats.className = 'stats';
   const fareCurrency = fare?.currency === 'NGN' || !fare?.currency ? '₦' : fare.currency + ' ';
+  const fareGuide = !fare && activeMode === 'bus' ? '₦200–₦900 per leg (Danfo guide)' :
+   !fare && activeMode === 'keke' ? '₦200–₦500 short-hop guide' :
+   !fare && activeMode === 'bike' ? 'Okada: ₦200–₦500 short-hop guide; cycling: free' : '';
   const fareValue = fare ? (fare.text || fareCurrency + fmt(fare.low) + ' – ' + fareCurrency + fmt(fare.high)) +
    (Number.isFinite(Number(fare.typical)) ? ' · typical ' + fareCurrency + fmt(fare.typical) : '') :
-   (['bike','keke','bus','drive'].includes(activeMode) ? 'Not available — connect fare data' : 'Not available');
+   (fareGuide || (['bike','keke','bus','drive'].includes(activeMode) ? 'Unavailable — provider quote needed' : 'Not available'));
   const values = [
    ['DISTANCE',formatDistance(distanceOf(route))],
    [labels[activeMode].toUpperCase() + ' TIME',formatTime(journeySeconds)],
@@ -286,7 +288,9 @@
   box.append(stats);
   const note = document.createElement('p');
   const speedSource = route.speedSource ? ' Route-time source: ' + route.speedSource + '.' : ' Route time is supplied by the selected OpenStreetMap routing service.';
-  const fareNote = fare ? ' Fare is a provider estimate, not a booking or fixed operator quote.' : ' Fare data was not returned. Connect a supported Nigerian fare provider to show an estimate; no price has been invented.';
+  const fareNote = fare ? ' Fare is a provider estimate, not a booking or fixed operator quote.' :
+   fareGuide ? ' This is a broad published Lagos fare guide, not a route-specific quote; actual fares vary by distance, operator, traffic and negotiation. Confirm before travelling.' :
+   ' Fare data was not returned. Connect a supported Nigerian fare provider to show a route-specific estimate.';
   const trafficNote = route.speedSource === 'live' ? ' Live traffic observations were used.' :
    route.speedSource === 'typical' ? ' Typical traffic patterns were used; this is not live traffic.' :
    ' Live traffic was not available for this route.';
@@ -397,8 +401,7 @@
      routes.forEach(route => {route.fallbackNotice = 'Nigeria-specific routing was unavailable, so this route uses OpenStreetMap road data. Live traffic is not included.';});
     }
    } else {
-    routes = await requestOpenRoute(points,activeMode);
-   }
+    routes = await requestOpenRoute(points,activeMode);   }
    if (!routes || !routes.length) throw new Error('No route was returned.');   activePoints = points;
    activeRoutes = routes;
    activeRouteIndex = 0;
@@ -597,8 +600,7 @@
    setStatus('Live traffic needs an N-Ways browser key. Open the provider panel to connect one.');
    return;
   }
-  trafficBusy = true;
-  button.disabled = true;  button.textContent = 'Loading…';
+  trafficBusy = true;  button.disabled = true;  button.textContent = 'Loading…';
   setStatus('Requesting a live traffic snapshot for the visible map area…');
   try {
    const bounds = map.getBounds();
