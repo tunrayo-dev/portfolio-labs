@@ -15,7 +15,13 @@ async function saveProfile(){profile.name=$('#profileName').value.trim()||'Learn
 async function uploadCloudFile(file){const user=await signedUser();if(!user||!cloud())return false;const path=user.id+'/'+crypto.randomUUID()+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');const {error}=await cloud().storage.from('readwell-private').upload(path,file,{contentType:file.type||'application/octet-stream',upsert:false});if(error)throw error;const row={user_id:user.id,file_name:file.name,mime_type:file.type||'application/octet-stream',storage_path:path,file_size:file.size};const saved=await cloud().from('readwell_resources').insert(row);if(saved.error)throw saved.error;return true}
 async function addFiles(files,target){for(const file of [...files]){const el=document.createElement('div');el.className='file-entry';el.textContent=file.name;const meta=document.createElement('small');meta.textContent=(file.type||'Unknown type')+' · '+(file.size/1024).toFixed(1)+' KB';el.append(meta);target.append(el);if(file.size>12*1024*1024){meta.textContent+=' · exceeds 12 MB limit';continue}try{const saved=await uploadCloudFile(file);meta.textContent+=' · '+(saved?'saved privately to your library':'local preview only — sign in to upload')}catch(e){meta.textContent+=' · upload failed: '+(e.message||'check storage setup')}}if(files.length)toast('File selection processed')}
 $('[data-view]').forEach(b=>b.addEventListener('click',()=>view(b.dataset.view)));
-$('#homeMenu')?.addEventListener('click',()=>{const nav=$('.topbar nav, .level-topbar nav');if(!nav)return;const open=nav.classList.toggle('open');$('#homeMenu').setAttribute('aria-expanded',String(open));});
+const menuButton=$('#homeMenu');
+const menuNav=$('.topbar nav, .level-topbar nav');
+function closeTopMenu(){menuNav?.classList.remove('open');menuButton?.setAttribute('aria-expanded','false')}
+menuButton?.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(!menuNav)return;const open=!menuNav.classList.contains('open');menuNav.classList.toggle('open',open);menuButton.setAttribute('aria-expanded',String(open));});
+menuNav?.addEventListener('click',e=>{if(e.target.closest('a'))closeTopMenu()});
+document.addEventListener('click',e=>{if(menuNav?.classList.contains('open')&&!menuNav.contains(e.target)&&!menuButton?.contains(e.target))closeTopMenu()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeTopMenu()});
 const applyTheme=mode=>{document.body.classList.toggle('light-mode',mode==='light');const b=$('#modeToggle');if(b){b.innerHTML=mode==='light'?'☾ <span>Dark mode</span>':'☼ <span>Light mode</span>';b.setAttribute('aria-pressed',String(mode==='light'))}};
 let appearance=localStorage.getItem('readwell-appearance')||'dark';applyTheme(appearance);
 $('#modeToggle')?.addEventListener('click',()=>{appearance=appearance==='dark'?'light':'dark';localStorage.setItem('readwell-appearance',appearance);applyTheme(appearance)});
