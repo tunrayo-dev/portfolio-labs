@@ -15,7 +15,7 @@ The default ReadWell entry now opens the new Creative Tech experience. The previ
 ## Enable cloud features
 1. Apply `supabase/migrations/20261203000100_readwell_learning_workspace.sql` in the Portfolio Labs Supabase project.
 2. Deploy the Edge Function: `supabase functions deploy readwell-ai`.
-3. Set server-side secrets (never browser keys): `READWELL_AI_BASE_URL`, `READWELL_AI_API_KEY`, and `READWELL_AI_MODEL`. The gateway expects an OpenAI-compatible `/chat/completions` endpoint.
+3. Set server-side secrets (never browser keys): the shared fallback is `READWELL_AI_BASE_URL`, `READWELL_AI_API_KEY`, and `READWELL_AI_MODEL`. Optional specialist overrides use the suffixes `TUTOR`, `DOCUMENT`, `MATHS`, `WRITING`, `CODING`, and `RESEARCH`, each with its own `READWELL_<SUFFIX>_BASE_URL`, `READWELL_<SUFFIX>_API_KEY`, and `READWELL_<SUFFIX>_MODEL`. Each configured endpoint must support an OpenAI-compatible `/chat/completions` API.
 4. Ensure the learner is signed in through the existing Portfolio Labs Supabase client before using AI or cloud uploads.
 5. Install the document service dependencies from `services/readwell-documents/requirements.txt` and run behind an authenticated private gateway. Do not expose the extraction service publicly without authentication, rate limits, malware scanning and file-retention controls.
 
