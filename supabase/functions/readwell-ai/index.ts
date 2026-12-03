@@ -15,8 +15,14 @@ serve(async req=>{
  const supabase=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_ANON_KEY")!,{global:{headers:{Authorization:auth}}});
  const {data:{user},error}=await supabase.auth.getUser();
  if(error||!user)return json({error:"Your session could not be verified."},401);
- const base=Deno.env.get("READWELL_AI_BASE_URL"),key=Deno.env.get("READWELL_AI_API_KEY"),model=Deno.env.get("READWELL_AI_MODEL");
- if(!base||!key||!model)return json({error:"ReadWell AI is not configured yet. Please try again later."},503);
+ const specialistEnv:Record<string,string>={
+  "AI Tutor":"TUTOR","Document Analyst":"DOCUMENT","Maths & Science":"MATHS","Writing Coach":"WRITING","Coding Mentor":"CODING","Research Assistant":"RESEARCH"
+ };
+ const suffix=specialistEnv[String((await req.clone().json().catch(()=>({})))?.specialist??"AI Tutor")]??"";
+ const base=Deno.env.get("READWELL_"+suffix+"_BASE_URL")||Deno.env.get("READWELL_AI_BASE_URL");
+ const key=Deno.env.get("READWELL_"+suffix+"_API_KEY")||Deno.env.get("READWELL_AI_API_KEY");
+ const model=Deno.env.get("READWELL_"+suffix+"_MODEL")||Deno.env.get("READWELL_AI_MODEL");
+ if(!base||!key||!model)return json({error:"This ReadWell AI specialist is not configured yet. Please try another specialist or try again later."},503);
  let body:any;try{body=await req.json()}catch{return json({error:"Invalid request body."},400)}
  const prompt=String(body?.prompt??"").trim(),level=String(body?.level??"primary"),role=String(body?.specialist??"AI Tutor");
  if(!prompt||prompt.length>12000)return json({error:"Enter a question under 12,000 characters."},400);
