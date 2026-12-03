@@ -77,3 +77,21 @@ body.light-mode .level-page{background:#f4f6fc;color:#17213a}
 /* Hamburger is the single navigation entry point on every viewport */
 .topbar nav,.level-topbar nav{display:none!important}
 .topbar nav.open,.level-topbar nav.open{display:flex!important}
+
+/* Navigation reliability patch: fixed, high-layer drawer with a generous tap target */
+.topbar nav.open,.level-topbar nav.open{
+ position:fixed!important;top:72px!important;left:12px!important;right:auto!important;
+ width:min(340px,calc(100vw - 24px))!important;max-height:calc(100dvh - 90px)!important;
+ overflow-y:auto!important;z-index:99999!important;display:flex!important;
+ flex-direction:column!important;align-items:stretch!important;gap:5px!important;
+ padding:14px!important;background:#0b122d!important;border:1px solid #52639a!important;
+ border-radius:16px!important;box-shadow:0 24px 70px #000c!important;
+ pointer-events:auto!important
+}
+.topbar nav.open a,.level-topbar nav.open a{
+ display:flex!important;align-items:center!important;min-height:46px!important;
+ padding:12px 14px!important;color:#f3f5ff!important;text-decoration:none!important;
+ border-radius:10px!important;pointer-events:auto!important
+}
+.topbar nav.open a:hover,.level-topbar nav.open a:hover{background:#283663!important}
+.topbar-menu{position:relative;z-index:100000!important;cursor:pointer!important;touch-action:manipulation}
