@@ -95,3 +95,25 @@ body.light-mode .level-page{background:#f4f6fc;color:#17213a}
 }
 .topbar nav.open a:hover,.level-topbar nav.open a:hover{background:#283663!important}
 .topbar-menu{position:relative;z-index:100000!important;cursor:pointer!important;touch-action:manipulation}
+
+/* Context-aware level navigation and first-visit walkthrough */
+.level-topbar{position:relative;z-index:1000;min-height:72px}
+.level-topbar nav.open{top:78px!important}
+.tour-launch{min-height:42px;padding:0 14px;border:1px solid #5365a0;border-radius:11px;background:#18234a;color:#f4f6ff;font:600 12px 'DM Sans';cursor:pointer}
+.tour-launch:hover{background:#28396c}
+.rw-tour-backdrop[hidden]{display:none!important}
+.rw-tour-backdrop{position:fixed;inset:0;z-index:200000;display:grid;place-items:center;padding:20px;background:#020617c9;backdrop-filter:blur(8px)}
+.rw-tour-card{width:min(520px,100%);padding:28px;border:1px solid #5365a0;border-radius:22px;background:linear-gradient(145deg,#111a3b,#080d22);color:#f6f7ff;box-shadow:0 30px 100px #000b}
+.rw-tour-kicker{display:flex;justify-content:space-between;gap:15px;color:#91e7e8;font:11px 'IBM Plex Mono';letter-spacing:.1em}
+.rw-tour-card h2{margin:22px 0 10px;font:700 27px 'Space Grotesk'}
+.rw-tour-card p{min-height:90px;color:#c2cbe4;line-height:1.8}
+.rw-tour-actions{display:flex;align-items:center;gap:9px;margin-top:22px}
+.rw-tour-actions span{flex:1}
+.rw-tour-actions button{min-height:40px;padding:0 13px;border:1px solid #465789;border-radius:10px;background:#172347;color:#fff;cursor:pointer}
+.rw-tour-actions button:last-child{background:#6948e8;border-color:#8064f1}
+.rw-tour-actions button:disabled{opacity:.4;cursor:not-allowed}
+body.light-mode .rw-tour-card{background:#fff;color:#17213a;border-color:#cbd5e6}
+body.light-mode .rw-tour-card p{color:#53617e}
+body.light-mode .rw-tour-actions button{background:#eef2fb;color:#17213a;border-color:#cbd5e6}
+body.light-mode .rw-tour-actions button:last-child{background:#6948e8;color:#fff}
+@media(max-width:700px){.level-topbar{gap:8px;padding:12px}.level-topbar .brand{min-width:0}.level-topbar .brand small{display:none}.tour-launch{padding:0 9px;font-size:11px}.rw-tour-card{padding:22px}}
