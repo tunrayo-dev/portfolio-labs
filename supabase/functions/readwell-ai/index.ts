@@ -1,0 +1,32 @@
+// ReadWell AI gateway — deploy as a Supabase Edge Function.
+// Configure READWELL_AI_BASE_URL, READWELL_AI_API_KEY and READWELL_AI_MODEL as server secrets.
+// Never expose provider credentials in browser code.
+import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+const cors={ "Access-Control-Allow-Origin":"*", "Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods":"POST, OPTIONS" };
+const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{...cors,"Content-Type":"application/json"}});
+const levels=["primary","secondary","university"];
+const roles=["AI Tutor","Document Analyst","Maths & Science","Writing Coach","Coding Mentor","Research Assistant"];
+serve(async req=>{
+ if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
+ if(req.method!=="POST")return json({error:"Method not allowed"},405);
+ const auth=req.headers.get("Authorization");
+ if(!auth)return json({error:"Sign in to use ReadWell AI."},401);
+ const supabase=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_ANON_KEY")!,{global:{headers:{Authorization:auth}}});
+ const {data:{user},error}=await supabase.auth.getUser();
+ if(error||!user)return json({error:"Your session could not be verified."},401);
+ const base=Deno.env.get("READWELL_AI_BASE_URL"),key=Deno.env.get("READWELL_AI_API_KEY"),model=Deno.env.get("READWELL_AI_MODEL");
+ if(!base||!key||!model)return json({error:"ReadWell AI is not configured yet. Please try again later."},503);
+ let body:any;try{body=await req.json()}catch{return json({error:"Invalid request body."},400)}
+ const prompt=String(body?.prompt??"").trim(),level=String(body?.level??"primary"),role=String(body?.specialist??"AI Tutor");
+ if(!prompt||prompt.length>12000)return json({error:"Enter a question under 12,000 characters."},400);
+ if(!levels.includes(level)||!roles.includes(role))return json({error:"Unsupported learning context."},400);
+ const audience=level==="primary"?"a primary-school learner; use simple, encouraging, age-appropriate language":level==="secondary"?"a secondary-school learner; explain clearly and build exam-ready understanding":"a university learner; use rigorous explanations and clarify assumptions";
+ const system="You are ReadWell, a careful educational assistant for "+audience+". Teach rather than merely give answers. Use clear steps, check understanding, distinguish facts from uncertainty, and never fabricate citations or claim to have read files not included in the request. Keep content age-appropriate and privacy-conscious. Do not request personal contact details. Specialist: "+role+".";
+ try{
+  const response=await fetch(base.replace(/\/$/,"")+"/chat/completions",{method:"POST",headers:{"Authorization":"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify({model,messages:[{role:"system",content:system},{role:"user",content:prompt}],temperature:0.4,max_tokens:1200})});
+  const data=await response.json();if(!response.ok)return json({error:"The AI provider could not complete this request."},502);
+  const answer=data?.choices?.[0]?.message?.content;if(typeof answer!=="string"||!answer.trim())return json({error:"The AI provider returned an empty response."},502);
+  return json({answer,model, specialist:role});
+ }catch{return json({error:"ReadWell AI is temporarily unavailable."},502)}
+});
