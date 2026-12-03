@@ -1,1 +1,11 @@
-{"name":"ReadWell Learn Suite","short_name":"ReadWell","start_url":"./app.html","scope":"./","display":"standalone","background_color":"#10152d","theme_color":"#10152d","description":"Your personal learning space.","icons":[{"src":"../../assets/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
+{
+  "name":"ReadWell — Learn. Grow. Excel.",
+  "short_name":"ReadWell",
+  "start_url":"./app.html",
+  "scope":"./",
+  "display":"standalone",
+  "background_color":"#121815",
+  "theme_color":"#0E7A5F",
+  "description":"Learn, understand, practise, revise and organise — all in one app, built for Africa.",
+  "icons":[{"src":"../../assets/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
