@@ -73,3 +73,7 @@ body.light-mode .dash-top input,body.light-mode .profile-fields input,body.light
 body.light-mode .level-page{background:#f4f6fc;color:#17213a}
 @media(max-width:900px){.topbar nav{display:none}.mode-toggle span{display:none}}
 @media(min-width:901px){.topbar nav.open,.level-topbar nav.open{max-width:320px;left:16px;right:auto}}
+
+/* Hamburger is the single navigation entry point on every viewport */
+.topbar nav,.level-topbar nav{display:none!important}
+.topbar nav.open,.level-topbar nav.open{display:flex!important}
