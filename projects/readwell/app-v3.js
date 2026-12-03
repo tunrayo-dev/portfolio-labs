@@ -9,6 +9,13 @@ function avatarArt(key,size=54){
  const opt=avatarOptions.find(x=>x[0]===key)||avatarOptions[16];
  if(opt[0].startsWith('pro-'))return '<span class="avatar-pro" style="width:'+size+'px;height:'+size+'px">'+esc(opt[1])+'</span>';
  if(key==='welly')return '<svg viewBox="0 0 100 100" width="'+size+'" height="'+size+'"><circle cx="50" cy="50" r="49" fill="#d8a84e"/><ellipse cx="50" cy="57" rx="36" ry="34" fill="#9b6635"/><circle cx="36" cy="48" r="17" fill="white"/><circle cx="64" cy="48" r="17" fill="white"/><circle cx="37" cy="49" r="6"/><circle cx="63" cy="49" r="6"/><path d="m43 66 7 9 7-9" fill="#ffc93c"/></svg>';
+ if(['fox','cat','panda','lion','rabbit','koala','tiger'].includes(key)){
+  const fur={fox:'#e88a3b',cat:'#d8a9a0',panda:'#f5f5ef',lion:'#d7a14a',rabbit:'#f1e6dc',koala:'#9da9a6',tiger:'#e9953d'}[key];
+  const ears=key==='fox'||key==='cat'||key==='lion'||key==='tiger'?'<path d="M17 42 13 8 42 25M83 42 87 8 58 25" fill="'+fur+'" stroke="#60422e" stroke-width="3"/>':key==='rabbit'?'<path d="M34 30Q18 -4 28 2Q43 5 47 30M54 30Q58 5 73 2Q82 -4 66 30" fill="#f1e6dc" stroke="#806d62" stroke-width="3"/>':'<circle cx="19" cy="35" r="15" fill="'+fur+'"/><circle cx="81" cy="35" r="15" fill="'+fur+'"/>';
+  const patch=key==='panda'?'<ellipse cx="34" cy="46" rx="13" ry="16" fill="#292929"/><ellipse cx="66" cy="46" rx="13" ry="16" fill="#292929"/>':'';
+  const stripes=key==='tiger'?'<path d="m27 25 10 13m36-13L63 38M23 60l13-3m41 3-13-3" stroke="#3c2a1f" stroke-width="5"/>':key==='lion'?'<circle cx="50" cy="51" r="45" fill="none" stroke="#a9692f" stroke-width="8"/>':'';
+  return '<svg viewBox="0 0 100 100" width="'+size+'" height="'+size+'"><circle cx="50" cy="50" r="49" fill="#e5f0e8"/>'+ears+'<circle cx="50" cy="54" r="34" fill="'+fur+'" stroke="#60422e" stroke-width="2"/>'+stripes+patch+'<ellipse cx="50" cy="67" rx="19" ry="13" fill="#f8e7d3"/><circle cx="38" cy="50" r="4"/><circle cx="62" cy="50" r="4"/><path d="m46 62 4 4 4-4" fill="#4a3026"/><path d="M44 74q6 5 12 0" fill="none" stroke="#60422e" stroke-width="2"/></svg>';
+ }
  const skins=['#8b5036','#a96647','#c98561','#e0aa85'],skin=skins[Math.max(0,avatarOptions.findIndex(x=>x[0]===key))%4];
  const hair=key==='student-hijab'?'#25483d':'#211a18';
  const head=key==='student-hijab'?'<path d="M16 82Q8 8 50 7Q92 8 84 82L72 93H28Z" fill="#25483d"/>':'<path d="M22 49Q13 9 50 10Q88 10 78 53L72 37Q50 20 28 40Z" fill="'+hair+'"/>';
