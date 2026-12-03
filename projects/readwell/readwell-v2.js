@@ -5,8 +5,8 @@ try{profile={...profile,...JSON.parse(localStorage.getItem(store)||'{}')}}catch{
 const toast=m=>{const t=$('#toast');if(!t)return;t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2800)};
 const cloud=()=>window.portfolioSupabase;
 async function signedUser(){const c=cloud();if(!c)return null;const {data}=await c.auth.getUser();return data?.user||null}
-function view(id){$$('.page-view').forEach(x=>x.classList.remove('active'));(id==='dashboard'?$('#dashboard'):$('#home')).classList.add('active');if(id==='dashboard')tab('overview');window.scrollTo(0,0)}
-function tab(id){$$('.tab-panel').forEach(x=>x.classList.remove('visible'));$('#tab-'+id)?.classList.add('visible');$$('[data-tab]').forEach(b=>b.classList.toggle('selected',b.dataset.tab===id));$('#crumb').textContent=id.toUpperCase();$('.sidebar')?.classList.remove('open');if(id==='profile')loadProfile()}
+function view(id){$('.page-view').forEach(x=>x.classList.remove('active'));(id==='dashboard'?$('#dashboard'):$('#home')).classList.add('active');if(id==='dashboard')tab('overview');window.scrollTo(0,0)}
+function tab(id){$('.tab-panel').forEach(x=>x.classList.remove('visible'));$('#tab-'+id)?.classList.add('visible');$('[data-tab]').forEach(b=>b.classList.toggle('selected',b.dataset.tab===id));$('[data-route-link]').forEach(a=>a.classList.toggle('selected',a.dataset.routeLink===id));const crumb=$('#crumb');if(crumb)crumb.textContent=({ai:'AI STUDIO',codelab:'CODE LAB',studykit:'STUDYKIT',planner:'STUDY PLANNER',profile:'MY PROFILE',learning:'MY LEARNING',overview:'OVERVIEW',library:'LIBRARY',progress:'PROGRESS',community:'COMMUNITY'})[id]||id.toUpperCase();$('.sidebar')?.classList.remove('open');$('#navBackdrop')?.classList.remove('open');$('#mobileNav')?.setAttribute('aria-expanded','false');if(id==='profile')loadProfile()}
 function levelLabel(v){return({primary:'Primary School',secondary:'Secondary School',university:'University'})[v]||'Primary School'}
 function setLevel(v){profile.level=v;localStorage.setItem(store,JSON.stringify(profile));$('#levelSelect').value=v;$('#profileLevel').value=v;$('#aiLevel').textContent=levelLabel(v);toast('Learning level updated')}
 function paintAvatar(el,value,image){if(!el)return;el.textContent=image?'':value||'L';el.style.backgroundImage=image?'url('+image+')':'';el.style.backgroundSize='cover';el.style.backgroundPosition='center'}
@@ -17,7 +17,7 @@ async function addFiles(files,target){for(const file of [...files]){const el=doc
 $$('[data-view]').forEach(b=>b.addEventListener('click',()=>view(b.dataset.view)));
 $$('[data-level]').forEach(b=>b.addEventListener('click',()=>{profile.level=b.dataset.level;view('dashboard');loadProfile();toast(levelLabel(profile.level)+' selected')}));
 $$('[data-tab]').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.tab)));
-$('#mobileNav')?.addEventListener('click',()=>$('.sidebar').classList.toggle('open'));
+$('#mobileNav')?.addEventListener('click',()=>{const open=$('.sidebar').classList.toggle('open');$('#navBackdrop')?.classList.toggle('open',open);$('#mobileNav').setAttribute('aria-expanded',String(open))});$('#navBackdrop')?.addEventListener('click',()=>{ $('.sidebar')?.classList.remove('open');$('#navBackdrop')?.classList.remove('open');$('#mobileNav')?.setAttribute('aria-expanded','false')});
 $('#levelSelect')?.addEventListener('change',e=>setLevel(e.target.value));
 $$('[data-specialist]').forEach(b=>b.addEventListener('click',()=>{$$('.specialist').forEach(x=>x.classList.remove('active'));b.classList.add('active');selected=b.dataset.specialist;$('#selectedSpecialist').textContent=selected}));
 $('#resourceFiles')?.addEventListener('change',e=>addFiles(e.target.files,$('#fileList')));
@@ -31,5 +31,7 @@ function subject(){const name=prompt('Subject or course name?');if(!name?.trim()
 $('#addSubject')?.addEventListener('click',subject);
 $('#globalSearch')?.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.value.trim()){tab('library');toast('Search resources: '+e.target.value.trim())}});
 loadProfile();
-if(window.location.hash==='#dashboard')view('dashboard');
+const page=document.body.dataset.readwellPage||'home';
+if(page==='home'){view('home')}else{view('dashboard');tab(page==='dashboard'?'overview':page)}
+if(window.location.hash==='#dashboard'&&page==='home')view('dashboard');
 })();
