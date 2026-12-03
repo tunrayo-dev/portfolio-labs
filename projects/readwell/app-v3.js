@@ -3,6 +3,23 @@ const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>
 let sb,user,p={},db={notes:[],cards:[],tasks:[],files:[]},page='overview',installPrompt=null;
 const nav=[['overview','⌂','Home'],['lessons','▤','Learn'],['ai','✧','AI Centre'],['notes','✎','Notes'],['library','▧','Library'],['practice','◇','Practice'],['cards','▣','Flashcards'],['planner','◷','Planner'],['videos','▷','Video lessons'],['progress','↗','Progress'],['profile','◎','Profile']];
 const save=()=>localStorage.setItem('rw-data-'+user.id,JSON.stringify(db)),go=x=>{page=x;render()},say=t=>alert(t);
+
+const avatarOptions=[['student-braids','Braids'],['student-afro','Afro'],['student-hijab','Hijab'],['student-glasses','Glasses'],['student-locs','Locs'],['student-curly','Curly'],['student-cap','Cap'],['student-short','Short hair'],['welly','Welly Owl'],['fox','Fox'],['cat','Cat'],['panda','Panda'],['lion','Lion'],['rabbit','Rabbit'],['koala','Koala'],['tiger','Tiger'],['pro-ML','ML'],['pro-AB','AB'],['pro-JK','JK'],['pro-TA','TA'],['pro-ZO','ZO'],['pro-KI','KI'],['pro-EO','EO'],['pro-RW','RW']];
+function avatarArt(key,size=54){
+ const opt=avatarOptions.find(x=>x[0]===key)||avatarOptions[16];
+ if(opt[0].startsWith('pro-'))return '<span class="avatar-pro" style="width:'+size+'px;height:'+size+'px">'+esc(opt[1])+'</span>';
+ if(key==='welly')return '<svg viewBox="0 0 100 100" width="'+size+'" height="'+size+'"><circle cx="50" cy="50" r="49" fill="#d8a84e"/><ellipse cx="50" cy="57" rx="36" ry="34" fill="#9b6635"/><circle cx="36" cy="48" r="17" fill="white"/><circle cx="64" cy="48" r="17" fill="white"/><circle cx="37" cy="49" r="6"/><circle cx="63" cy="49" r="6"/><path d="m43 66 7 9 7-9" fill="#ffc93c"/></svg>';
+ const skins=['#8b5036','#a96647','#c98561','#e0aa85'],skin=skins[Math.max(0,avatarOptions.findIndex(x=>x[0]===key))%4];
+ const hair=key==='student-hijab'?'#25483d':'#211a18';
+ const head=key==='student-hijab'?'<path d="M16 82Q8 8 50 7Q92 8 84 82L72 93H28Z" fill="#25483d"/>':'<path d="M22 49Q13 9 50 10Q88 10 78 53L72 37Q50 20 28 40Z" fill="'+hair+'"/>';
+ const extra=key==='student-glasses'?'<circle cx="37" cy="51" r="10" fill="none" stroke="#26352f" stroke-width="3"/><circle cx="63" cy="51" r="10" fill="none" stroke="#26352f" stroke-width="3"/>':key==='student-braids'?'<path d="M20 32 12 85M28 28 21 91M72 28 79 91M80 32 88 85" stroke="#211a18" stroke-width="5"/>':'';
+ return '<svg viewBox="0 0 100 100" width="'+size+'" height="'+size+'"><circle cx="50" cy="50" r="49" fill="#dcefe5"/><path d="M13 100Q15 75 50 75Q85 75 87 100" fill="#0e7a5f"/>'+head+'<ellipse cx="50" cy="52" rx="27" ry="32" fill="'+skin+'"/><path d="M38 52h2m20 0h2" stroke="#2a211d" stroke-width="4"/><path d="M44 67q6 6 12 0" fill="none" stroke="#743f32" stroke-width="2.5"/>'+extra+'</svg>';
+}
+function avatarPicker(selected){
+ const chosen=selected||'pro-ML';
+ return '<input type="hidden" name="avatar_key" id="avatarKey" value="'+esc(chosen)+'"><div class="wide"><span class="field-label">Choose your avatar</span><div class="avatar-picker">'+avatarOptions.map(([key,label])=>'<button type="button" class="avatar-option '+(chosen===key?'selected':'')+'" data-avatar="'+key+'" aria-label="'+label+'">'+avatarArt(key,52)+'<small>'+label+'</small></button>').join('')+'</div></div>';
+}
+
 const levelName=()=>({primary:'Primary',secondary:'Secondary',university:'University',independent:'Independent learner'})[p.learning_level]||'Learner';
 function courses(){let l=p.learning_level||'independent',d=(p.department||'').toLowerCase(),track=p.track||'Science';
 if(l==='university'&&(/statistics/.test(d)||/statistics/.test((p.course_of_study||'').toLowerCase())))return ['STA 111 · Introduction to Statistics','MTH 101 · General Mathematics','PHY-CM 101 · Physics','CHM-CM 101 · Chemistry','BIO 101 · Biology','COS 101 · Computer Science','GST 111 · Use of English','LAG-FRE 135 · French'];
