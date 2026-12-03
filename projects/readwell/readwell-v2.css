@@ -117,3 +117,47 @@ body.light-mode .rw-tour-card p{color:#53617e}
 body.light-mode .rw-tour-actions button{background:#eef2fb;color:#17213a;border-color:#cbd5e6}
 body.light-mode .rw-tour-actions button:last-child{background:#6948e8;color:#fff}
 @media(max-width:700px){.level-topbar{gap:8px;padding:12px}.level-topbar .brand{min-width:0}.level-topbar .brand small{display:none}.tour-launch{padding:0 9px;font-size:11px}.rw-tour-card{padding:22px}}
+
+/* ReadWell navigation correction — desktop navigation is visible; mobile uses an explicit drawer. */
+@media (min-width: 901px) {
+  .topbar nav, .level-topbar nav {
+    display:flex!important; position:static!important; visibility:visible!important;
+    opacity:1!important; transform:none!important; width:auto!important; max-width:none!important;
+    max-height:none!important; overflow:visible!important; flex-direction:row!important;
+    flex-wrap:wrap!important; align-items:center!important; gap:clamp(8px,1.2vw,18px)!important;
+    padding:0!important; border:0!important; background:transparent!important; box-shadow:none!important;
+    pointer-events:auto!important;
+  }
+  .topbar nav a, .level-topbar nav a {
+    display:inline-flex!important; align-items:center!important; min-height:36px!important;
+    padding:7px 5px!important; color:var(--muted)!important; white-space:nowrap;
+  }
+  .topbar-menu { display:none!important; }
+  .workspace.active { display:grid!important; grid-template-columns:250px minmax(0,1fr)!important; }
+  .sidebar {
+    position:sticky!important; inset:auto!important; width:auto!important; height:100vh!important;
+    min-height:100vh!important; transform:none!important; box-shadow:none!important;
+  }
+  #mobileNav { display:none!important; }
+}
+@media (max-width: 900px) {
+  .topbar nav, .level-topbar nav {
+    display:none!important; position:fixed!important; top:70px!important; left:12px!important;
+    right:12px!important; width:auto!important; max-width:none!important;
+    max-height:calc(100dvh - 90px)!important; overflow-y:auto!important; z-index:99999!important;
+    flex-direction:column!important; align-items:stretch!important; gap:4px!important;
+    padding:12px!important; border:1px solid #52639a!important; border-radius:15px!important;
+    background:#0b122d!important; box-shadow:0 20px 60px #000b!important;
+  }
+  .topbar nav.open, .level-topbar nav.open { display:flex!important; }
+  .topbar nav a, .level-topbar nav a {
+    display:flex!important; min-height:44px!important; align-items:center!important;
+    padding:11px 13px!important; color:#f3f5ff!important;
+  }
+  .workspace.active { display:block!important; }
+  .sidebar { position:fixed!important; inset:0 auto 0 0!important; width:min(300px,86vw)!important;
+    height:100dvh!important; min-height:0!important; transform:translateX(-110%)!important;
+    transition:transform .22s ease!important; z-index:61!important; }
+  .sidebar.open { transform:translateX(0)!important; }
+  #mobileNav { display:inline-grid!important; place-items:center!important; }
+}
