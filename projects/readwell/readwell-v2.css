@@ -57,3 +57,19 @@
 .level-topbar{display:flex;align-items:center;gap:16px;padding:16px clamp(20px,5vw,70px);border-bottom:1px solid #26345b}
 .level-topbar .brand{margin-right:auto}
 @media(max-width:700px){.level-grid{grid-template-columns:1fr}.level-hero{padding-top:45px}.topbar{gap:10px}.topbar .brand{margin-right:auto}.topbar nav{display:none}}
+
+/* Shared responsive menu and appearance mode */
+.topbar-menu,.mode-toggle{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:0 13px;border:1px solid #354575;border-radius:12px;background:#111b3a;color:#fff;font:600 12px 'DM Sans';cursor:pointer}
+.topbar-menu{width:42px;padding:0;font-size:21px}
+.topbar nav.open,.level-topbar nav.open{display:flex!important;position:absolute;top:calc(100% + 8px);left:16px;right:16px;z-index:100;flex-direction:column;align-items:stretch;gap:4px;padding:12px;background:#0b122d;border:1px solid #344575;border-radius:15px;box-shadow:0 18px 50px #0009}
+.topbar nav.open a,.level-topbar nav.open a{display:block;padding:12px;border-radius:9px;color:#e8edff;text-decoration:none}
+.topbar{gap:12px}.topbar .brand{margin-right:auto}.mode-toggle{white-space:nowrap}
+body.light-mode{background:#f4f6fc;color:#17213a}
+body.light-mode .topbar,body.light-mode .dash-top,body.light-mode .sidebar,body.light-mode .level-topbar{background:#fff;color:#17213a;border-color:#dbe2f0}
+body.light-mode .topbar .brand,body.light-mode .dash-top>span b,body.light-mode .sidebar .side-brand,body.light-mode .tab-panel h1,body.light-mode .tab-panel h2,body.light-mode .tab-panel h3,body.light-mode .level-card h3,body.light-mode .level-content h2{color:#17213a}
+body.light-mode .panel,body.light-mode .metric-grid article,body.light-mode .level-picker,body.light-mode .level-card,body.light-mode .code-languages article{background:#fff;border-color:#dbe2f0;color:#26324a}
+body.light-mode .panel p,body.light-mode .tab-panel p,body.light-mode .sidebar .side-link,body.light-mode .level-hero p,body.light-mode .level-card p{color:#53617e}
+body.light-mode .dash-top input,body.light-mode .profile-fields input,body.light-mode .profile-fields textarea,body.light-mode .profile-fields select,body.light-mode .ai-main textarea{background:#f7f9fe;color:#17213a;border-color:#cbd5e6}
+body.light-mode .level-page{background:#f4f6fc;color:#17213a}
+@media(max-width:900px){.topbar nav{display:none}.mode-toggle span{display:none}}
+@media(min-width:901px){.topbar nav.open,.level-topbar nav.open{max-width:320px;left:16px;right:auto}}
