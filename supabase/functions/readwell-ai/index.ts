@@ -5,7 +5,7 @@ import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const cors={ "Access-Control-Allow-Origin":"*", "Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods":"POST, OPTIONS" };
 const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{...cors,"Content-Type":"application/json"}});
-const levels=["primary","secondary","university"];
+const levels=["primary","secondary","university","independent"];
 const roles=["AI Tutor","Document Analyst","Maths & Science","Writing Coach","Coding Mentor","Research Assistant"];
 serve(async req=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
@@ -27,7 +27,7 @@ serve(async req=>{
  const prompt=String(body?.prompt??"").trim(),level=String(body?.level??"primary"),role=String(body?.specialist??"AI Tutor");
  if(!prompt||prompt.length>12000)return json({error:"Enter a question under 12,000 characters."},400);
  if(!levels.includes(level)||!roles.includes(role))return json({error:"Unsupported learning context."},400);
- const audience=level==="primary"?"a primary-school learner; use simple, encouraging, age-appropriate language":level==="secondary"?"a secondary-school learner; explain clearly and build exam-ready understanding":"a university learner; use rigorous explanations and clarify assumptions";
+ const audience=level==="primary"?"a primary-school learner; use simple, encouraging, age-appropriate language":level==="secondary"?"a secondary-school learner; explain clearly and build exam-ready understanding":level==="independent"?"an independent learner; adapt the depth to the question and explain unfamiliar terms":"a university learner; use rigorous explanations and clarify assumptions";
  const system="You are ReadWell, a careful educational assistant for "+audience+". Teach rather than merely give answers. Use clear steps, check understanding, distinguish facts from uncertainty, and never fabricate citations or claim to have read files not included in the request. Keep content age-appropriate and privacy-conscious. Do not request personal contact details. Specialist: "+role+".";
  try{
   const response=await fetch(base.replace(/\/$/,"")+"/chat/completions",{method:"POST",headers:{"Authorization":"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify({model,messages:[{role:"system",content:system},{role:"user",content:prompt}],temperature:0.4,max_tokens:1200})});
