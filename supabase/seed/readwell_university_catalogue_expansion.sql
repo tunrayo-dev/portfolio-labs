@@ -1,0 +1,138 @@
+-- ReadWell cross-institutional university starter catalogue expansion.
+-- Institution-neutral course names only: codes and exact sequencing are intentionally omitted
+-- until each institution's official handbook is mapped and reviewed.
+with faculty_rows(slug,title,sort_order) as (values
+ ('university-agriculture-veterinary','Agriculture and Veterinary Sciences',80),
+ ('university-education','Education',90),
+ ('university-environment-built','Environmental and Built Environment',100)
+)
+insert into public.curriculum_nodes(parent_id,level,node_type,title,slug,exam_boards,sort_order,metadata,is_published)
+select null,'university','faculty',title,slug,'{}'::text[],sort_order,
+ jsonb_build_object('catalogue_scope','cross_institutional_starter','verification','faculty_grouping_for_catalogue_review'),true
+from faculty_rows
+on conflict(slug) do update set title=excluded.title,metadata=public.curriculum_nodes.metadata||excluded.metadata,is_published=true,updated_at=now();
+
+with department_rows(faculty_slug,slug,title,sort_order) as (values
+ ('university-agriculture-veterinary','university-agriculture-agriculture','Agriculture',10),
+ ('university-agriculture-veterinary','university-agriculture-animal-science','Animal Science',20),
+ ('university-agriculture-veterinary','university-agriculture-crop-science','Crop Science',30),
+ ('university-agriculture-veterinary','university-agriculture-fisheries-aquaculture','Fisheries and Aquaculture',40),
+ ('university-agriculture-veterinary','university-agriculture-forestry-wildlife','Forestry and Wildlife Management',50),
+ ('university-agriculture-veterinary','university-agriculture-veterinary-medicine','Veterinary Medicine',60),
+ ('university-education','university-education-educational-foundations','Educational Foundations',10),
+ ('university-education','university-education-educational-psychology','Educational Psychology',20),
+ ('university-education','university-education-science-education','Science Education',30),
+ ('university-education','university-education-arts-education','Arts Education',40),
+ ('university-education','university-education-business-education','Business Education',50),
+ ('university-environment-built','university-environment-architecture','Architecture',10),
+ ('university-environment-built','university-environment-building-technology','Building Technology',20),
+ ('university-environment-built','university-environment-estate-management','Estate Management',30),
+ ('university-environment-built','university-environment-quantity-surveying','Quantity Surveying',40),
+ ('university-environment-built','university-environment-urban-regional-planning','Urban and Regional Planning',50),
+ ('university-environment-built','university-environment-surveying-geoinformatics','Surveying and Geoinformatics',60),
+ ('university-medical-health','university-medical-dentistry','Dentistry',80),
+ ('university-medical-health','university-medical-public-health','Public Health',90),
+ ('university-medical-health','university-medical-physiotherapy','Physiotherapy',100),
+ ('university-medical-health','university-medical-radiography','Radiography',110)
+)
+insert into public.curriculum_nodes(parent_id,level,node_type,title,slug,exam_boards,sort_order,metadata,is_published)
+select f.id,'university','department',d.title,d.slug,'{}'::text[],d.sort_order,
+ jsonb_build_object('catalogue_scope','cross_institutional_starter','verification_note','Department availability and programme title vary by institution; confirm against the current official handbook.'),true
+from department_rows d join public.curriculum_nodes f on f.slug=d.faculty_slug
+on conflict(slug) do update set parent_id=excluded.parent_id,title=excluded.title,
+ metadata=public.curriculum_nodes.metadata||excluded.metadata,is_published=true,updated_at=now();
+
+with course_rows(department_slug,title,sort_order) as (values
+ ('university-agriculture-agriculture','Introduction to Agricultural Science',10),
+ ('university-agriculture-agriculture','Soil Science and Land Resources',20),
+ ('university-agriculture-agriculture','Crop Production Systems',30),
+ ('university-agriculture-agriculture','Agricultural Economics and Extension',40),
+ ('university-agriculture-animal-science','Introduction to Animal Science',10),
+ ('university-agriculture-animal-science','Animal Nutrition',20),
+ ('university-agriculture-animal-science','Animal Breeding and Genetics',30),
+ ('university-agriculture-animal-science','Livestock Production and Management',40),
+ ('university-agriculture-crop-science','Crop Botany and Physiology',10),
+ ('university-agriculture-crop-science','Crop Ecology',20),
+ ('university-agriculture-crop-science','Plant Breeding',30),
+ ('university-agriculture-crop-science','Crop Protection',40),
+ ('university-agriculture-fisheries-aquaculture','Introduction to Fisheries Science',10),
+ ('university-agriculture-fisheries-aquaculture','Aquaculture Systems',20),
+ ('university-agriculture-fisheries-aquaculture','Fish Biology and Ecology',30),
+ ('university-agriculture-fisheries-aquaculture','Fisheries Management',40),
+ ('university-agriculture-forestry-wildlife','Forest Ecology',10),
+ ('university-agriculture-forestry-wildlife','Forest Resources Management',20),
+ ('university-agriculture-forestry-wildlife','Wildlife Ecology',30),
+ ('university-agriculture-forestry-wildlife','Conservation and Biodiversity',40),
+ ('university-agriculture-veterinary-medicine','Foundations of Veterinary Medicine',10),
+ ('university-agriculture-veterinary-medicine','Veterinary Anatomy and Physiology',20),
+ ('university-agriculture-veterinary-medicine','Veterinary Microbiology',30),
+ ('university-agriculture-veterinary-medicine','Animal Health and Disease',40),
+ ('university-education-educational-foundations','Foundations of Education',10),
+ ('university-education-educational-foundations','History and Philosophy of Education',20),
+ ('university-education-educational-foundations','Curriculum Studies',30),
+ ('university-education-educational-foundations','Educational Measurement and Evaluation',40),
+ ('university-education-educational-psychology','Introduction to Educational Psychology',10),
+ ('university-education-educational-psychology','Human Growth and Development',20),
+ ('university-education-educational-psychology','Learning Theories',30),
+ ('university-education-educational-psychology','Guidance and Counselling',40),
+ ('university-education-science-education','Methods of Teaching Science',10),
+ ('university-education-science-education','Science Curriculum and Instruction',20),
+ ('university-education-science-education','Laboratory Methods in Science Education',30),
+ ('university-education-science-education','Assessment in Science Education',40),
+ ('university-education-arts-education','Methods of Teaching Languages and Humanities',10),
+ ('university-education-arts-education','Language Education',20),
+ ('university-education-arts-education','Social Studies Education',30),
+ ('university-education-arts-education','Instructional Materials for Arts Education',40),
+ ('university-education-business-education','Principles of Business Education',10),
+ ('university-education-business-education','Accounting Education',20),
+ ('university-education-business-education','Office and Information Management Education',30),
+ ('university-education-business-education','Entrepreneurship Education',40),
+ ('university-environment-architecture','Architectural Design',10),
+ ('university-environment-architecture','Building Construction and Materials',20),
+ ('university-environment-architecture','History and Theory of Architecture',30),
+ ('university-environment-architecture','Environmental Design',40),
+ ('university-environment-building-technology','Construction Technology',10),
+ ('university-environment-building-technology','Building Services',20),
+ ('university-environment-building-technology','Construction Management',30),
+ ('university-environment-building-technology','Building Measurement and Estimating',40),
+ ('university-environment-estate-management','Principles of Estate Management',10),
+ ('university-environment-estate-management','Land Economics',20),
+ ('university-environment-estate-management','Property Valuation',30),
+ ('university-environment-estate-management','Property and Facilities Management',40),
+ ('university-environment-quantity-surveying','Construction Measurement',10),
+ ('university-environment-quantity-surveying','Building Economics',20),
+ ('university-environment-quantity-surveying','Cost Planning and Control',30),
+ ('university-environment-quantity-surveying','Contract Administration',40),
+ ('university-environment-urban-regional-planning','Planning Theory',10),
+ ('university-environment-urban-regional-planning','Urban Studies',20),
+ ('university-environment-urban-regional-planning','Land Use Planning',30),
+ ('university-environment-urban-regional-planning','Transport and Regional Planning',40),
+ ('university-environment-surveying-geoinformatics','Surveying Principles',10),
+ ('university-environment-surveying-geoinformatics','Geospatial Data and GIS',20),
+ ('university-environment-surveying-geoinformatics','Remote Sensing',30),
+ ('university-environment-surveying-geoinformatics','Geodesy and Cartography',40),
+ ('university-medical-dentistry','Oral Biology',10),
+ ('university-medical-dentistry','Dental Anatomy and Histology',20),
+ ('university-medical-dentistry','Oral Pathology',30),
+ ('university-medical-dentistry','Preventive and Community Dentistry',40),
+ ('university-medical-public-health','Foundations of Public Health',10),
+ ('university-medical-public-health','Epidemiology',20),
+ ('university-medical-public-health','Environmental and Occupational Health',30),
+ ('university-medical-public-health','Health Promotion and Policy',40),
+ ('university-medical-physiotherapy','Foundations of Physiotherapy',10),
+ ('university-medical-physiotherapy','Functional Anatomy and Kinesiology',20),
+ ('university-medical-physiotherapy','Therapeutic Exercise',30),
+ ('university-medical-physiotherapy','Rehabilitation Sciences',40),
+ ('university-medical-radiography','Principles of Medical Imaging',10),
+ ('university-medical-radiography','Radiographic Anatomy',20),
+ ('university-medical-radiography','Radiation Physics and Protection',30),
+ ('university-medical-radiography','Imaging Procedures',40)
+)
+insert into public.curriculum_nodes(parent_id,level,node_type,title,slug,exam_boards,sort_order,metadata,is_published)
+select d.id,'university','course',c.title,
+ d.slug||'-'||trim(both '-' from regexp_replace(lower(c.title),'[^a-z0-9]+','-','g')),
+ '{}'::text[],c.sort_order,
+ jsonb_build_object('catalogue_scope','cross_institutional_starter','institution_specific_code',false,'verification_note','Starter course concept only. Confirm course title, code, level, credit units and syllabus with the institution before publication.'),true
+from course_rows c join public.curriculum_nodes d on d.slug=c.department_slug
+on conflict(slug) do update set parent_id=excluded.parent_id,title=excluded.title,
+ metadata=public.curriculum_nodes.metadata||excluded.metadata,is_published=true,updated_at=now();
