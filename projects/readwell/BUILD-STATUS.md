@@ -50,3 +50,19 @@ See [PHASE-2-3-SETUP.md](./PHASE-2-3-SETUP.md) for the exact deployment sequence
 ## Validation
 - Previous ReadWell JavaScript syntax and repository checks passed before the Phase 2/3 work.
 - A new GitHub Actions quality check and Pages deployment must complete successfully for the current commit before calling this release deployed.
+
+
+## Phase 4 foundation — Unified curriculum catalogue
+- Created and applied `readwell_unified_curriculum_foundation` and `readwell_curriculum_seed` migrations in the connected Supabase project.
+- Added the published, read-only `curriculum_nodes` hierarchy with owner-protected learner curriculum enrollments and an active curriculum node on `readwell_profiles`.
+- Seeded 428 catalogue entries: Primary (73), Secondary (145), University (210); 12 school classes, 7 faculty groupings, 36 departments and 164 university course entries.
+- The hierarchy is linked: three level roots, class/track/subject paths, faculty/department/course paths, and exam tracks.
+- ReadWell now loads the published catalogue at sign-in, uses the selected class/department to populate course lists, and includes a responsive Primary / Secondary / University / Independent level switcher. Onboarding can select a catalogue class or university department.
+- The initial university catalogue includes university-wide 100L course examples and selected 100L–400L departmental examples. Course codes and titles are marked as institution-specific and must be checked against each university's current handbook.
+- The initial school catalogue is a subject map, not a verified topic-by-topic NERDC or examination syllabus.
+
+## Curriculum foundation limitations and next work
+- The 428 entries are a structured starting catalogue, not 428 complete lessons. The current lesson bank remains starter content and must be expanded and reviewed against official NERDC, WAEC, NECO, JAMB and institution syllabi.
+- The seed does not redistribute textbooks or past-question papers. Add resources only after confirming source, licence, attribution and permitted hosting/embedding.
+- Vector search is intentionally not enabled yet. Select and configure one embedding model first, then create a vector column with that model's exact dimension; never assume 1536 dimensions.
+- Next: topic-level syllabus mapping, verified content metadata, resource attribution/licence tracking, CBT question bank, and then RAG ingestion and retrieval.
