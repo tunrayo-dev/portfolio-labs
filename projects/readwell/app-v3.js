@@ -91,7 +91,7 @@ $('#levelSwitcher').onchange=async e=>{const level=e.target.value;p.learning_lev
 $('#logout').onclick=async()=>{await sb.auth.signOut();location.href='index.html'};
 $('#globalSearch').onkeydown=e=>{if(e.key==='Enter'){go('lessons');let q=e.target.value.trim();if(q)$('#main').insertAdjacentHTML('afterbegin','<p class="notice">Search: '+esc(q)+'</p>')}};
 document.addEventListener('click',e=>{let b=e.target.closest('[data-go]');if(b){let dest=b.dataset.go;const urls={openstax:'https://openstax.org/subjects',khan:'https://www.khanacademy.org/',ck12:'https://www.ck12.org/student/'};if(urls[dest]){window.open(urls[dest],'_blank','noopener');return}go(dest);$('#side').classList.remove('open');$('#shade').classList.remove('open')}});
-render();if(!localStorage.getItem('rw-tour'))tour();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js?v=5',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
+render();if(!localStorage.getItem('rw-tour'))tour();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js?v=6',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
 }
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});
 function render(){
