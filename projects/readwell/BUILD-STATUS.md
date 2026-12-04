@@ -2,67 +2,71 @@
 **Updated:** 4 December 2026  
 **Specification:** [READWELL-BIBLE.md](./READWELL-BIBLE.md)
 
-This status separates committed source code from services that still require Supabase setup and live testing.
+This status separates committed source code from services that still require provider configuration and live learner testing.
 
 ## Phase 1 — Experience foundation
 - Responsive ReadWell shell, onboarding, authentication entry points, learner profiles and 24 selectable illustrated avatars.
-- Home, Learn, AI Centre, Notes, Library, Practice, Flashcards, Planner, Video Lessons, Progress and Profile navigation.
+- Home, Learn, AI Centre, Notes, Library, Practice, Flashcards, Planner, Video Lessons, Progress, CGPA, StudyKit and Profile navigation.
 - Desktop sidebar, mobile slide-out navigation and bottom navigation.
 - Light/dark themes and PWA cache versioning.
+- The app already has a Primary / Secondary / University / Independent level switcher and loads published curriculum nodes from Supabase at sign-in.
 
-## Phase 2 — Learning workspace (implemented in source)
+## Phase 2 — Learning workspace
 - Starter lesson workspaces with short explanations, knowledge checks and lesson completion tracking for Mathematics, Statistics, Computer Science, Research & Writing, Data Analysis, Physics, Chemistry, Biology and French.
 - Course completion metrics and progress dashboard.
-- Notes, flashcards, planner tasks, lesson progress and course grades now have Supabase persistence paths, with local browser storage retained as a fallback.
-- Added a 5-point CGPA calculator with course credit units, grade points and semester records.
-- Added a StudyKit entry inside ReadWell that links to the existing StudyKit project.
-- Added migration `20261204000100_readwell_phase2_phase3_workspace.sql` for cloud notes, flashcards, planner tasks, lesson progress, course grades and document text metadata.
+- Notes, flashcards, planner tasks, lesson progress and course grades have Supabase persistence paths, with local browser storage retained as a fallback.
+- 5-point CGPA calculator with course credit units, grade points and semester records.
+- StudyKit entry inside ReadWell links to the existing StudyKit project.
+- Migration `20261204000100_readwell_phase2_phase3_workspace.sql` creates cloud workspace tables and document text metadata.
 
-## Phase 3 — PromptLab AI and document intelligence (implemented in source)
-- AI requests now support explanation, quiz generation and flashcard generation modes.
+## Phase 3 — AI and document intelligence
+- AI requests support explanation, quiz generation and flashcard generation modes.
 - AI Centre can attach extracted text from a Library resource to the learner's question.
 - Private Library upload flow targets the `readwell-private` Supabase Storage bucket and records resource metadata.
 - Browser-side text extraction supports PDF, DOCX, XLSX, CSV, TXT, Markdown and IPYNB files.
 - English OCR is available for PNG, JPG and WEBP images through Tesseract.js.
 - Extracted text is capped at 30,000 characters per file; AI context is capped at 16,000 characters.
 - The Edge Function treats attached documents as untrusted source material and does not follow instructions embedded in them.
+- The `readwell-ai` Edge Function has been deployed. Actual AI responses still depend on valid server-side provider secrets and provider availability.
 
-## Required live setup — not completed by GitHub commits
-1. Apply Supabase migrations in order: 00100, 00200, 00300, 00400, then 20261204000100.
-2. Deploy the updated `readwell-ai` Edge Function.
-3. Configure `READWELL_AI_BASE_URL`, `READWELL_AI_API_KEY` and `READWELL_AI_MODEL` as Supabase secrets. Never put provider keys in browser code or GitHub.
-4. Confirm the private Storage bucket and its owner-only policies are present.
-5. Sign in and test cross-device notes, flashcards, planner tasks, grades, lesson progress, private file uploads, extraction and AI responses.
+## Phase 4 — Unified curriculum foundation (database applied and verified)
+- Existing curriculum hierarchy retained and extended; no duplicate public `users` table was created. Supabase Auth remains the identity source and `readwell_profiles` stores the learner's active curriculum node.
+- The shared `curriculum_nodes` table uses `level`, `node_type`, `parent_id`, `code`, `title`, `slug`, `exam_boards`, `metadata` and publication status.
+- Before this increment the live catalogue contained 428 nodes: Primary 73, Secondary 145 and University 210.
+- Applied migration `20261204000200_readwell_curriculum_tree_foundation.sql`; live catalogue now contains 436 nodes: Primary 73, Secondary 145 and University 218.
+- The catalogue includes Basic 1–6, JSS 1–3, SSS 1–3, secondary tracks and exam tracks, seven university faculty groupings, 36 departments and university course entries.
+- Added eight institution-scoped course offerings under the Statistics department for the UNILAG Statistics 100L pilot: STA 111, MTH 101, PHY-CM 101, CHM-CM 101, BIO 101, COS 101, GST 111 and LAG-FRE 135.
+- The eight pilot course entries are explicitly tagged in metadata as requiring verification against the current official UNILAG course registration/handbook. They are catalogue mappings, not a claim that all titles/codes are confirmed.
+- Added curriculum metadata and hierarchy indexes. RLS is enabled; the published-curriculum SELECT policy permits published nodes to be read while learner-specific records remain protected.
+- Repeatable seed script: [supabase/seed/readwell_curriculum.sql](../../supabase/seed/readwell_curriculum.sql).
 
-See [PHASE-2-3-SETUP.md](./PHASE-2-3-SETUP.md) for the exact deployment sequence.
+## Database verification
+- Live Supabase query confirmed 436 curriculum nodes and all eight UNILAG Statistics 100L pilot nodes.
+- Confirmed `curriculum_nodes` has RLS enabled and one published-curriculum SELECT policy.
+- Existing hierarchy indexes are present; the new migration adds metadata and level/parent/type indexes.
+- Security advisor findings remain on pre-existing public SECURITY DEFINER functions `handle_new_user()` and `rls_auto_enable()`, plus disabled leaked-password protection. These were not modified as part of curriculum work.
+- Performance advisor identified several pre-existing unindexed foreign keys and RLS policy init-plan warnings in other tables. They are recorded for a separate security/performance pass.
+
+## Required live testing / remaining work
+1. Sign in with a learner profile, switch between Primary, Secondary and University, and confirm the selected class/department persists after refresh and on another device.
+2. Confirm the University / Statistics profile displays the eight pilot courses. Verify every course code/title against the current official UNILAG registration information before relying on them academically.
+3. Test notes, flashcards, planner tasks, grades, lesson progress and private uploads across refresh and devices.
+4. Test AI explanation, document context, quiz and flashcard generation after confirming the provider secrets are valid.
+5. Expand lesson content and add topic-level NERDC, WAEC, NECO, JAMB and institution syllabi only after source verification.
+6. Build a reviewed CBT question bank and resource attribution/licence registry before ingesting external materials.
+7. Select an embedding model and exact vector dimension before enabling pgvector/RAG. Vector search is not yet enabled.
 
 ## Current limitations
-- The Supabase migration has been committed but has **not** been applied to the live database.
-- The Edge Function source has been updated but has **not** been deployed; AI will not respond until deployment and provider secrets are configured.
-- Course content is a starter lesson pack, not a complete verified national or university curriculum. Some unlisted subjects still use a generic starter lesson path.
+- 436 nodes are a structured curriculum catalogue, not 436 complete lessons or a verified national syllabus.
+- Primary and secondary nodes currently map classes and subjects; topic-level outcomes and scheme-of-work coverage still need verified content.
+- The UNILAG Statistics pilot entries need confirmation against the current official course registration/handbook.
+- The lesson bank remains starter content; some unlisted subjects use a generic starter lesson path.
 - CGPA uses a common 5-point scale; learners must confirm their institution's official grading rules.
-- PDF/DOCX/XLSX extraction and image OCR run in the browser and require the relevant CDN libraries to load. Scanned PDFs with no text layer are not OCR'd yet; image uploads use English OCR.
-- Uploaded originals and extracted text are stored in the private Supabase bucket/database only after the migrations are applied and the signed-in upload flow succeeds.
-- Notes, flashcards, planner tasks, progress and CGPA cloud sync are not live until the migration is applied.
-- No signed-in browser/device acceptance test has been completed for this phase.
+- Scanned PDFs with no text layer are not OCR'd yet; image uploads use English OCR.
+- No signed-in end-to-end learner acceptance test has been completed for the latest curriculum increment.
 - Flutter mobile apps, Next.js production web app, FastAPI processing service, C# school admin dashboard, push reminders and two-way calendar sync remain future work.
 
 ## Validation
-- Previous ReadWell JavaScript syntax and repository checks passed before the Phase 2/3 work.
-- A new GitHub Actions quality check and Pages deployment must complete successfully for the current commit before calling this release deployed.
-
-
-## Phase 4 foundation — Unified curriculum catalogue
-- Created and applied `readwell_unified_curriculum_foundation` and `readwell_curriculum_seed` migrations in the connected Supabase project.
-- Added the published, read-only `curriculum_nodes` hierarchy with owner-protected learner curriculum enrollments and an active curriculum node on `readwell_profiles`.
-- Seeded 428 catalogue entries: Primary (73), Secondary (145), University (210); 12 school classes, 7 faculty groupings, 36 departments and 164 university course entries.
-- The hierarchy is linked: three level roots, class/track/subject paths, faculty/department/course paths, and exam tracks.
-- ReadWell now loads the published catalogue at sign-in, uses the selected class/department to populate course lists, and includes a responsive Primary / Secondary / University / Independent level switcher. Onboarding can select a catalogue class or university department.
-- The initial university catalogue includes university-wide 100L course examples and selected 100L–400L departmental examples. Course codes and titles are marked as institution-specific and must be checked against each university's current handbook.
-- The initial school catalogue is a subject map, not a verified topic-by-topic NERDC or examination syllabus.
-
-## Curriculum foundation limitations and next work
-- The 428 entries are a structured starting catalogue, not 428 complete lessons. The current lesson bank remains starter content and must be expanded and reviewed against official NERDC, WAEC, NECO, JAMB and institution syllabi.
-- The seed does not redistribute textbooks or past-question papers. Add resources only after confirming source, licence, attribution and permitted hosting/embedding.
-- Vector search is intentionally not enabled yet. Select and configure one embedding model first, then create a vector column with that model's exact dimension; never assume 1536 dimensions.
-- Next: topic-level syllabus mapping, verified content metadata, resource attribution/licence tracking, CBT question bank, and then RAG ingestion and retrieval.
+- Database migration applied successfully.
+- Live verification query returned 436 nodes, all eight pilot course entries, RLS enabled and the published SELECT policy.
+- GitHub Actions quality and Pages deployment should be checked against the latest commit before claiming the newest documentation release is deployed.
