@@ -48,7 +48,6 @@ create table if not exists public.readwell_course_grades (
 alter table public.readwell_resources add column if not exists extracted_text text not null default '';
 alter table public.readwell_resources add column if not exists original_mime_type text not null default '';
 alter table public.readwell_resources add column if not exists updated_at timestamptz not null default now();
-
 do $$
 declare t text;
 begin
@@ -64,3 +63,4 @@ create index if not exists readwell_cards_user_created on public.readwell_flashc
 create index if not exists readwell_tasks_user_date on public.readwell_planner_tasks(user_id,due_date,due_time);
 create index if not exists readwell_progress_user_course on public.readwell_learning_progress(user_id,course_key);
 create index if not exists readwell_grades_user_semester on public.readwell_course_grades(user_id,semester);
+update storage.buckets set allowed_mime_types=array['application/pdf','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','text/csv','text/plain','text/markdown','application/x-ipynb+json','application/json','image/jpeg','image/png','image/webp'] where id='readwell-private';
