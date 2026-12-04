@@ -95,12 +95,13 @@ This status separates committed source code from services that still require pro
 
 ## Phase 7 — Curriculum lessons and secure CBT (implemented; review content remains unpublished)
 - ReadWell Learn now loads published lesson records from `readwell_lessons` and displays course-linked lesson content with completion tracking. Existing starter lessons remain a fallback when no reviewed lessons are published.
-- Practice now has a curriculum-aware CBT setup with course selection, 5/10/20 question sets, practice/mock-exam modes, question navigation, flagging, a mock timer, submission and post-submission review.
+- Practice now has a curriculum-aware CBT setup with course selection, 5/10/20 question sets, practice/mock-exam modes, question navigation, flagging, a mock timer, single-choice and short-answer input, submission and post-submission review.
 - Deployed the authenticated `readwell-assess` Edge Function. It verifies the learner session, accepts only published questions within the selected course/topic hierarchy, reads private answer keys server-side, calculates marks, and stores the attempt.
 - Tightened assessment-attempt permissions: authenticated learners can read only their own attempts; only the trusted service role can write scores and response records.
 - Added a handbook-based STA 111 lesson draft in `review` status with source attribution marked review-required. It is not learner-visible until academic/content review and publication.
 - Frontend cache version bumped to v8.
 - No published CBT questions are seeded yet; the Practice screen reports this honestly and retains AI-generated personal practice from learner-provided notes.
+- Latest Vercel deployment checks reported a build-rate-limit failure. Source is committed, but this increment must not be described as deployed to the live web app until Vercel completes a successful build.
 
 ## Database verification
 - Live Supabase query confirmed 436 curriculum nodes and all eight UNILAG Statistics 100L pilot nodes.
