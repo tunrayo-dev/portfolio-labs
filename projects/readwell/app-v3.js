@@ -91,14 +91,65 @@ $('#levelSwitcher').onchange=async e=>{const level=e.target.value;p.learning_lev
 $('#logout').onclick=async()=>{await sb.auth.signOut();location.href='index.html'};
 $('#globalSearch').onkeydown=e=>{if(e.key==='Enter'){go('lessons');let q=e.target.value.trim();if(q)$('#main').insertAdjacentHTML('afterbegin','<p class="notice">Search: '+esc(q)+'</p>')}};
 document.addEventListener('click',e=>{let b=e.target.closest('[data-go]');if(b){let dest=b.dataset.go;const urls={openstax:'https://openstax.org/subjects',khan:'https://www.khanacademy.org/',ck12:'https://www.ck12.org/student/'};if(urls[dest]){window.open(urls[dest],'_blank','noopener');return}go(dest);$('#side').classList.remove('open');$('#shade').classList.remove('open')}});
-render();if(!localStorage.getItem('rw-tour'))tour();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js?v=6',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
+render();if(!localStorage.getItem('rw-tour'))tour();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js?v=7',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
 }
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});
+
+function curriculumChildren(id){return curriculumNodes.filter(n=>n.parent_id===id).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)||a.title.localeCompare(b.title))}
+function facultyNodes(){return curriculumNodes.filter(n=>n.level==='university'&&n.node_type==='faculty').sort((a,b)=>a.title.localeCompare(b.title))}
+function departmentsForFaculty(id){return curriculumNodes.filter(n=>n.level==='university'&&n.node_type==='department'&&n.parent_id===id).sort((a,b)=>a.title.localeCompare(b.title))}
+function curriculumPicker(){
+ const level=p.learning_level||'primary',active=activeCurriculumNode();
+ if(level==='independent')return '<section class="panel curriculum-picker"><span class="eyebrow">YOUR LEARNING PATH</span><h3>Independent learning</h3><p>Explore lessons and resources without a school or class filter.</p></section>';
+ if(level==='university'){
+  const faculties=facultyNodes(),selectedFaculty=faculties.find(n=>n.id===active?.parent_id)||faculties.find(n=>n.title===(p.faculty||''))||faculties[0],departments=selectedFaculty?departmentsForFaculty(selectedFaculty.id):[];
+  return '<section class="panel curriculum-picker"><div class="curriculum-picker-head"><div><span class="eyebrow">YOUR UNIVERSITY PATH</span><h3>Choose your faculty and department</h3><p>Your course list follows this selection.</p></div><span class="curriculum-level-tag">UNIVERSITY</span></div><div class="form-grid"><label>Faculty<select id="curriculumFaculty">'+faculties.map(n=>'<option value="'+n.id+'" '+(n.id===selectedFaculty?.id?'selected':'')+'>'+esc(n.title)+'</option>').join('')+'</select></label><label>Department<select id="curriculumNodeSelect">'+departments.map(n=>'<option value="'+n.id+'" '+(n.id===active?.id?'selected':'')+'>'+esc(n.title)+'</option>').join('')+'</select></label></div></section>';
+ }
+ const classes=nodeOptionsForLevel(level),chosen=classes.find(n=>n.id===active?.id)||classes.find(n=>n.title===p.class_name)||classes[0],tracks=chosen?curriculumChildren(chosen.id).filter(n=>n.node_type==='track'):[];
+ return '<section class="panel curriculum-picker"><div class="curriculum-picker-head"><div><span class="eyebrow">YOUR LEARNING PATH</span><h3>Choose your class'+(level==='secondary'?' and track':'')+'</h3><p>ReadWell filters your subjects to match your current class.</p></div><span class="curriculum-level-tag">'+(level==='primary'?'BASIC EDUCATION':'SECONDARY')+'</span></div><div class="form-grid"><label>Class<select id="curriculumNodeSelect">'+classes.map(n=>'<option value="'+n.id+'" '+(n.id===chosen?.id?'selected':'')+'>'+esc(n.title)+'</option>').join('')+'</select></label>'+(level==='secondary'&&tracks.length?'<label>Track<select id="curriculumTrack">'+tracks.map(n=>'<option value="'+esc(n.title)+'" '+((p.track||'Science').toLowerCase()===n.title.toLowerCase()?'selected':'')+'>'+esc(n.title)+'</option>').join('')+'</select></label>':'')+'</div></section>';
+}
+function wireCurriculumPicker(){
+ const faculty=$('#curriculumFaculty'),node=$('#curriculumNodeSelect'),track=$('#curriculumTrack');
+ if(faculty)faculty.onchange=async()=>{
+  const depts=departmentsForFaculty(faculty.value),select=$('#curriculumNodeSelect');
+  select.innerHTML=depts.map(n=>'<option value="'+n.id+'">'+esc(n.title)+'</option>').join('');
+  if(depts[0]){p.active_curriculum_node_id=depts[0].id;p.department=depts[0].title;p.faculty=facultyNodes().find(n=>n.id===faculty.value)?.title||'';p.class_name=p.class_name||'100L';const {error}=await persistCurriculumProfile();if(error)say('Saved on this device; cloud update failed: '+error.message);render()}
+ };
+ if(node)node.onchange=async()=>{
+  const selected=curriculumNodes.find(n=>n.id===node.value);if(!selected)return;
+  p.active_curriculum_node_id=selected.id;
+  if(selected.node_type==='class'){p.class_name=selected.title;if(p.learning_level==='secondary'){const tracks=curriculumChildren(selected.id).filter(n=>n.node_type==='track');if(tracks.length&&!tracks.some(n=>n.title.toLowerCase()===(p.track||'').toLowerCase()))p.track=tracks[0].title}}
+  if(selected.node_type==='department'){p.department=selected.title;p.faculty=curriculumNodes.find(n=>n.id===selected.parent_id)?.title||p.faculty;p.class_name=p.class_name||'100L'}
+  const {error}=await persistCurriculumProfile();if(error)say('Saved on this device; cloud update failed: '+error.message);render();
+ };
+ if(track)track.onchange=async()=>{p.track=track.value;const {error}=await persistCurriculumProfile();if(error)say('Saved on this device; cloud update failed: '+error.message);render()};
+}
+function adaptiveOverview(){
+ const cs=courses(),active=activeCurriculumNode(),done=db.progress.filter(x=>x.completed).length,due=db.tasks.filter(x=>!x.done&&x.date<=today()).length;
+ const context=p.learning_level==='primary'?(p.class_name||'Primary learner'):p.learning_level==='secondary'?(p.class_name||'Secondary learner'):(p.learning_level==='university'?(p.department||'University learner'):'Independent learner');
+ const progressFor=c=>{const total=courseLessons(c).length,finished=db.progress.filter(x=>x.course===c&&x.completed).length;return {total,finished,pct:total?Math.round(finished/total*100):0}};
+ return heading('Good '+(new Date().getHours()<12?'morning':new Date().getHours()<17?'afternoon':'evening')+', '+esc((p.display_name||'Learner').split(' ')[0]),'A learning space organised around your level, class and courses.')+
+ curriculumPicker()+
+ '<section class="panel hero-course adaptive-hero"><div><span class="eyebrow">CONTINUE LEARNING · '+esc(levelName().toUpperCase())+'</span><h2>'+esc(cs[0]||'Explore your learning path')+'</h2><p>'+esc(context)+' · '+(active?esc(active.title):'Your personalised workspace')+'</p><button class="primary" data-go="lessons">Explore my courses →</button></div><div class="avatar large">'+avatarArt(p.avatar_key||'welly',112)+'</div></section>'+
+ '<div class="metrics" style="margin-top:16px"><article class="metric"><small>YOUR LEARNING PATH</small><strong style="font-size:16px">'+esc(p.class_name||levelName())+'</strong></article><article class="metric"><small>TASKS DUE</small><strong>'+due+'</strong></article><article class="metric"><small>LESSONS COMPLETED</small><strong>'+done+'</strong></article></div>'+
+ '<h2 class="section-title">'+(p.learning_level==='primary'?'Your subjects':p.learning_level==='secondary'?'Your subjects & exam preparation':p.learning_level==='university'?'Your courses':'Explore learning')+'</h2>'+
+ '<div class="grid adaptive-course-grid">'+cs.slice(0,9).map((c,i)=>{const pr=progressFor(c);return '<article class="tile adaptive-course"><span class="eyebrow">'+(p.learning_level==='university'?'COURSE':'SUBJECT')+' '+(i+1)+'</span><h3>'+esc(c)+'</h3><div class="progress"><span style="width:'+pr.pct+'%"></span></div><small class="muted">'+pr.finished+' of '+pr.total+' lessons completed</small><div class="toolbar"><button class="primary" data-course="'+esc(c)+'">Open '+(p.learning_level==='primary'?'subject':'course')+' →</button></div></article>'}).join('')+'</div>'+
+ '<h2 class="section-title">Quick actions</h2><div class="grid">'+tile('↑','My Library','Upload notes and learning materials.','library')+tile('✧','Ask ReadWell AI','Get explanations at your learning level.','ai')+tile('◇','Practice','Check what you understand.','practice')+'</div>'+
+ '<h2 class="section-title">Today’s planner</h2><section class="panel">'+(db.tasks.filter(x=>!x.done).slice(0,4).map(t=>'<div class="row"><b>'+esc(t.title)+'</b><small>'+esc(t.date)+' · '+esc(t.kind)+'</small></div>').join('')||'<p>No tasks planned yet. Add a study session in Planner.</p>')+'</section>';
+}
+function adaptiveLessons(){
+ const cs=courses();
+ return heading(p.learning_level==='primary'?'My subjects':p.learning_level==='secondary'?'Subjects & exam preparation':p.learning_level==='university'?'My university courses':'Explore learning','Browse the learning paths available for your selected level and class.')+
+ curriculumPicker()+
+ '<section class="panel" style="margin-top:16px"><label>Find a '+(p.learning_level==='university'?'course':'subject')+'<input id="courseFilter" placeholder="Search by name or course code…"></label><p class="hint">'+esc(p.school_name||'Nigeria')+' · '+esc(p.department||p.class_name||levelName())+'</p></section>'+
+ '<div class="grid" id="courseGrid" style="margin-top:16px">'+cs.map((c,i)=>{const total=courseLessons(c).length,finished=db.progress.filter(x=>x.course===c&&x.completed).length;return '<article class="tile"><span class="eyebrow">'+(p.learning_level==='university'?'COURSE':'SUBJECT')+' '+(i+1)+'</span><h3>'+esc(c)+'</h3><p>'+total+' starter lessons · Practice · Revision</p><div class="progress"><span style="width:'+(total?Math.round(finished/total*100):0)+'%"></span></div><small class="muted">'+finished+'/'+total+' lessons completed</small><div class="toolbar"><button class="primary" data-course="'+esc(c)+'">Open learning path →</button></div></article>'}).join('')+'</div>'+
+ '<h2 class="section-title">Open learning resources</h2><div class="grid">'+tile('▤','OpenStax','Openly licensed textbooks.','openstax')+tile('◉','Khan Academy','Lessons and practice.','khan')+tile('◇','CK-12','Free STEM resources.','ck12')+'</div>';
+}
 function render(){
 document.querySelectorAll('.nav-link[data-go],.bottom-nav [data-go]').forEach(b=>b.classList.toggle('active',b.dataset.go===page));
 let v=$('#main');if(!v)return;
-const views={overview,lessons,ai,notes,library,practice,cards,planner,videos,progress,cgpa,studykit,profile};
-v.innerHTML=(views[page]||overview)();wire();
+document.body.dataset.level=p.learning_level||'independent';const views={overview:adaptiveOverview,lessons:adaptiveLessons,ai,notes,library,practice,cards,planner,videos,progress,cgpa,studykit,profile};
+v.innerHTML=(views[page]||adaptiveOverview)();wire();wireCurriculumPicker();
 }
 
 const lessonBank={
