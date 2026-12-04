@@ -299,6 +299,118 @@ let w=document.createElement('div');w.className='tour-screen';w.innerHTML='<sect
 let f=$('#setupForm');f.learning_level.value=p.learning_level||'primary';const updateFields=()=>{let l=f.learning_level.value;f.querySelectorAll('[data-when]').forEach(el=>{let k=el.dataset.when;el.hidden=(k==='school'&&l==='independent')||(k==='class'&&l==='independent')||(k==='secondary'&&l!=='secondary')||(k==='university'&&l!=='university')||(k==='path'&&l==='independent')});f.school_name.required=l!=='independent';f.class_name.required=false;const select=f.curriculum_node_id,opts=nodeOptionsForLevel(l);select.innerHTML=opts.map(n=>'<option value="'+n.id+'">'+esc(n.title)+'</option>').join('');let chosen=opts.find(n=>n.id===p.active_curriculum_node_id)||findDefaultCurriculumNode(l);if(chosen)select.value=chosen.id;};f.learning_level.onchange=updateFields;updateFields();$('#requestSchool').onclick=async()=>{let school=f.school_name.value.trim(),msg=$('#schoolRequestMessage');if(school.length<2){msg.textContent='Enter the school name above first.';return}let {error}=await sb.from('readwell_school_requests').insert({user_id:user.id,school_name:school,country:f.country.value,education_level:f.learning_level.value==='independent'?'primary':f.learning_level.value});msg.textContent=error?'School request service needs the latest database migration. Your school name is still saved in this profile.':'School request submitted for review. We will show the school here once approved.'};
 await new Promise(resolve=>f.onsubmit=async e=>{e.preventDefault();let d=new FormData(f);p={...p,display_name:d.get('display_name'),country:d.get('country'),learning_level:d.get('learning_level'),class_name:d.get('class_name'),school_name:d.get('school_name'),track:d.get('track'),faculty:d.get('faculty'),department:d.get('department'),active_curriculum_node_id:d.get('curriculum_node_id')||null,avatar_key:d.get('avatar_key'),theme_preference:d.get('theme_preference')};const selectedNode=curriculumNodes.find(n=>n.id===p.active_curriculum_node_id);if(selectedNode?.node_type==='class')p.class_name=selectedNode.title;if(selectedNode?.node_type==='department'){p.department=selectedNode.title;p.faculty=curriculumNodes.find(n=>n.id===selectedNode.parent_id)?.title||p.faculty;p.class_name=p.class_name||'100L';}localStorage.setItem('rw-profile-'+user.id,JSON.stringify(p));let t=p.theme_preference==='system'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):p.theme_preference;document.body.dataset.theme=t;localStorage.setItem('readwell-theme',t);let {error}=await sb.from('readwell_profiles').upsert({user_id:user.id,display_name:p.display_name,learning_level:p.learning_level,class_name:p.class_name,school_name:p.school_name,country:p.country||'Nigeria',track:p.track||'',faculty:p.faculty||'',department:p.department||'',avatar_key:p.avatar_key||'ML',theme_preference:p.theme_preference||'dark',active_curriculum_node_id:p.active_curriculum_node_id||null,learner_type:p.learning_level==='independent'?'independent':'school'},{onConflict:'user_id'});if(error)say('Your profile is saved on this device. Apply the ReadWell database migrations for cloud profile sync.');w.remove();resolve()});
 }
+
+/* Phase 7: curriculum-backed lessons and secure CBT */
+let publishedLessons=[],publishedQuestions=[],activeCourseName='',activeCourseRows=[],currentCbtQuestions=[],cbtTimer=null;
+async function loadPublishedLearning(){
+ try{
+  const [l,q]=await Promise.all([
+   sb.from('readwell_lessons').select('id,curriculum_node_id,title,summary,learning_objectives,estimated_minutes,content,sort_order').eq('status','published').order('sort_order'),
+   sb.from('readwell_assessment_items').select('id,curriculum_node_id,lesson_id,prompt,options,item_type,difficulty,marks,explanation').eq('status','published')
+  ]);
+  if(l.error)throw l.error;if(q.error)throw q.error;
+  publishedLessons=l.data||[];publishedQuestions=q.data||[];
+ }catch(e){console.warn('Published ReadWell content could not be loaded:',e.message||e)}
+}
+function courseNodeForName(name){
+ const active=activeCurriculumNode();
+ const nodes=curriculumNodes.filter(n=>n.node_type==='course'&&(!active||n.parent_id===active.id));
+ return nodes.find(n=>(n.code?n.code+' · '+n.title:n.title)===name)||nodes.find(n=>n.title===name)||null;
+}
+function descendantsOf(id){
+ const ids=[id],queue=[id];
+ while(queue.length){const parent=queue.shift();for(const n of curriculumNodes.filter(x=>x.parent_id===parent)){if(!ids.includes(n.id)){ids.push(n.id);queue.push(n.id)}}}
+ return ids;
+}
+function adaptiveLessons(){
+ const cs=adaptiveCourseList();
+ return heading('Learn','Your courses follow your selected school, class, faculty and department.')+
+ curriculumPicker()+
+ '<section class="panel" style="margin-top:16px"><label>Find a course<input id="courseFilter" placeholder="Search by name or course code…"></label><p class="hint">'+esc(p.school_name||'Nigeria')+' · '+esc(p.department||p.class_name||levelName())+'</p></section>'+
+ '<div class="grid" id="courseGrid" style="margin-top:16px">'+cs.map((c,i)=>{
+  const node=courseNodeForName(c),lessons=node?publishedLessons.filter(x=>x.curriculum_node_id===node.id):[];
+  const finished=lessons.filter(x=>db.progress.some(y=>y.course===c&&y.lesson===x.id&&y.completed)).length;
+  const fallback=node?0:courseLessons(c).length;
+  return '<article class="tile"><span class="eyebrow">'+(p.learning_level==='university'?'COURSE':'SUBJECT')+' '+(i+1)+'</span><h3>'+esc(c)+'</h3><p>'+(lessons.length?lessons.length+' reviewed lessons available':fallback+' starter lessons · syllabus review in progress')+'</p><div class="progress"><span style="width:'+(lessons.length?Math.round(finished/lessons.length*100):0)+'%"></span></div><small class="muted">'+finished+'/'+lessons.length+' reviewed lessons completed</small><div class="toolbar"><button class="primary" data-course="'+esc(c)+'">Open learning path →</button></div></article>'
+ }).join('')+'</div>'+
+ '<p class="hint">ReadWell distinguishes reviewed curriculum lessons from general starter material. Course mappings and unpublished content are not presented as official teaching material.</p>';
+}
+function openCourse(name){
+ const node=courseNodeForName(name),lessons=node?publishedLessons.filter(x=>x.curriculum_node_id===node.id):[];
+ activeCourseName=name;activeCourseRows=lessons.length?lessons:courseLessons(name).map((x,i)=>({id:String(i),title:x[0],summary:x[1],content:{sections:[{heading:'Lesson overview',body:x[1]}]},legacy:x}));
+ const m=$('#modal');m.hidden=false;
+ m.innerHTML='<div class="tour-screen"><section class="panel course-modal"><span class="eyebrow">LEARNING PATH · '+esc(p.class_name||levelName())+'</span><h2>'+esc(name)+'</h2><p>'+(lessons.length?'Reviewed lessons linked to your selected curriculum.':'Starter lessons are available while reviewed course content is being prepared.')+'</p><div class="lesson-list">'+activeCourseRows.map((x,i)=>{
+  const done=db.progress.some(y=>y.course===name&&y.lesson===x.id&&y.completed);
+  return '<button class="lesson-row" data-rw-lesson="'+i+'"><span class="lesson-number">'+(done?'✓':String(i+1).padStart(2,'0'))+'</span><span><b>'+esc(x.title)+'</b><small>'+esc(x.summary||'Open lesson')+'</small></span><span>→</span></button>'
+ }).join('')+'</div><div class="toolbar"><button class="secondary" data-open-view="ai">Ask ReadWell AI</button><button class="secondary" data-open-view="practice">Practice</button><button class="primary" id="closeCourse">Close</button></div></section></div>';
+ $('#closeCourse').onclick=()=>m.hidden=true;
+ m.querySelectorAll('[data-rw-lesson]').forEach(b=>b.onclick=()=>openLesson(name,Number(b.dataset.rwLesson)));
+ m.querySelectorAll('[data-open-view]').forEach(b=>b.onclick=()=>{m.hidden=true;go(b.dataset.openView)});
+}
+function openLesson(course,index){
+ const item=activeCourseRows[index],m=$('#modal'),old=db.progress.find(x=>x.course===course&&x.lesson===item.id&&x.completed);
+ const sections=item.legacy?[{heading:'Lesson overview',body:item.legacy[1]}]:(item.content?.sections||[]);
+ const points=item.content?.key_points||[];
+ m.innerHTML='<div class="tour-screen"><article class="panel lesson-modal"><span class="eyebrow">'+esc(course.toUpperCase())+' · LESSON '+(index+1)+'</span><h2>'+esc(item.title)+'</h2><p class="muted">'+esc(item.summary||'')+'</p>'+
+ sections.map(x=>'<section class="lesson-section"><h3>'+esc(x.heading||'')+'</h3><p class="lesson-copy">'+esc(x.body||'')+'</p></section>').join('')+
+ (points.length?'<section class="notice"><b>Remember</b><ul>'+points.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></section>':'')+
+ '<div class="toolbar"><button class="secondary" id="backCourse">← Lessons</button><button class="primary" id="completeLesson" '+(old?'disabled':'')+'>'+(old?'Completed ✓':'Mark lesson complete')+'</button></div></article></div>';
+ $('#backCourse').onclick=()=>openCourse(course);
+ $('#completeLesson').onclick=()=>{
+  let row=db.progress.find(x=>x.course===course&&x.lesson===item.id);
+  if(row)row.completed=true;else db.progress.push({id:uid(),course,lesson:item.id,completed:true,score:null});
+  save();openCourse(course);
+ };
+}
+function practice(){
+ const choices=adaptiveCourseList().map(name=>({name,node:courseNodeForName(name)})).filter(x=>x.node);
+ return heading('Practice','Build understanding with topic practice and timed assessments.')+
+ '<section class="panel"><div class="eyebrow">ASSESSMENT SETUP</div><div class="form-grid"><label>Course<select id="cbtCourse">'+choices.map(x=>'<option value="'+x.node.id+'">'+esc(x.name)+'</option>').join('')+'</select></label><label>Question count<select id="cbtCount"><option value="5">5 questions</option><option value="10">10 questions</option><option value="20">20 questions</option></select></label><label>Mode<select id="cbtMode"><option value="practice">Practice · review after submission</option><option value="mock_exam">Mock exam · timed</option></select></label></div><p class="hint">Only published, reviewed question items are included. Correct answers stay on the server until you submit.</p><button class="primary" id="cbtStart" '+(choices.length?'':'disabled')+'>Start practice →</button><div id="cbtStage"></div></section>'+
+ '<section class="panel"><h3>Need a practice set now?</h3><p class="muted">You can still generate a personal revision quiz from your own notes while the reviewed question bank is being prepared.</p><label>Study material<textarea id="source" rows="5" placeholder="Paste your notes or a topic…"></textarea></label><div class="toolbar"><button class="secondary" id="quiz">Generate AI quiz</button><button class="secondary" id="createCards">Generate AI flashcards</button></div><div id="out" class="ai-answer"></div></section>';
+}
+function renderCbtQuestions(){
+ const stage=$('#cbtStage'),mode=$('#cbtMode').value;
+ if(!stage)return;
+ stage.innerHTML='<div class="toolbar"><b>'+(mode==='mock_exam'?'Timed mock exam':'Practice set')+'</b><span id="cbtClock" class="notice">'+(mode==='mock_exam'?'10:00':'Untimed')+'</span><span class="hint">'+currentCbtQuestions.length+' questions</span></div>'+
+ '<div class="toolbar">'+currentCbtQuestions.map((q,i)=>'<a class="secondary" href="#cbt-q-'+i+'">'+(i+1)+'</a>').join('')+'</div>'+
+ currentCbtQuestions.map((q,i)=>'<article class="panel" id="cbt-q-'+i+'"><div class="toolbar"><b>Question '+(i+1)+'</b><label class="hint"><input type="checkbox" data-flag="'+i+'"> Flag for review</label></div><p>'+esc(q.prompt)+'</p>'+normaliseOptions(q.options).map(o=>'<label class="cbt-option"><input type="radio" name="cbt-'+i+'" value="'+esc(o.id)+'"> '+esc(o.text)+'</label>').join('')+'</article>').join('')+
+ '<button class="primary" id="cbtSubmit">Submit assessment</button>';
+ if(mode==='mock_exam'){
+  let remaining=600;clearInterval(cbtTimer);
+  cbtTimer=setInterval(()=>{remaining--;const clock=$('#cbtClock');if(!clock){clearInterval(cbtTimer);return}clock.textContent=Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0');if(remaining<=0){clearInterval(cbtTimer);submitReadwellAssessment()}},1000);
+ }
+}
+function normaliseOptions(options){
+ return (Array.isArray(options)?options:[]).map((o,i)=>typeof o==='string'?{id:String.fromCharCode(65+i),text:o}:{id:String(o.id??o.value??String.fromCharCode(65+i)),text:String(o.text??o.label??o.value??'')});
+}
+async function submitReadwellAssessment(){
+ clearInterval(cbtTimer);
+ const stage=$('#cbtStage');if(!stage)return;
+ const responses=currentCbtQuestions.map((q,i)=>({item_id:q.id,answer:stage.querySelector('input[name="cbt-'+i+'"]:checked')?.value||''})).filter(x=>x.answer);
+ if(!responses.length){stage.insertAdjacentHTML('beforeend','<p class="message error">Answer at least one question before submitting.</p>');return}
+ const submit=$('#cbtSubmit');if(submit){submit.disabled=true;submit.textContent='Marking…'}
+ try{
+  const {data,error}=await sb.functions.invoke('readwell-assess',{body:{curriculum_node_id:$('#cbtCourse').value,assessment_kind:$('#cbtMode').value,responses}});
+  if(error)throw Error(error.message||'Assessment could not be marked.');
+  if(data?.error)throw Error(data.error);
+  stage.innerHTML='<section class="notice"><span class="eyebrow">ASSESSMENT RESULT</span><h2>'+data.percentage+'%</h2><p>'+data.score+' / '+data.max_score+' marks · '+responses.length+' answered</p><p>Your result has been saved to your ReadWell assessment history.</p></section>'+
+  data.review.map((x,i)=>'<article class="panel"><b>Question '+(i+1)+' · '+(x.is_correct?'Correct':'Review this answer')+'</b><p>'+esc(x.prompt)+'</p><p>Your answer: '+esc(x.answer)+' · Correct answer: '+esc(x.correct_answer||'See explanation')+'</p><p>'+esc(x.explanation||'No explanation has been added yet.')+'</p></article>').join('')+
+  '<button class="primary" id="cbtAgain">Try another set</button>';
+  const again=$('#cbtAgain');if(again)again.onclick=()=>go('practice');
+ }catch(e){stage.insertAdjacentHTML('beforeend','<p class="message error">'+esc(e.message||'Assessment failed.')+'</p>');if(submit){submit.disabled=false;submit.textContent='Submit assessment'}}
+}
+document.addEventListener('click',async e=>{
+ const start=e.target.closest('#cbtStart');
+ if(start){
+  const nodeId=$('#cbtCourse')?.value;if(!nodeId)return;
+  const ids=descendantsOf(nodeId),pool=publishedQuestions.filter(q=>ids.includes(q.curriculum_node_id));
+  if(!pool.length){$('#cbtStage').innerHTML='<p class="notice">There are no reviewed questions published for this course yet. ReadWell will show a question set here once the course content and answer keys pass review.</p>';return}
+  currentCbtQuestions=pool.slice().sort(()=>Math.random()-.5).slice(0,Number($('#cbtCount').value)||5);
+  renderCbtQuestions();
+ }
+ if(e.target.closest('#cbtSubmit'))submitReadwellAssessment();
+});
+
 async function init(){
 if(localStorage.getItem('readwell-ui-version')!=='5'){localStorage.setItem('readwell-theme','light');localStorage.setItem('readwell-ui-version','5')}document.body.dataset.theme=localStorage.getItem('readwell-theme')||'light';sb=window.portfolioSupabase;if(!sb)throw Error('Supabase did not load.');let {data:{session}}=await sb.auth.getSession();if(!session){location.replace('index.html');return}user=session.user;const requestedView=new URLSearchParams(location.search).get('view');if(['overview','lessons','ai','notes','library','practice','cards','planner','videos','progress','profile'].includes(requestedView))page=requestedView;
 let {data}=await sb.from('readwell_profiles').select('*').eq('user_id',user.id).maybeSingle();
@@ -306,6 +418,7 @@ p=data||{display_name:user.user_metadata?.full_name||'Learner',learning_level:us
 try{p={...p,...JSON.parse(localStorage.getItem('rw-profile-'+user.id)||'{}')}}catch{}
 try{db={...db,...JSON.parse(localStorage.getItem('rw-data-'+user.id)||'{}')}}catch{}
 await loadCurriculum();
+await loadPublishedLearning();
 await loadCloud();
 if(!p.class_name||new URLSearchParams(location.search).has('setup'))await setup();shell();
 }
