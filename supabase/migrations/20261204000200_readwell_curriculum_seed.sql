@@ -435,3 +435,17 @@ insert into public.curriculum_nodes(parent_id,level,node_type,code,title,slug,so
 select parent.id,s.level,s.node_type,s.code,s.title,s.slug,s.sort_order,s.exam_boards,s.metadata,s.is_published
 from seed s left join public.curriculum_nodes parent on parent.slug=s.parent_slug
 on conflict(slug) do update set parent_id=excluded.parent_id,level=excluded.level,node_type=excluded.node_type,code=excluded.code,title=excluded.title,sort_order=excluded.sort_order,exam_boards=excluded.exam_boards,metadata=excluded.metadata,is_published=excluded.is_published,updated_at=now();
+
+-- Re-resolve the full tree after inserting all nodes. Longest matching slug prefix
+-- identifies the immediate parent, including class -> track -> subject nesting.
+with resolved as (
+ select child.id as child_id, parent.id as parent_id,
+        row_number() over(partition by child.id order by length(parent.slug) desc) as rn
+ from public.curriculum_nodes child
+ join public.curriculum_nodes parent
+   on parent.id <> child.id and child.slug like parent.slug || '-%'
+)
+update public.curriculum_nodes child
+set parent_id = resolved.parent_id, updated_at = now()
+from resolved
+where resolved.child_id = child.id and resolved.rn = 1;
