@@ -42,3 +42,9 @@ form{display:grid;gap:14px;margin-top:20px}label{display:grid;gap:7px;font-size:
 /* Unified curriculum level switcher */
 .level-switcher{width:auto;max-width:145px;padding:9px 30px 9px 12px;border-radius:999px;background:var(--surface-soft);border-color:var(--line);font-size:11px;font-weight:800;color:var(--blue);white-space:nowrap}
 @media(max-width:640px){.level-switcher{max-width:112px;padding:8px 24px 8px 9px;font-size:10px}.appbar{gap:6px}}
+
+/* Adaptive curriculum experience */
+.curriculum-picker{margin:0 0 16px}.curriculum-picker-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:12px}.curriculum-picker h3{font:700 17px 'Manrope';margin:5px 0}.curriculum-picker p{margin:0;color:var(--muted);font-size:12px}.curriculum-level-tag{flex:0 0 auto;padding:7px 10px;border-radius:999px;background:var(--surface-soft);color:var(--blue);font-size:9px;font-weight:800;letter-spacing:.1em}.curriculum-picker .form-grid{margin-top:12px}.adaptive-hero{margin-top:14px}.adaptive-course-grid{align-items:stretch}.adaptive-course{display:flex;flex-direction:column;align-items:flex-start}.adaptive-course .toolbar{margin-top:auto;padding-top:12px}.adaptive-course .progress{width:100%}
+body[data-level="primary"]{--radius:23px}body[data-level="secondary"]{--radius:18px}body[data-level="university"]{--radius:13px}
+body[data-level="primary"] .section-title{letter-spacing:-.02em}body[data-level="primary"] .tile h3{font-size:17px}body[data-level="primary"] .adaptive-hero{border-radius:26px}
+@media(max-width:640px){.curriculum-picker-head{flex-direction:column}.curriculum-picker .form-grid{grid-template-columns:1fr}.adaptive-course-grid{grid-template-columns:1fr}.curriculum-level-tag{align-self:flex-start}}
