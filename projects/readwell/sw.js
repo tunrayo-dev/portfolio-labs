@@ -1,5 +1,5 @@
-const CACHE='readwell-shell-v5';
-const CORE=['./','./index.html','./app.html','./app.css?v=5','./app-v3.js?v=5','./auth.js?v=5','./manifest.webmanifest'];
+const CACHE='readwell-shell-v6';
+const CORE=['./','./index.html','./app.html','./app.css?v=6','./app-v3.js?v=6','./auth.js?v=5','./manifest.webmanifest'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('readwell-shell-')&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{
