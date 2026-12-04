@@ -373,7 +373,7 @@ function renderCbtQuestions(){
  if(!stage)return;
  stage.innerHTML='<div class="toolbar"><b>'+(mode==='mock_exam'?'Timed mock exam':'Practice set')+'</b><span id="cbtClock" class="notice">'+(mode==='mock_exam'?'10:00':'Untimed')+'</span><span class="hint">'+currentCbtQuestions.length+' questions</span></div>'+
  '<div class="toolbar">'+currentCbtQuestions.map((q,i)=>'<a class="secondary" href="#cbt-q-'+i+'">'+(i+1)+'</a>').join('')+'</div>'+
- currentCbtQuestions.map((q,i)=>'<article class="panel" id="cbt-q-'+i+'"><div class="toolbar"><b>Question '+(i+1)+'</b><label class="hint"><input type="checkbox" data-flag="'+i+'"> Flag for review</label></div><p>'+esc(q.prompt)+'</p>'+normaliseOptions(q.options).map(o=>'<label class="cbt-option"><input type="radio" name="cbt-'+i+'" value="'+esc(o.id)+'"> '+esc(o.text)+'</label>').join('')+'</article>').join('')+
+ currentCbtQuestions.map((q,i)=>'<article class="panel" id="cbt-q-'+i+'"><div class="toolbar"><b>Question '+(i+1)+'</b><label class="hint"><input type="checkbox" data-flag="'+i+'"> Flag for review</label></div><p>'+esc(q.prompt)+'</p>'+(q.item_type==='short_answer'?'<label>Your answer<input type="text" name="cbt-'+i+'" maxlength="500" autocomplete="off"></label>':normaliseOptions(q.options).map(o=>'<label class="cbt-option"><input type="radio" name="cbt-'+i+'" value="'+esc(o.id)+'"> '+esc(o.text)+'</label>').join(''))+'</article>').join('')+
  '<button class="primary" id="cbtSubmit">Submit assessment</button>';
  if(mode==='mock_exam'){
   let remaining=600;clearInterval(cbtTimer);
@@ -386,7 +386,7 @@ function normaliseOptions(options){
 async function submitReadwellAssessment(){
  clearInterval(cbtTimer);
  const stage=$('#cbtStage');if(!stage)return;
- const responses=currentCbtQuestions.map((q,i)=>({item_id:q.id,answer:stage.querySelector('input[name="cbt-'+i+'"]:checked')?.value||''})).filter(x=>x.answer);
+ const responses=currentCbtQuestions.map((q,i)=>({item_id:q.id,answer:(stage.querySelector('[name="cbt-'+i+'"]')?.type==='radio'?stage.querySelector('input[name="cbt-'+i+'"]:checked')?.value:stage.querySelector('[name="cbt-'+i+'"]')?.value)||''})).filter(x=>x.answer);
  if(!responses.length){stage.insertAdjacentHTML('beforeend','<p class="message error">Answer at least one question before submitting.</p>');return}
  const submit=$('#cbtSubmit');if(submit){submit.disabled=true;submit.textContent='Marking…'}
  try{
