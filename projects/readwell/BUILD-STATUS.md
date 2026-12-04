@@ -137,3 +137,15 @@ This section supersedes earlier statements above that the lesson and assessment 
 - Database migration applied successfully.
 - Live verification query returned 436 nodes, all eight pilot course entries, RLS enabled and the published SELECT policy.
 - GitHub Actions quality and Pages deployment should be checked against the latest commit before claiming the newest documentation release is deployed.
+
+## Latest update — cross-discipline catalogue and AI attachments (4 December 2026)
+- Expanded the university starter catalogue beyond the original 7 faculty groups: the live tree now has 10 faculty groupings, 57 departments and 256 university course entries (plus existing exam/topic nodes).
+- Added Agriculture and Veterinary Sciences, Education, and Environmental and Built Environment faculty groupings; added departments covering agriculture, animal science, crop science, fisheries, forestry, veterinary medicine, educational foundations/psychology, science/arts/business education, architecture, building technology, estate management, quantity surveying, urban/regional planning, surveying/geoinformatics, dentistry, public health, physiotherapy and radiography.
+- Added 84 cross-institutional starter course concepts across those departments. These entries intentionally have no invented institution-specific course codes and carry verification metadata. Confirm exact titles, course codes, level, credit units and syllabi against each institution before publishing learning content.
+- Repeatable SQL seed: [readwell_university_catalogue_expansion.sql](../../supabase/seed/readwell_university_catalogue_expansion.sql).
+- PromptLab AI now offers every Library file in its attachment picker, including files whose text must be extracted on demand; it also accepts fresh document/image attachments and a mobile camera capture for page photos.
+- Scanned/image-only PDFs now fall back to English OCR on up to 12 pages when the PDF has no usable text layer. Normal text PDFs continue through PDF text extraction.
+- AI attachment handling prepares extracted text for the current question; it does not silently save new files to the Library. Existing private Library files are retrieved through short-lived signed URLs and remain private.
+- Bumped the app script and service-worker cache to v10.
+- AI provider blocker confirmed from live Edge Function logs: ReadWell AI requests are reaching the deployed readwell-ai function but returning HTTP 503. The current function code returns this status when the server-side provider base URL, API key or model is not configured. Provider credentials must be added as Supabase Edge Function secrets; they must never be placed in browser code or pasted into chat. Once configured, test a simple greeting before testing document analysis.
+- Remaining validation: run JavaScript syntax/build checks, test camera and document selection on Android, test existing Library attachment retrieval, and run a signed-in AI greeting after provider secrets are configured. A successful deployment or database seed does not by itself prove these browser flows work end to end.
