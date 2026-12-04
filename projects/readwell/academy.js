@@ -42,10 +42,15 @@
     const { data: profile, error: profileError } = await sb.from('readwell_profiles').select('active_curriculum_node_id,learning_level,school_name,department').eq('user_id', user.id).maybeSingle();
     if (profileError) { body.innerHTML = loading('Could not load your academic profile: ' + profileError.message); return; }
     if (!profile?.active_curriculum_node_id) { body.innerHTML = loading('Choose your class or university department in your profile first.'); return; }
-    const { data: courses, error } = await sb.from('curriculum_nodes').select('id,code,title').eq('parent_id', profile.active_curriculum_node_id).eq('is_published', true).in('node_type', ['course','subject']).order('sort_order');
+    const { data: courses, error } = await sb.from('curriculum_nodes').select('id,code,title,metadata').eq('parent_id', profile.active_curriculum_node_id).eq('is_published', true).in('node_type', ['course','subject']).order('sort_order');
     if (error) { body.innerHTML = loading('Could not load your course list: ' + error.message); return; }
-    if (!courses?.length) { body.innerHTML = loading('No published courses are mapped to this learning path yet.'); return; }
-    body.innerHTML = '<h2 id="rwAcademyTitle">Your courses</h2><p>Choose a course to see its published topics and learning materials.</p><div class="lesson-list">' + courses.map(c => '<button class="lesson-row" type="button" data-rw-course="' + c.id + '"><span class="lesson-number">▤</span><span><b>' + esc(c.code ? c.code + ' · ' + c.title : c.title) + '</b><small>Open topics, lessons and available practice</small></span><span>→</span></button>').join('') + '</div>';
+    let visibleCourses = courses || [];
+    if (/university of lagos|unilag/i.test(profile.school_name || '') && /statistics/i.test(profile.department || '')) {
+      const officialPilot = visibleCourses.filter(c => /university of lagos/i.test(c.metadata?.institution || '') && (!c.metadata?.programme || /statistics/i.test(c.metadata.programme)));
+      if (officialPilot.length) visibleCourses = officialPilot;
+    }
+    if (!visibleCourses.length) { body.innerHTML = loading('No published courses are mapped to this learning path yet.'); return; }
+    body.innerHTML = '<h2 id="rwAcademyTitle">Your courses</h2><p>Choose a course to see its published topics and learning materials.</p><div class="lesson-list">' + visibleCourses.map(c => '<button class="lesson-row" type="button" data-rw-course="' + c.id + '"><span class="lesson-number">▤</span><span><b>' + esc(c.code ? c.code + ' · ' + c.title : c.title) + '</b><small>Open topics, lessons and available practice</small></span><span>→</span></button>').join('') + '</div>';
     body.querySelectorAll('[data-rw-course]').forEach(button => button.addEventListener('click', () => openCourse(button.dataset.rwCourse, courses.find(c => c.id === button.dataset.rwCourse))));
   }
 
