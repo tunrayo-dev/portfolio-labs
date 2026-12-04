@@ -24,13 +24,15 @@ serve(async req=>{
  const model=Deno.env.get("READWELL_"+suffix+"_MODEL")||Deno.env.get("READWELL_AI_MODEL");
  if(!base||!key||!model)return json({error:"This ReadWell AI specialist is not configured yet. Please try another specialist or try again later."},503);
  let body:any;try{body=await req.json()}catch{return json({error:"Invalid request body."},400)}
- const prompt=String(body?.prompt??"").trim(),level=String(body?.level??"primary"),role=String(body?.specialist??"AI Tutor");
- if(!prompt||prompt.length>12000)return json({error:"Enter a question under 12,000 characters."},400);
- if(!levels.includes(level)||!roles.includes(role))return json({error:"Unsupported learning context."},400);
+ const prompt=String(body?.prompt??"").trim(),context=String(body?.context??"").slice(0,16000),mode=String(body?.mode??"explain"),level=String(body?.level??"primary"),role=String(body?.specialist??"AI Tutor");
+ if(!prompt||prompt.length>6000)return json({error:"Enter a question under 6,000 characters."},400);
+ if(!levels.includes(level)||!roles.includes(role)||!["explain","quiz","flashcards"].includes(mode))return json({error:"Unsupported learning context."},400);
  const audience=level==="primary"?"a primary-school learner; use simple, encouraging, age-appropriate language":level==="secondary"?"a secondary-school learner; explain clearly and build exam-ready understanding":level==="independent"?"an independent learner; adapt the depth to the question and explain unfamiliar terms":"a university learner; use rigorous explanations and clarify assumptions";
- const system="You are ReadWell, a careful educational assistant for "+audience+". Teach rather than merely give answers. Use clear steps, check understanding, distinguish facts from uncertainty, and never fabricate citations or claim to have read files not included in the request. Keep content age-appropriate and privacy-conscious. Do not request personal contact details. Specialist: "+role+".";
+ const task=mode==="flashcards"?"Create concise study flashcards from the supplied source. Return only a valid JSON array of objects with question and answer string fields. Do not wrap JSON in markdown.":mode==="quiz"?"Create a fair practice quiz from the supplied source. Include five questions, four answer options each, the correct answer and a short explanation. Do not invent facts beyond the source.":"Answer the learner's question. If study material is attached, ground the answer in it, identify when the material does not contain enough information, and explain concepts clearly.";
+ const system="You are ReadWell, a careful educational assistant for "+audience+". "+task+" Teach rather than merely give answers. Use clear steps, distinguish facts from uncertainty, and never fabricate citations or claim to have read files not included in the request. Keep content age-appropriate and privacy-conscious. Do not request personal contact details. Specialist: "+role+".";
+ const userContent=(context?"STUDY MATERIAL (user-provided):\n"+context+"\n\n":"")+prompt;
  try{
-  const response=await fetch(base.replace(/\/$/,"")+"/chat/completions",{method:"POST",headers:{"Authorization":"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify({model,messages:[{role:"system",content:system},{role:"user",content:prompt}],temperature:0.4,max_tokens:1200})});
+  const response=await fetch(base.replace(/\/$/,"")+"/chat/completions",{method:"POST",headers:{"Authorization":"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify({model,messages:[{role:"system",content:system},{role:"user",content:userContent}],temperature:0.4,max_tokens:mode==="flashcards"?1800:mode==="quiz"?2000:1400})});
   const data=await response.json();if(!response.ok)return json({error:"The AI provider could not complete this request."},502);
   const answer=data?.choices?.[0]?.message?.content;if(typeof answer!=="string"||!answer.trim())return json({error:"The AI provider returned an empty response."},502);
   return json({answer,model, specialist:role});
