@@ -75,6 +75,14 @@ This status separates committed source code from services that still require pro
 - Populate lessons and question banks only from verified syllabi and appropriately licensed/attributed sources.
 - Add topic-level content for Primary, Secondary, and the remaining UNILAG Statistics pilot courses after source verification.
 
+
+## Phase 7 — Trusted assessment marking service (deployed; learner UI integration pending)
+- Deployed Supabase Edge Function `readwell-mark` with JWT verification enabled.
+- The function verifies the signed-in learner, accepts a bounded response set, loads only published assessment prompts for the selected curriculum node, retrieves answer keys from the private `readwell_private.assessment_keys` schema using the server-side service role, calculates marks, and stores the attempt against the authenticated user.
+- Correct answers are returned only after submission; they are not included in browser-facing question queries.
+- Source: [supabase/functions/readwell-mark/index.ts](../../supabase/functions/readwell-mark/index.ts).
+- Deployment verified through Supabase Edge Function inventory. A signed-in end-to-end submission test remains pending because the assessment tables currently contain no published question items or answer keys.
+
 ## Database verification
 - Live Supabase query confirmed 436 curriculum nodes and all eight UNILAG Statistics 100L pilot nodes.
 - Confirmed `curriculum_nodes` has RLS enabled and one published-curriculum SELECT policy.
