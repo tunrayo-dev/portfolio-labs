@@ -38,3 +38,7 @@ form{display:grid;gap:14px;margin-top:20px}label{display:grid;gap:7px;font-size:
 .ai-answer.error{color:#c45b63;border-color:#d99aa0}
 .course-modal .toolbar{align-items:center}
 @media(max-width:640px){.course-modal,.lesson-modal{max-height:88vh;padding:18px}.lesson-row{grid-template-columns:34px minmax(0,1fr) 18px;padding:10px}.lesson-number{width:30px;height:30px}}
+
+/* Unified curriculum level switcher */
+.level-switcher{width:auto;max-width:145px;padding:9px 30px 9px 12px;border-radius:999px;background:var(--surface-soft);border-color:var(--line);font-size:11px;font-weight:800;color:var(--blue);white-space:nowrap}
+@media(max-width:640px){.level-switcher{max-width:112px;padding:8px 24px 8px 9px;font-size:10px}.appbar{gap:6px}}
