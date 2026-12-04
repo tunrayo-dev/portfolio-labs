@@ -40,6 +40,24 @@ This status separates committed source code from services that still require pro
 - Added curriculum metadata and hierarchy indexes. RLS is enabled; the published-curriculum SELECT policy permits published nodes to be read while learner-specific records remain protected.
 - Repeatable seed script: [supabase/seed/readwell_curriculum.sql](../../supabase/seed/readwell_curriculum.sql).
 
+## Phase 5 — Adaptive curriculum experience (source committed)
+- The Home and Learn views now render from the learner's active curriculum node instead of fixed, generic subject cards.
+- Added a curriculum picker for Primary and Secondary classes, Secondary tracks, and University faculty/department.
+- Changing class, track, faculty or department updates the active curriculum node and saves it to the learner's Supabase profile, with local profile fallback.
+- The selected level is exposed as a UI data attribute so Primary, Secondary and University can use distinct visual density and corner-radius treatments.
+- Course discovery reads the published curriculum tree. For a University of Lagos / Statistics profile, the course list filters to the eight institution-tagged pilot offerings rather than mixing in the wider department catalogue.
+- The onboarding save path now includes `active_curriculum_node_id`, so the first selected class/department is not lost after onboarding.
+- Updated app asset versions and service-worker cache to v7 to prevent older cached screens from persisting.
+- JavaScript syntax check passed on the preceding v7 cache commit. The subsequent small institution-filter refinement is committed separately; its Vercel checks were pending at last inspection.
+
+## Phase 5 remaining acceptance checks
+- Sign in and switch among Primary, Secondary and University on a real browser.
+- Confirm the selected class, track, faculty and department persist after refresh and on a second device.
+- Confirm each class displays the correct published subjects and each university department displays its actual course offerings.
+- Confirm the UNILAG Statistics profile displays only the eight tagged pilot course offerings and reconcile the course codes/titles against official registration data.
+- Verify mobile picker usability and course-card actions on Android and desktop.
+- This UI is source-committed but has not yet completed a signed-in end-to-end browser acceptance test.
+
 ## Database verification
 - Live Supabase query confirmed 436 curriculum nodes and all eight UNILAG Statistics 100L pilot nodes.
 - Confirmed `curriculum_nodes` has RLS enabled and one published-curriculum SELECT policy.
