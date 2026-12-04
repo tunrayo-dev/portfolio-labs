@@ -449,3 +449,10 @@ update public.curriculum_nodes child
 set parent_id = resolved.parent_id, updated_at = now()
 from resolved
 where resolved.child_id = child.id and resolved.rn = 1;
+
+-- Attach exam tracks to their level roots (their slugs are intentionally global).
+update public.curriculum_nodes c
+set parent_id = p.id, updated_at = now()
+from public.curriculum_nodes p
+where (c.slug in ('exam-ncee','exam-bece','exam-waec','exam-neco','exam-jamb','exam-post-utme') and p.slug='secondary')
+   or (c.slug in ('university-university-pq','university-post-utme') and p.slug='university');
