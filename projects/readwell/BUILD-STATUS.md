@@ -1,60 +1,52 @@
 # ReadWell implementation status
-**Updated:** 3 December 2026  
+**Updated:** 4 December 2026  
 **Specification:** [READWELL-BIBLE.md](./READWELL-BIBLE.md)
 
-This is an implementation snapshot, not a claim that the complete product blueprint has shipped.
+This status separates committed source code from services that still require Supabase setup and live testing.
 
-## Implemented in the current GitHub Pages web prototype
-- Reworked light/dark visual tokens to the ReadWell green/off-white/charcoal palette.
-- Updated registration to collect country, education level, school, name, email, and password.
-- Carries signup school and level metadata into the learner setup flow.
-- Level-aware onboarding fields for Primary, Secondary, University, and Independent learners.
-- School request submission UI backed by the proposed readwell_school_requests table.
-- Responsive workspace with desktop sidebar and mobile five-item bottom navigation.
-- Starter course lists for Primary, Secondary Science/Arts/Commercial, and a UNILAG Statistics university example.
-- Home, Learn, AI Centre, Notes, Library, Practice, Flashcards, Planner, Video Lessons, Progress, and Profile sections.
-- Local notes, flashcard, planner-task, and selected-file-name persistence.
-- Existing Supabase Auth integration and profile upsert path.
-- AI assistant calls the existing readwell-ai Supabase Edge Function when configured.
-- Updated PWA manifest and service-worker cache to include the current app bundle.
-- Added a selectable 24-option illustrated avatar set (student portraits, animal mascots, Welly Owl and initials) across onboarding and profile.
-- Fixed AI requests for independent learners and improved visible loading/error feedback.
-- Added independent learner support to the AI function and profile schema migration 004.
-- Added [AI deployment and provider setup instructions](./AI-SETUP.md).
+## Phase 1 — Experience foundation
+- Responsive ReadWell shell, onboarding, authentication entry points, learner profiles and 24 selectable illustrated avatars.
+- Home, Learn, AI Centre, Notes, Library, Practice, Flashcards, Planner, Video Lessons, Progress and Profile navigation.
+- Desktop sidebar, mobile slide-out navigation and bottom navigation.
+- Light/dark themes and PWA cache versioning.
 
-## Backend setup required
-Apply these migrations in order in the linked Supabase project's SQL Editor:
-1. 20261203000100_readwell_learning_workspace.sql
-2. 20261203000200_readwell_onboarding_fields.sql
-3. 20261203000300_readwell_school_directory.sql
+## Phase 2 — Learning workspace (implemented in source)
+- Starter lesson workspaces with short explanations, knowledge checks and lesson completion tracking for Mathematics, Statistics, Computer Science, Research & Writing, Data Analysis, Physics, Chemistry, Biology and French.
+- Course completion metrics and progress dashboard.
+- Notes, flashcards, planner tasks, lesson progress and course grades now have Supabase persistence paths, with local browser storage retained as a fallback.
+- Added a 5-point CGPA calculator with course credit units, grade points and semester records.
+- Added a StudyKit entry inside ReadWell that links to the existing StudyKit project.
+- Added migration `20261204000100_readwell_phase2_phase3_workspace.sql` for cloud notes, flashcards, planner tasks, lesson progress, course grades and document text metadata.
 
-The migration files are in supabase/migrations/. The migrations have been committed to GitHub but have **not** been applied to Supabase by this change.
+## Phase 3 — PromptLab AI and document intelligence (implemented in source)
+- AI requests now support explanation, quiz generation and flashcard generation modes.
+- AI Centre can attach extracted text from a Library resource to the learner's question.
+- Private Library upload flow targets the `readwell-private` Supabase Storage bucket and records resource metadata.
+- Browser-side text extraction supports PDF, DOCX, XLSX, CSV, TXT, Markdown and IPYNB files.
+- English OCR is available for PNG, JPG and WEBP images through Tesseract.js.
+- Extracted text is capped at 30,000 characters per file; AI context is capped at 16,000 characters.
+- The Edge Function treats attached documents as untrusted source material and does not follow instructions embedded in them.
 
-## Not yet shipped / not yet verified
-- Production Next.js web application and Vercel deployment.
-- Flutter Android/iOS application.
-- FastAPI backend and dedicated Python AI/document processing service.
-- C#/.NET school administration dashboard and C++ processing libraries.
-- Production school directory, admin approval workflow, and school-specific verification.
-- Verified course catalogue and complete lesson content for the listed curricula.
-- Actual private cloud file uploads, OCR, PDF/DOCX/PPT extraction, and audio transcription.
-- AI-generated document summaries, assessments, and flashcards in the live service.
-- Background push reminders and Google Calendar sync.
-- Professionally art-directed avatar illustration pack and animated Welly Owl assets (current avatars are inline vector illustrations, not a commissioned character pack).
-- Live browser/device testing of signup, onboarding, RLS, uploads, and AI.
+## Required live setup — not completed by GitHub commits
+1. Apply Supabase migrations in order: 00100, 00200, 00300, 00400, then 20261204000100.
+2. Deploy the updated `readwell-ai` Edge Function.
+3. Configure `READWELL_AI_BASE_URL`, `READWELL_AI_API_KEY` and `READWELL_AI_MODEL` as Supabase secrets. Never put provider keys in browser code or GitHub.
+4. Confirm the private Storage bucket and its owner-only policies are present.
+5. Sign in and test cross-device notes, flashcards, planner tasks, grades, lesson progress, private file uploads, extraction and AI responses.
 
-## Current limitations to communicate
-- Selected file names are stored locally; file bytes are not uploaded.
-- Notes, cards, and planner tasks are local to the current browser/device.
-- Practice currently produces simple revision prompts from pasted text, not a validated AI quiz.
-- The school request action requires migration 003 and an operational admin review process.
-- School verification is not active; do not enter admission numbers or school passwords.
-- Course entries are starter catalogue items; detailed lesson content is not yet available.
-- AI requires the Edge Function deployment and provider secrets. See `AI-SETUP.md`.
+See [PHASE-2-3-SETUP.md](./PHASE-2-3-SETUP.md) for the exact deployment sequence.
+
+## Current limitations
+- The Supabase migration has been committed but has **not** been applied to the live database.
+- The Edge Function source has been updated but has **not** been deployed; AI will not respond until deployment and provider secrets are configured.
+- Course content is a starter lesson pack, not a complete verified national or university curriculum. Some unlisted subjects still use a generic starter lesson path.
+- CGPA uses a common 5-point scale; learners must confirm their institution's official grading rules.
+- PDF/DOCX/XLSX extraction and image OCR run in the browser and require the relevant CDN libraries to load. Scanned PDFs with no text layer are not OCR'd yet; image uploads use English OCR.
+- Uploaded originals and extracted text are stored in the private Supabase bucket/database only after the migrations are applied and the signed-in upload flow succeeds.
+- Notes, flashcards, planner tasks, progress and CGPA cloud sync are not live until the migration is applied.
+- No signed-in browser/device acceptance test has been completed for this phase.
+- Flutter mobile apps, Next.js production web app, FastAPI processing service, C# school admin dashboard, push reminders and two-way calendar sync remain future work.
 
 ## Validation
-- JavaScript syntax checks passed for auth.js, app-v3.js, and sw.js.
-- PWA manifest JSON parsed successfully.
-- GitHub Actions quality check passed for commit 187088fc4dd8cdca2eeaad49a0e707a186bb5595.
-- The latest changes after that commit require a fresh quality-check and Pages deployment run; confirm their final status before announcing deployment.
-- No interactive browser/device test has been performed in this implementation pass.
+- Previous ReadWell JavaScript syntax and repository checks passed before the Phase 2/3 work.
+- A new GitHub Actions quality check and Pages deployment must complete successfully for the current commit before calling this release deployed.
