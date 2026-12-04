@@ -126,10 +126,10 @@
       const missing = selected.filter(q => !answers.has(q.id)).length;
       if (missing && !window.confirm('You have ' + missing + ' unanswered question(s). Submit anyway?')) return;
       const button = body.querySelector('[data-rw-next]'); if(button){button.disabled=true;button.textContent='Marking…';}
-      const responses = selected.map(q => ({item_id:q.id, answer:answers.get(q.id) || ''}));
-      const { data, error } = await client().functions.invoke('readwell-mark',{body:{curriculum_node_id:topicId,assessment_kind:'practice',responses}});
+      const responses = selected.map(q => ({item_id:q.id, answer:answers.get(q.id) || ' '}));
+      const { data, error } = await client().functions.invoke('readwell-assess',{body:{curriculum_node_id:topicId,assessment_kind:'practice',responses}});
       if(error || data?.error){body.innerHTML = loading('Could not mark this attempt: ' + (data?.error || error?.message || 'Unknown error'));return;}
-      body.innerHTML = '<span class="eyebrow">PRACTICE COMPLETE</span><h2 id="rwAcademyTitle">' + data.percentage + '%</h2><p>You scored ' + data.attempt.score + ' out of ' + data.attempt.max_score + '.</p><div class="lesson-list">' + data.feedback.map((f,i) => '<article class="panel"><b>' + (i+1) + '. ' + esc(f.correct ? 'Correct' : 'Review this answer') + '</b><p>' + esc(f.prompt) + '</p><p><b>Correct answer:</b> ' + esc(f.correct_answer) + '</p><p>' + esc(f.explanation) + '</p></article>').join('') + '</div><button class="primary" data-rw-back>Back to topic</button>';
+      body.innerHTML = '<span class="eyebrow">PRACTICE COMPLETE</span><h2 id="rwAcademyTitle">' + data.percentage + '%</h2><p>You scored ' + data.attempt.score + ' out of ' + data.attempt.max_score + '.</p><div class="lesson-list">' + data.review.map((f,i) => '<article class="panel"><b>' + (i+1) + '. ' + esc(f.is_correct ? 'Correct' : 'Review this answer') + '</b><p>' + esc(f.prompt) + '</p><p><b>Correct answer:</b> ' + esc(f.correct_answer) + '</p><p>' + esc(f.explanation) + '</p></article>').join('') + '</div><button class="primary" data-rw-back>Back to topic</button>';
       body.querySelector('[data-rw-back]').onclick = () => openTopic(topicId, topic, courseId, course);
     }
     paint();
