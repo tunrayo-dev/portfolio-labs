@@ -20,7 +20,11 @@ Deno.serve(async req=>{
  const responses=raw.map((x:any)=>({item_id:String(x?.item_id??""),answer:String(x?.answer??"").slice(0,500)})),seen=new Set<string>();
  if(responses.some((x:any)=>!/^[0-9a-f-]{36}$/i.test(x.item_id)||!x.answer||seen.has(x.item_id)||!seen.add(x.item_id)))return json({error:"One or more answers are invalid or duplicated."},400);
  const admin=createClient(url,serviceKey,{auth:{persistSession:false,autoRefreshToken:false}}),ids=responses.map((x:any)=>x.item_id);
- const {data:questions,error:qError}=await admin.from("readwell_assessment_items").select("id,curriculum_node_id,prompt,options,marks,explanation").eq("status","published").eq("curriculum_node_id",nodeId).in("id",ids);
+ const {data:tree,error:treeError}=await admin.from("curriculum_nodes").select("id,parent_id");
+ if(treeError||!tree)return json({error:"Could not verify the selected curriculum path."},500);
+ const allowedNodeIds=[nodeId],queue=[nodeId];
+ while(queue.length){const parent=queue.shift();for(const n of tree.filter((x:any)=>x.parent_id===parent)){if(!allowedNodeIds.includes(n.id)){allowedNodeIds.push(n.id);queue.push(n.id)}}}
+ const {data:questions,error:qError}=await admin.from("readwell_assessment_items").select("id,curriculum_node_id,prompt,options,marks,explanation").eq("status","published").in("curriculum_node_id",allowedNodeIds).in("id",ids);
  if(qError)return json({error:"Could not load the published questions."},500);
  if(!questions||questions.length!==ids.length)return json({error:"Some questions are no longer available for this course."},400);
  const {data:keys,error:kError}=await admin.schema("readwell_private").from("assessment_keys").select("assessment_item_id,correct_option,accepted_answers").in("assessment_item_id",ids);
