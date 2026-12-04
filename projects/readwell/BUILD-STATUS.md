@@ -149,3 +149,5 @@ This section supersedes earlier statements above that the lesson and assessment 
 - Bumped the app script and service-worker cache to v10.
 - AI provider blocker confirmed from live Edge Function logs: ReadWell AI requests are reaching the deployed readwell-ai function but returning HTTP 503. The current function code returns this status when the server-side provider base URL, API key or model is not configured. Provider credentials must be added as Supabase Edge Function secrets; they must never be placed in browser code or pasted into chat. Once configured, test a simple greeting before testing document analysis.
 - Remaining validation: run JavaScript syntax/build checks, test camera and document selection on Android, test existing Library attachment retrieval, and run a signed-in AI greeting after provider secrets are configured. A successful deployment or database seed does not by itself prove these browser flows work end to end.
+
+- GitHub Actions JavaScript syntax validation passed on the catalogue-expansion commit (`47288454583`). This validates syntax only; live Android camera/OCR and AI provider acceptance tests remain outstanding.
