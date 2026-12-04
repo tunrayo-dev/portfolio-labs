@@ -103,8 +103,20 @@ This status separates committed source code from services that still require pro
 - No published CBT questions are seeded yet; the Practice screen reports this honestly and retains AI-generated personal practice from learner-provided notes.
 - Latest Vercel deployment checks reported a build-rate-limit failure. Source is committed, but this increment must not be described as deployed to the live web app until Vercel completes a successful build.
 
+
+## Latest update — STA 111 draft content (4 December 2026)
+This section supersedes earlier statements above that the lesson and assessment tables are empty.
+- Read the uploaded Department of Statistics handbook directly. STA 111 course contents and learning outcomes are on printed page 8; the B.Sc. Statistics course table is on printed page 2.
+- Seeded four lesson drafts under the existing STA 111 topic nodes: descriptive statistics; data types, sources and collection; organising/presenting data; and measures of location, partition and dispersion.
+- Seeded eight multiple-choice model practice questions and eight corresponding answer keys in the private schema.
+- All four lessons and eight questions remain `draft`. The source record is marked `review_required`; none of this material is published to learners.
+- Questions are labelled `model_practice_question`, not official past questions.
+- Repeatable seed: [supabase/seed/readwell_sta111_drafts.sql](../../supabase/seed/readwell_sta111_drafts.sql).
+- Live verification: 4 draft lessons, 8 draft questions and 8 private answer keys. Published lesson/question counts remain zero.
+- Current live curriculum count is 440 nodes: the earlier 436-node catalogue plus four STA 111 draft topic nodes.
+
 ## Database verification
-- Live Supabase query confirmed 436 curriculum nodes and all eight UNILAG Statistics 100L pilot nodes.
+- Live Supabase query confirmed 440 curriculum nodes, including all eight UNILAG Statistics 100L pilot course nodes and four draft STA 111 topic nodes.
 - Confirmed `curriculum_nodes` has RLS enabled and one published-curriculum SELECT policy.
 - Existing hierarchy indexes are present; the new migration adds metadata and level/parent/type indexes.
 - Security advisor findings remain on pre-existing public SECURITY DEFINER functions `handle_new_user()` and `rls_auto_enable()`, plus disabled leaked-password protection. These were not modified as part of curriculum work.
