@@ -76,20 +76,12 @@ This status separates committed source code from services that still require pro
 - Add topic-level content for Primary, Secondary, and the remaining UNILAG Statistics pilot courses after source verification.
 
 
-## Phase 7 — Trusted assessment marking service (deployed; learner UI integration pending)
-- Deployed Supabase Edge Function `readwell-mark` with JWT verification enabled.
-- The function verifies the signed-in learner, accepts a bounded response set, loads only published assessment prompts for the selected curriculum node, retrieves answer keys from the private `readwell_private.assessment_keys` schema using the server-side service role, calculates marks, and stores the attempt against the authenticated user.
-- Correct answers are returned only after submission; they are not included in browser-facing question queries.
-- Source: [supabase/functions/readwell-mark/index.ts](../../supabase/functions/readwell-mark/index.ts).
-- Deployment verified through Supabase Edge Function inventory. A signed-in end-to-end submission test remains pending because the assessment tables currently contain no published question items or answer keys.
-
-
 ## Phase 7 — Academy and CBT learner interface (source committed; live acceptance pending)
 - Added `projects/readwell/academy.js`, loaded by the ReadWell app shell. The Learn page now receives a Structured Lessons & CBT Practice entry point.
 - The Academy reads the signed-in learner's active curriculum node, loads its published course/subject nodes, then loads published topic nodes, structured lessons and assessment prompts from Supabase.
 - UNILAG Statistics profiles filter to institution-tagged University of Lagos Statistics pilot courses when those mappings exist, avoiding unrelated university-wide course entries.
 - Topic pages show only published lessons and published assessment prompts. If reviewed content is not available, the learner sees a clear content-review message rather than placeholder lessons or questions.
-- Practice mode presents one question at a time, records selected responses, and calls the protected `readwell-mark` Edge Function for marking and attempt persistence. Feedback is shown only after submission.
+- Practice mode presents one question at a time, records selected responses, and calls the existing protected `readwell-assess` Edge Function for marking and attempt persistence. Feedback is shown only after submission.
 - PWA shell cache bumped to v8 and Academy script added to the offline app shell.
 - Remaining: browser acceptance test with a signed-in learner, publish reviewed lessons/questions with answer keys, and test the full assessment submission path. Current live lesson and assessment tables are empty, so the CBT flow cannot yet be completed with real published questions.
 
