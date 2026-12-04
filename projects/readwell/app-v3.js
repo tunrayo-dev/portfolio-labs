@@ -94,7 +94,31 @@ const lessonBank={
   ['Interpreting Results','Describe the pattern, quantify it where possible and separate association from causation. Mention uncertainty, limitations and alternative explanations. A chart alone does not prove why something happened.','Does correlation alone prove causation?',['Yes, always','No, not by itself','Only with a colourful chart'],'No, not by itself']
  ]
 };
-function courseKey(name){let s=name.toLowerCase();if(/statistic/.test(s)||/^sta /.test(s))return 'stats';if(/computer|coding|cos /.test(s))return 'cs';if(/research|writing|gst|english/.test(s))return 'research';if(/data|analytics/.test(s))return 'data';return 'math'}
+lessonBank.physics=[
+ ['Physical Quantities and SI Units','Physics describes measurable properties of matter and energy. A physical quantity is written as a numerical value and a unit. SI base units include metre, kilogram, second, ampere, kelvin, mole and candela.','Which SI base unit measures time?',['Metre','Second','Kilogram'],'Second'],
+ ['Scalars and Vectors','A scalar has magnitude only, such as mass or temperature. A vector has magnitude and direction, such as displacement, velocity and force. Vector direction matters when combining quantities.','Which is a vector quantity?',['Mass','Speed','Velocity'],'Velocity'],
+ ['Motion and Graphs','Displacement is change in position; velocity is displacement per time; acceleration is change in velocity per time. A position-time graph gradient represents velocity.','What does the gradient of a displacement-time graph represent?',['Velocity','Mass','Energy'],'Velocity'],
+ ['Newton’s Laws','Newton’s first law describes inertia, the second relates resultant force to acceleration (F=ma), and the third states that interacting bodies exert equal and opposite forces on each other.','Which law relates resultant force, mass and acceleration?',['First law','Second law','Third law'],'Second law']
+];
+lessonBank.chemistry=[
+ ['Atomic Structure','Atoms contain protons and neutrons in a nucleus, with electrons occupying surrounding regions. Atomic number equals the number of protons; mass number is protons plus neutrons.','What determines an element’s atomic number?',['Number of protons','Number of neutrons','Number of shells'],'Number of protons'],
+ ['The Periodic Table','Elements are arranged by increasing atomic number. Elements in the same group have related valence-electron patterns and often similar chemical properties. Periods run horizontally; groups run vertically.','Elements in the same group generally share similar…',['Atomic masses','Valence electron patterns','Neutron counts'],'Valence electron patterns'],
+ ['Chemical Bonding','Ionic bonding involves electron transfer and attraction between oppositely charged ions. Covalent bonding involves shared electron pairs. Metallic bonding involves positive metal ions and delocalised electrons.','What happens in a covalent bond?',['Electrons are shared','Protons are transferred','Neutrons are shared'],'Electrons are shared'],
+ ['Moles and Amount of Substance','The mole is the SI unit for amount of substance. One mole contains Avogadro’s number of specified entities. Molar mass connects mass in grams to amount in moles.','Which quantity links sample mass to moles?',['Molar mass','Atomic radius','Temperature'],'Molar mass']
+];
+lessonBank.biology=[
+ ['Cell Theory','Cell theory states that living organisms are made of cells, the cell is the basic unit of life, and cells arise from pre-existing cells. Cells may be prokaryotic or eukaryotic.','Which is the basic structural unit of life?',['Tissue','Cell','Organ'],'Cell'],
+ ['Cell Structures','The cell membrane controls movement into and out of the cell. The nucleus stores genetic material in eukaryotes. Mitochondria are major sites of aerobic respiration; ribosomes make proteins.','Which structure is a major site of aerobic respiration?',['Mitochondrion','Ribosome','Cell wall'],'Mitochondrion'],
+ ['Biological Molecules','Carbohydrates provide energy and structural materials; lipids store energy and form membranes; proteins perform structural and functional roles; nucleic acids store and transmit genetic information.','Which class of molecules carries genetic information?',['Lipids','Nucleic acids','Carbohydrates'],'Nucleic acids'],
+ ['Cell Division','Mitosis produces two genetically similar daughter cells and supports growth and repair. Meiosis reduces chromosome number and produces cells used in sexual reproduction.','Which process reduces chromosome number by half?',['Mitosis','Meiosis','Binary fission'],'Meiosis']
+];
+lessonBank.french=[
+ ['Greetings and Introductions','Common greetings include Bonjour (hello/good day), Bonsoir (good evening), Salut (hi) and Au revoir (goodbye). Je m’appelle… means “My name is…”.','How do you say “My name is…” in French?',['Je m’appelle…','Je suis fini','À bientôt'],'Je m’appelle…'],
+ ['Articles and Gender','French nouns have grammatical gender. Le and un are masculine singular forms; la and une are feminine singular forms. L’ appears before a vowel sound in many singular nouns.','Which is a feminine singular definite article?',['Le','La','Un'],'La'],
+ ['Être and Avoir','Être means “to be”; avoir means “to have”. Examples: je suis (I am), tu es (you are), j’ai (I have), nous avons (we have).','What does “avoir” mean?',['To be','To have','To go'],'To have'],
+ ['Numbers and Dates','French numbers include un (one), deux (two), trois (three), quatre (four) and cinq (five). Dates commonly use le followed by the number and month.','What is “three” in French?',['Deux','Trois','Quatre'],'Trois']
+];
+function courseKey(name){let s=name.toLowerCase();if(/statistic/.test(s)||/^sta /.test(s))return 'stats';if(/computer|coding|cos /.test(s))return 'cs';if(/physics|phy-/.test(s))return 'physics';if(/chemistry|chm-/.test(s))return 'chemistry';if(/biology|bio /.test(s))return 'biology';if(/french|fre /.test(s))return 'french';if(/research|writing|gst|english/.test(s))return 'research';if(/data|analytics/.test(s))return 'data';return 'math'}
 function courseLessons(name){let k=courseKey(name);return lessonBank[k]||lessonBank.math}
 function openCourse(name){
  const m=$('#modal');m.hidden=false;const items=courseLessons(name),key=courseKey(name),done=db.progress.filter(x=>x.course===name&&x.completed).length;
