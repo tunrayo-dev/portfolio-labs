@@ -51,8 +51,8 @@ $('#shade').onclick=()=>{$('#side').classList.remove('open');$('#shade').classLi
 $('#theme').onclick=()=>{let t=document.body.dataset.theme==='light'?'dark':'light';document.body.dataset.theme=t;localStorage.setItem('readwell-theme',t)};$('#install').onclick=()=>installPrompt?installPrompt.prompt():say('Open your browser menu and choose Install app or Add to Home Screen.');
 $('#logout').onclick=async()=>{await sb.auth.signOut();location.href='index.html'};
 $('#globalSearch').onkeydown=e=>{if(e.key==='Enter'){go('lessons');let q=e.target.value.trim();if(q)$('#main').insertAdjacentHTML('afterbegin','<p class="notice">Search: '+esc(q)+'</p>')}};
-document.addEventListener('click',e=>{let b=e.target.closest('[data-go]');if(b){let dest=b.dataset.go;const urls={openstax:'https://openstax.org/subjects',khan:'https://www.khanacademy.org/',ck12:'https://www.ck12.org/student/',studykit:'../studykit/'};if(urls[dest]){window.open(urls[dest],'_blank','noopener');return}go(dest);$('#side').classList.remove('open');$('#shade').classList.remove('open')}});
-render();if(!localStorage.getItem('rw-tour'))tour();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js?v=4',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
+document.addEventListener('click',e=>{let b=e.target.closest('[data-go]');if(b){let dest=b.dataset.go;const urls={openstax:'https://openstax.org/subjects',khan:'https://www.khanacademy.org/',ck12:'https://www.ck12.org/student/'};if(urls[dest]){window.open(urls[dest],'_blank','noopener');return}go(dest);$('#side').classList.remove('open');$('#shade').classList.remove('open')}});
+render();if(!localStorage.getItem('rw-tour'))tour();if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js?v=5',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
 }
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});
 function render(){
