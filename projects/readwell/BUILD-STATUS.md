@@ -83,6 +83,16 @@ This status separates committed source code from services that still require pro
 - Source: [supabase/functions/readwell-mark/index.ts](../../supabase/functions/readwell-mark/index.ts).
 - Deployment verified through Supabase Edge Function inventory. A signed-in end-to-end submission test remains pending because the assessment tables currently contain no published question items or answer keys.
 
+
+## Phase 7 — Academy and CBT learner interface (source committed; live acceptance pending)
+- Added `projects/readwell/academy.js`, loaded by the ReadWell app shell. The Learn page now receives a Structured Lessons & CBT Practice entry point.
+- The Academy reads the signed-in learner's active curriculum node, loads its published course/subject nodes, then loads published topic nodes, structured lessons and assessment prompts from Supabase.
+- UNILAG Statistics profiles filter to institution-tagged University of Lagos Statistics pilot courses when those mappings exist, avoiding unrelated university-wide course entries.
+- Topic pages show only published lessons and published assessment prompts. If reviewed content is not available, the learner sees a clear content-review message rather than placeholder lessons or questions.
+- Practice mode presents one question at a time, records selected responses, and calls the protected `readwell-mark` Edge Function for marking and attempt persistence. Feedback is shown only after submission.
+- PWA shell cache bumped to v8 and Academy script added to the offline app shell.
+- Remaining: browser acceptance test with a signed-in learner, publish reviewed lessons/questions with answer keys, and test the full assessment submission path. Current live lesson and assessment tables are empty, so the CBT flow cannot yet be completed with real published questions.
+
 ## Database verification
 - Live Supabase query confirmed 436 curriculum nodes and all eight UNILAG Statistics 100L pilot nodes.
 - Confirmed `curriculum_nodes` has RLS enabled and one published-curriculum SELECT policy.
