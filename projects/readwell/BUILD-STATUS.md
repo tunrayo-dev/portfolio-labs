@@ -58,6 +58,23 @@ This status separates committed source code from services that still require pro
 - Verify mobile picker usability and course-card actions on Android and desktop.
 - This UI is source-committed but has not yet completed a signed-in end-to-end browser acceptance test.
 
+## Phase 6 — Topic, lesson and CBT foundations (database applied)
+- Applied Supabase migration `20261204000300_readwell_phase6_topic_lessons_assessments.sql` and committed the matching migration file.
+- Added `readwell_lessons` for structured lesson content, learning objectives, estimated duration, source attribution, versioning and draft/review/published lifecycle.
+- Added `readwell_assessment_items` for curriculum-linked practice and mock-exam questions with item type, difficulty, marks and publication state.
+- Correct answers and marking notes live in the non-exposed `readwell_private.assessment_keys` schema. They are not selectable by anon/authenticated browser clients; service-role access is reserved for trusted server-side marking.
+- Added `readwell_assessment_attempts` with owner-scoped RLS so learners can only read and manage their own attempts.
+- Added `readwell_content_sources` to track publisher, URL, licence, attribution, reuse permission and review date. Only sources cleared beyond the review-required state are readable through the client.
+- Added four draft topic nodes beneath the UNILAG Statistics 100L STA 111 pilot course. They remain unpublished and explicitly marked as requiring syllabus verification; they are planning placeholders, not an official course outline.
+- Live verification confirmed all five new tables/schemas have RLS enabled and the four draft topics exist. Lesson/question/attempt tables are intentionally empty until reviewed content and server-side marking are connected.
+
+## Phase 6 remaining implementation
+- Connect the Learn view to published topic nodes and structured lessons; preserve starter lessons as fallback during content migration.
+- Build a CBT runner that loads published question prompts, submits responses to a trusted marking endpoint, and stores only the learner's own attempt.
+- Implement server-side marking using the private answer-key schema. Do not expose correct answers in browser queries or ship answer keys in static JavaScript.
+- Populate lessons and question banks only from verified syllabi and appropriately licensed/attributed sources.
+- Add topic-level content for Primary, Secondary, and the remaining UNILAG Statistics pilot courses after source verification.
+
 ## Database verification
 - Live Supabase query confirmed 436 curriculum nodes and all eight UNILAG Statistics 100L pilot nodes.
 - Confirmed `curriculum_nodes` has RLS enabled and one published-curriculum SELECT policy.
