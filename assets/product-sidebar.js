@@ -10,7 +10,23 @@ const layout=document.createElement('div');layout.className='product-layout';con
 const nav=side.querySelector('.ps-nav');const toggle=document.createElement('button');toggle.className='ps-mobile-toggle';toggle.type='button';toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-controls',side.id);toggle.setAttribute('aria-label','Open '+name+' navigation');toggle.title='Open '+name+' navigation';toggle.innerHTML='<span class="ps-hamburger" aria-hidden="true"><i></i><i></i><i></i></span>';content.insertBefore(toggle,main);
 function closeNav(){side.classList.remove('is-open');backdrop.hidden=true;toggle.setAttribute('aria-expanded','false');document.body.classList.remove('pl-nav-open')}function openNav(){side.classList.add('is-open');backdrop.hidden=false;toggle.setAttribute('aria-expanded','true');document.body.classList.add('pl-nav-open');side.querySelector('.ps-close').focus()}toggle.onclick=openNav;backdrop.onclick=closeNav;side.querySelector('.ps-close').onclick=()=>{closeNav();toggle.focus()};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&side.classList.contains('is-open')){closeNav();toggle.focus()}});
 let pages=[],built=false;
-function build(){if(built)return;const headings=[...main.querySelectorAll('h2')],seen=new Set();headings.forEach((h,i)=>{const node=h.closest('section,.panel,article')||h.parentElement;if(!node||seen.has(node))return;seen.add(node);pages.push({title:h.textContent.trim().replace(/\s+/g,' ').slice(0,30)||'Workspace',node})});if(!pages.length)return;built=true;
+function build(){if(built)return;
+if(slug==='cvstudio'){
+const workspaceNav=main.querySelector('.cv-workspace-nav');
+const items=workspaceNav?[...workspaceNav.querySelectorAll('button[data-page]')]:[];
+if(items.length===5){
+built=true;
+workspaceNav.hidden=true;
+const sync=()=>{items.forEach(item=>{const b=[...nav.querySelectorAll('button')].find(x=>x.dataset.workspacePage===item.dataset.page);if(b)b.classList.toggle('active',item.getAttribute('aria-current')==='page')})};
+items.forEach(item=>{
+const b=document.createElement('button');b.type='button';b.className='ps-link';b.dataset.workspacePage=item.dataset.page;b.textContent=item.textContent.trim();b.addEventListener('click',()=>{item.click();sync();closeNav()});nav.append(b);
+});
+workspaceNav.addEventListener('click',sync);
+sync();
+return;
+}
+}
+const headings=[...main.querySelectorAll('h2')],seen=new Set();headings.forEach((h,i)=>{const node=h.closest('section,.panel,article')||h.parentElement;if(!node||seen.has(node))return;seen.add(node);pages.push({title:h.textContent.trim().replace(/\s+/g,' ').slice(0,30)||'Workspace',node})});if(!pages.length)return;built=true;
 const hero=main.querySelector('.hero');const kpis=main.querySelector('.kpis');const overview=document.createElement('button');overview.type='button';overview.className='ps-link';overview.textContent='Overview';nav.append(overview);
 pages.forEach((page,i)=>{const b=document.createElement('button');b.type='button';b.className='ps-link';b.textContent=page.title;b.addEventListener('click',()=>show(i));nav.append(b)});
 function show(index){const buttons=[...nav.querySelectorAll('button')];buttons.forEach((b,i)=>b.classList.toggle('active',i===(index<0?0:index+1)));pages.forEach((page,i)=>page.node.classList.toggle('pl-page-hidden',index<0||i!==index));if(hero)hero.hidden=index>=0;if(kpis)kpis.hidden=index>=0;main.classList.toggle('pl-overview-mode',index<0);main.scrollIntoView({behavior:'smooth',block:'start'});closeNav()}
