@@ -24,6 +24,7 @@ function render(target=preview){
  const header=document.createElement('header');header.className='cv-layout-header';
  const identity=document.createElement('div');identity.className='cv-layout-identity';identity.append(name);ps.slice(0,2).forEach(p=>identity.append(p));
  if(photo){photo.className='cv-layout-photo';photo.removeAttribute('style');header.append(photo)}
+ if(type==='monogram'){const mark=document.createElement('div');mark.className='cv-layout-monogram';mark.textContent=(name.textContent||'CV').trim().split(/\\s+/).slice(0,2).map(part=>part[0]||'').join('').toUpperCase();header.append(mark)}
  header.append(identity);
  const body=document.createElement('div');body.className='cv-layout-body';
  const main=document.createElement('div'),side=document.createElement('aside');main.className='cv-layout-main';side.className='cv-layout-side';
