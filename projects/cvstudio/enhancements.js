@@ -8,7 +8,7 @@ document.head.append(css);
 const panel=$('.grid.two .panel:first-child'),preview=$('#preview');
 if(!panel||!preview)return;
 const extraUI=document.createElement('div');extraUI.className='cv-extra no-print';extraUI.innerHTML=`
-<h3>More details for a complete CV</h3><div class="cv-extra-grid">
+<h3>More details for a complete CV</h3><div class="cv-row"><button class="cv-action" id="xSaveMaster" type="button">Save current as Master Profile</button><button class="cv-action" id="xLoadMaster" type="button">Restore Master Profile</button></div><div class="cv-extra-grid">
 <label>Target job title / headline<input id="xHeadline" placeholder="e.g. Graduate Trainee"></label>
 <label>City & state / country<input id="xLocation" placeholder="Lagos, Nigeria"></label>
 <label>LinkedIn URL<input id="xLinkedin" placeholder="https://linkedin.com/in/..."></label>
@@ -47,7 +47,17 @@ extraUI.addEventListener('input',e=>{if(e.target.id!=='xPhoto')storeFields()});e
 ['name','email','contact','portfolio','summary','education','experience','skills'].forEach(id=>$('#'+id)?.addEventListener('input',()=>{persist();if(id==='experience')drawBullets();renderPreview()}));
 $('#save')?.addEventListener('click',persist);$('#cvTemplate')?.addEventListener('change',renderPreview);
 const sampleOld=$('#sampleBtn');if(sampleOld)sampleOld.onclick=()=>$('#xSample').click();
-restore();$$('#cvTemplate option').forEach(()=>{});if($('#cvTemplate')){let s=$('#cvTemplate');if(![...s.options].some(o=>o.value==='executive'))s.insertAdjacentHTML('beforeend','<option value="executive">Executive Two-column</option><option value="photo">Profile Header (optional photo)</option>');s.addEventListener('change',renderPreview)}
+
+const MASTER='pl.cvstudio.master-profile.v1',EXTRAVERS='pl.cvstudio.named-extras.v1';
+let namedExtras={};try{namedExtras=JSON.parse(localStorage.getItem(EXTRAVERS)||'{}')}catch{}
+function snapshot(){return {base:getBase(),extra:JSON.parse(JSON.stringify(extra))}}
+function applySnapshot(s){if(!s)return;Object.entries(s.base||{}).forEach(([k,v])=>{if($('#'+k))$('#'+k).value=v});extra=JSON.parse(JSON.stringify(s.extra||{}));restore();persist();renderPreview()}
+if(!localStorage.getItem(MASTER))localStorage.setItem(MASTER,JSON.stringify(snapshot()));
+$('#xSaveMaster').onclick=()=>{localStorage.setItem(MASTER,JSON.stringify(snapshot()));$('#xSaveStatus').textContent='✓ Master Profile updated.'};
+$('#xLoadMaster').onclick=()=>{try{applySnapshot(JSON.parse(localStorage.getItem(MASTER)||'null'))}catch{}};
+const namedSave=$('#saveVersion');if(namedSave)namedSave.onclick=()=>{let n=prompt('Name this tailored CV version:');if(!n||!n.trim())return;let baseVersions={};try{baseVersions=JSON.parse(localStorage.getItem('pl.cv.versions')||'{}')}catch{}baseVersions[n.trim()]=getBase();localStorage.setItem('pl.cv.versions',JSON.stringify(baseVersions));namedExtras[n.trim()]=JSON.parse(JSON.stringify(extra));localStorage.setItem(EXTRAVERS,JSON.stringify(namedExtras));let sel=$('#cvVersions');if(sel){sel.innerHTML='<option value="">Current draft</option>'+Object.keys(baseVersions).map(x=>'<option>'+esc(x)+'</option>').join('');sel.value=n.trim()}$('#xSaveStatus').textContent='✓ Saved tailored version: '+n.trim()};
+$('#cvVersions')?.addEventListener('change',()=>{let n=$('#cvVersions').value;if(n&&namedExtras[n]){extra=JSON.parse(JSON.stringify(namedExtras[n]));restore();renderPreview()}});
+restore();$('#cvTemplate option').forEach(()=>{});if($('#cvTemplate')){let s=$('#cvTemplate');if(![...s.options].some(o=>o.value==='executive'))s.insertAdjacentHTML('beforeend','<option value="executive">Executive Two-column</option><option value="photo">Profile Header (optional photo)</option>');s.addEventListener('change',renderPreview)}
 const oldSave=$('#save');if(oldSave)oldSave.addEventListener('click',()=>$('#xSaveStatus').textContent='✓ Saved on this device');
 renderPreview();drawJobs();if($('#xDate'))$('#xDate').value=new Date().toISOString().slice(0,10);
 window.addEventListener('beforeunload',persist);
