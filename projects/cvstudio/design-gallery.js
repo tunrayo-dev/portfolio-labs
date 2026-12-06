@@ -143,7 +143,7 @@ const atelierPalettes=[
 ];
 const slug=value=>value.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const photoLayouts=new Set(['portrait','photo-feature','photo-column']);
-const atelierTemplates=atelierArchetypes.flatMap((a,index)=>atelierPalettes.map((palette,paletteIndex)=>({
+const atelierTemplates=atelierPalettes.flatMap((palette,paletteIndex)=>atelierArchetypes.map((a,index)=>({
  id:'atelier-'+String(index+1).padStart(2,'0')+'-'+slug(palette[0]),
  name:a[0]+' · '+palette[0],
  description:a[3]+' '+palette[0]+' colourway.',
@@ -158,7 +158,7 @@ const atelierTemplates=atelierArchetypes.flatMap((a,index)=>atelierPalettes.map(
  palette:palette[0],
  archetype:a[0],
 })));
-const all=[...groups.flatMap(g=>g.items.map(x=>({id:x[0],name:x[1],description:x[2],photo:x[3],ats:x[4],category:g.category,formats:wordReady.has(x[0])?['pdf','doc']:['pdf']}))),...atelierTemplates];
+const all=[...atelierTemplates,...groups.flatMap(g=>g.items.map(x=>({id:x[0],name:x[1],description:x[2],photo:x[3],ats:x[4],category:g.category,formats:wordReady.has(x[0])?['pdf','doc']:['pdf']})))];
 [...new Set(atelierTemplates.map(x=>x.category))].forEach(category=>groups.push({category,items:[]}));
 const key='pl.cvstudio.designGallery.v1';let state={design:'classic',format:'pdf',photo:'any',category:'all',ats:'all',search:'',favourites:[],colour:'#236b4b'};
 try{state={...state,...JSON.parse(localStorage.getItem(key)||'{}')}}catch{}if(state.colour==='#6557ed')state.colour='#236b4b';
