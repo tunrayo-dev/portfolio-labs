@@ -25,6 +25,7 @@ workspaceNav.addEventListener('click',sync);
 sync();
 return;
 }
+return; // CV Studio must never fall back to the generic heading collector.
 }
 const headings=[...main.querySelectorAll('h2')],seen=new Set();headings.forEach((h,i)=>{const node=h.closest('section,.panel,article')||h.parentElement;if(!node||seen.has(node))return;seen.add(node);pages.push({title:h.textContent.trim().replace(/\s+/g,' ').slice(0,30)||'Workspace',node})});if(!pages.length)return;built=true;
 const hero=main.querySelector('.hero');const kpis=main.querySelector('.kpis');const overview=document.createElement('button');overview.type='button';overview.className='ps-link';overview.textContent='Overview';nav.append(overview);
