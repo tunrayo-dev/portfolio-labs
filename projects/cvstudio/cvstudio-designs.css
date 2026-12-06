@@ -68,3 +68,22 @@
 #preview[data-photo-shape="portrait"]>img{width:92px!important;height:118px!important;border-radius:2px!important}
 @media(max-width:800px){.cv-customise-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#preview.cv-asymmetric,#preview.cv-executive,#preview.cv-balanced,#preview.cv-portfolio{display:block!important}}
 @media print{@page{size:var(--cv-paper-size,A4);margin:14mm}#preview{max-width:none!important;min-height:0!important;box-shadow:none!important}}
+
+/* Appearance controls: photo placement, page layout and section styling */
+#preview[data-photo-placement="none"]>img{display:none!important}
+#preview[data-photo-placement="header"]>img{display:block!important;float:right!important;width:76px!important;height:76px!important;object-fit:cover!important;margin:0 0 10px 14px!important}
+#preview[data-photo-placement="sidebar"]{position:relative}
+#preview[data-photo-placement="sidebar"]>img{display:block!important;float:left!important;width:108px!important;height:132px!important;object-fit:cover!important;margin:0 18px 12px 0!important;border-radius:3px!important}
+#preview[data-photo-shape="circle"]>img{border-radius:50%!important}
+#preview[data-photo-shape="square"]>img{border-radius:3px!important}
+#preview[data-photo-shape="portrait"]>img{width:92px!important;height:118px!important;border-radius:2px!important}
+#preview[data-cv-layout="one"]{display:block!important}
+#preview[data-cv-layout="two"]{display:grid!important;grid-template-columns:minmax(0,1.4fr) minmax(0,.8fr)!important;column-gap:22px!important;align-items:start}
+#preview[data-cv-layout="two"]>h2,#preview[data-cv-layout="two"]>p,#preview[data-cv-layout="two"]>img{grid-column:1/-1}
+#preview[data-heading-style="plain"] h3{border:0!important;padding:0!important;background:none!important}
+#preview[data-heading-style="boxed"] h3{border:1px solid var(--cv-user-accent)!important;padding:5px 8px!important}
+#preview[data-heading-style="accent"] h3{border:0!important;border-left:4px solid var(--cv-user-accent)!important;padding:4px 0 4px 9px!important}
+#preview[data-divider-style="none"] h3{border:0!important}
+#preview[data-divider-style="dotted"] h3{border-bottom:1px dotted var(--cv-user-accent)!important}
+#preview[data-divider-style="double"] h3{border-bottom:3px double var(--cv-user-accent)!important}
+@media print{#preview{width:100%!important;max-width:none!important;page-break-after:auto!important}#preview[data-cv-layout="two"]{grid-template-columns:minmax(0,1.4fr) minmax(0,.8fr)!important}}
