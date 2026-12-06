@@ -237,3 +237,31 @@
 #preview.cv-layout-photo-executive .cv-layout-side h3,#preview.cv-layout-photo-executive .cv-layout-side p{color:white!important}
 #preview.cv-layout-first-job .cv-layout-section h3,#preview.cv-layout-internship .cv-layout-section h3{font-size:11px!important}
 @media(max-width:650px){#preview .cv-layout-body,#preview.cv-layout-sidebar .cv-layout-body,#preview.cv-layout-executive .cv-layout-body,#preview.cv-layout-right-rail .cv-layout-body,#preview.cv-layout-editorial .cv-layout-body,#preview.cv-layout-academic .cv-layout-body,#preview.cv-layout-photo-executive .cv-layout-body{grid-template-columns:1fr!important}#preview .cv-layout-side{grid-column:1!important;grid-row:auto!important}#preview .cv-layout-header{gap:12px}#preview .cv-layout-photo{width:82px;height:100px}}
+
+/* Gallery thumbnails preview genuinely different compositions, not a photo pasted onto one generic card. */
+.cv-mini[class*="cv-photo-"],.cv-mini.cv-profile,.cv-mini.cv-portrait,.cv-mini.cv-snapshot,.cv-mini.cv-spotlight{position:relative}
+.cv-mini.cv-photo-sidebar,.cv-mini.cv-sidebar-slate,.cv-mini.cv-sidebar-emerald,.cv-mini.cv-left-rail{padding-left:34%;background:linear-gradient(90deg,#e8efeb 0 30%,#fff 30%)}
+.cv-mini.cv-photo-sidebar .cv-mini-photo,.cv-mini.cv-sidebar-slate .cv-mini-photo,.cv-mini.cv-sidebar-emerald .cv-mini-photo{position:absolute;left:5px;top:10px;width:24%;height:45px;margin:0;border-radius:3px;overflow:hidden}
+.cv-mini.cv-photo-masthead,.cv-mini.cv-photo-corporate{border-top:24px solid #20372f}
+.cv-mini.cv-photo-masthead .mini-head,.cv-mini.cv-photo-corporate .mini-head{margin-top:-21px;position:relative;color:white}
+.cv-mini.cv-photo-masthead .mini-head h2,.cv-mini.cv-photo-corporate .mini-head h2{color:white}
+.cv-mini.cv-photo-masthead .cv-mini-photo,.cv-mini.cv-photo-corporate .cv-mini-photo{position:absolute;right:8px;top:-20px;width:38px;height:42px;overflow:hidden;border:2px solid white}
+.cv-mini.cv-photo-editorial{font-family:Georgia,serif}
+.cv-mini.cv-photo-editorial .mini-head{text-align:left;border-bottom:3px double #8a9b91;padding-bottom:5px}
+.cv-mini.cv-photo-editorial .cv-mini-photo{float:right;width:38px;height:44px;overflow:hidden;border-radius:0}
+.cv-mini.cv-photo-minimal .cv-mini-photo,.cv-mini.cv-photo-profile .cv-mini-photo{float:left;width:38px;height:38px;overflow:hidden;border-radius:50%;margin-right:8px}
+.cv-mini.cv-photo-profile{background:#edf3ef}
+.cv-mini.cv-photo-profile .mini-head{padding-top:5px}
+.cv-mini.cv-photo-executive{background:linear-gradient(90deg,#20372f 0 32%,#fff 32%)}
+.cv-mini.cv-photo-executive .cv-mini-photo{position:absolute;left:6px;top:9px;width:45px;height:50px;overflow:hidden}
+.cv-mini.cv-photo-executive .mini-head{margin-left:34%}
+.cv-mini.cv-photo-executive .mini-body{display:grid;grid-template-columns:1.5fr 1fr;gap:5px}
+.cv-mini.cv-photo-modern .mini-head{display:flex;flex-direction:column;border-left:4px solid #236b4b;padding-left:7px}
+.cv-mini.cv-consultant,.cv-mini.cv-legal,.cv-mini.cv-healthcare,.cv-mini.cv-public-service{font-family:Arial,sans-serif;border-top:4px solid #24394d}
+.cv-mini.cv-researcher,.cv-mini.cv-academic{font-family:Georgia,serif}
+.cv-mini.cv-developer,.cv-mini.cv-tech{background:#f2f6f5;border-top:5px solid #24473c}
+.cv-mini.cv-designer,.cv-mini.cv-portfolio-showcase{border-left:8px solid #236b4b}
+.cv-mini.cv-first-job,.cv-mini.cv-internship,.cv-mini.cv-graduate{border-top:5px solid #315f82}
+.cv-mini.cv-executive,.cv-mini.cv-operations,.cv-mini.cv-product-manager{background:linear-gradient(90deg,#eef2ef 0 28%,#fff 28%)}
+.cv-mini.cv-editorial,.cv-mini.cv-publication,.cv-mini.cv-editorial-columns{font-family:Georgia,serif}
+.cv-mini.cv-photo-banner,.cv-mini.cv-photo-masthead{background:linear-gradient(180deg,#e9efeb 0 32%,#fff 32%)}
