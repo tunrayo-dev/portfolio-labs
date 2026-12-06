@@ -38,7 +38,7 @@ const livePage=makePage('live-preview','Live Preview','This preview is generated
 const myPage=makePage('my-cvs','My CVs','Manage your master profile and saved versions. Your CV information stays on this device.');
 detailPage.append(details);designPage.append(gallery);livePage.append(previewPanel);
 hero.after(nav,pageWrap);
-function go(id){let target=id==='preview'?'live-preview':id;pages.forEach(([key])=>{let b=nav.querySelector('[data-page="'+key+'"]');if(b)b.setAttribute('aria-current',String(key===id));});pageWrap.querySelectorAll('.cv-workspace-page').forEach(p=>p.classList.toggle('active',p.id==='cv-'+target+'-page'));if(id==='overview')refreshOverview();if(id==='mycvs')renderMyCvs();if(id==='preview'){let p=$('#preview');if(p)p.dispatchEvent(new CustomEvent('cvstudio:refresh'));}window.scrollTo({top:0,behavior:'smooth'});}
+function go(id){let target=({preview:'live-preview',mycvs:'my-cvs'})[id]||id;pages.forEach(([key])=>{let b=nav.querySelector('[data-page="'+key+'"]');if(b)b.setAttribute('aria-current',String(key===id));});pageWrap.querySelectorAll('.cv-workspace-page').forEach(p=>p.classList.toggle('active',p.id==='cv-'+target+'-page'));if(id==='overview')refreshOverview();if(id==='mycvs')renderMyCvs();if(id==='preview'){let p=$('#preview');if(p)p.dispatchEvent(new CustomEvent('cvstudio:refresh'));}window.scrollTo({top:0,behavior:'smooth'});}
 nav.addEventListener('click',e=>{let b=e.target.closest('[data-page]');if(b)go(b.dataset.page)});
 const data=()=>{try{return JSON.parse(localStorage.getItem('pl.cv.v1')||'{}')}catch{return {}}};
 const versions=()=>{try{return JSON.parse(localStorage.getItem('pl.cv.versions')||'{}')}catch{return {}}};
