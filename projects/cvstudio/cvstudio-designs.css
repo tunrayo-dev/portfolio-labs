@@ -323,3 +323,117 @@
 #preview .cv-layout-compact-list .cv-layout-section{display:grid;grid-template-columns:115px 1fr;gap:10px;border-bottom:1px solid #e1e5e2;padding-bottom:6px}
 #preview .cv-layout-compact-list .cv-layout-section h3{border:0}
 @media(max-width:650px){#preview .cv-layout-body,#preview.cv-family-editorial .cv-layout-body,#preview.cv-family-academic .cv-layout-body,#preview.cv-family-spotlight .cv-layout-body,#preview .cv-layout-card-grid{grid-template-columns:1fr!important}#preview .cv-layout-side{grid-column:1!important;grid-row:auto!important}#preview .cv-layout-header{gap:12px}#preview .cv-layout-photo{width:82px;height:100px}}
+
+/* CV Atelier source architecture system: 50 genuinely different page structures */
+#preview.cv-family-grid .cv-layout-body{grid-template-columns:minmax(0,1.55fr) minmax(145px,.82fr);gap:18px}
+#preview.cv-family-editorial .cv-layout-header,#preview.cv-family-research .cv-layout-header{border-bottom:4px double var(--cv-user-accent,#245b43);padding-bottom:22px}
+#preview.cv-family-editorial .cv-layout-identity h2,#preview.cv-family-research .cv-layout-identity h2{font:400 34px Georgia,serif!important}
+#preview.cv-family-sidebar-left .cv-layout-body{grid-template-columns:minmax(145px,.78fr) minmax(0,1.7fr)}
+#preview.cv-family-sidebar-left .cv-layout-side{grid-column:1;grid-row:1;background:var(--cv-family-soft,#e9f1e9);border-radius:0 10px 10px 0}
+#preview.cv-family-sidebar-left .cv-layout-main{grid-column:2;grid-row:1}
+#preview.cv-family-sidebar-right .cv-layout-body{grid-template-columns:minmax(0,1.7fr) minmax(145px,.78fr)}
+#preview.cv-family-sidebar-right .cv-layout-side{grid-column:2;grid-row:1;background:var(--cv-family-soft,#e9f1e9);border-left:3px solid var(--cv-user-accent,#245b43)}
+#preview.cv-family-sidebar-right .cv-layout-main{grid-column:1;grid-row:1}
+#preview.cv-family-top-band .cv-layout-header{background:var(--cv-user-accent,#245b43);color:#fff;margin:-28px -28px 22px;padding:24px 28px;border:0}
+#preview.cv-family-top-band .cv-layout-identity h2,#preview.cv-family-top-band .cv-layout-identity p{color:#fff!important}
+#preview.cv-family-centered .cv-layout-header,#preview.cv-family-formal .cv-layout-header{display:block;text-align:center;border-bottom:3px double var(--cv-user-accent,#245b43);padding:12px 0 20px}
+#preview.cv-family-centered .cv-layout-photo,#preview.cv-family-formal .cv-layout-photo{display:block;margin:0 auto 12px!important}
+#preview.cv-family-centered .cv-layout-identity,#preview.cv-family-formal .cv-layout-identity{text-align:center}
+#preview.cv-family-timeline .cv-layout-section{border-left:3px solid var(--cv-user-accent,#245b43);padding:0 0 4px 13px;margin-left:3px}
+#preview.cv-family-cards .cv-layout-section,#preview.cv-family-modules .cv-layout-section{border:1px solid #dfe6e1;border-radius:8px;padding:12px;background:#fff}
+#preview.cv-family-cards .cv-layout-section h3,#preview.cv-family-modules .cv-layout-section h3{border:0}
+#preview.cv-family-minimal .cv-layout-header,#preview.cv-family-whitespace .cv-layout-header,#preview.cv-family-borderless .cv-layout-header{border:0;padding:42px 44px 16px}
+#preview.cv-family-minimal .cv-layout-identity h2,#preview.cv-family-whitespace .cv-layout-identity h2{font:400 34px Georgia,serif!important}
+#preview.cv-family-minimal .cv-layout-side,#preview.cv-family-whitespace .cv-layout-side,#preview.cv-family-borderless .cv-layout-side{display:none}
+#preview.cv-family-minimal .cv-layout-body,#preview.cv-family-whitespace .cv-layout-body,#preview.cv-family-borderless .cv-layout-body{grid-template-columns:1fr}
+#preview.cv-family-portrait .cv-layout-header{flex-direction:row-reverse;justify-content:space-between}
+#preview.cv-family-portrait .cv-layout-photo{border-radius:8px;width:100px;height:120px}
+#preview.cv-family-monogram .cv-layout-photo{border-radius:12px;background:var(--cv-user-accent,#245b43);color:#fff}
+#preview.cv-family-ribbon .cv-layout-header{border:0;border-left:14px solid var(--cv-user-accent,#245b43);padding:18px;background:var(--cv-family-soft,#e9f1e9)}
+#preview.cv-family-split-header .cv-layout-header{justify-content:space-between;border-left:12px solid var(--cv-user-accent,#245b43);background:var(--cv-family-soft,#e9f1e9);padding:22px}
+#preview.cv-family-vertical-rail .cv-layout-body{grid-template-columns:minmax(68px,.32fr) minmax(0,2fr)}
+#preview.cv-family-vertical-rail .cv-layout-side{background:var(--cv-user-accent,#245b43);color:#fff;padding:20px 10px}
+#preview.cv-family-vertical-rail .cv-layout-side h3,#preview.cv-family-vertical-rail .cv-layout-side p{color:#fff!important}
+#preview.cv-family-horizontal .cv-layout-body{grid-template-columns:1fr}
+#preview.cv-family-horizontal .cv-layout-side{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;background:var(--cv-family-soft,#e9f1e9);padding:14px 18px;border-radius:0}
+#preview.cv-family-horizontal .cv-layout-side .cv-layout-section{margin:0}
+#preview.cv-family-portfolio .cv-layout-header{background:var(--cv-family-ink,#20382b);color:#fff;border:0}
+#preview.cv-family-portfolio .cv-layout-identity h2,#preview.cv-family-portfolio .cv-layout-identity p{color:#fff!important}
+#preview.cv-family-portfolio .cv-layout-side{background:var(--cv-family-ink,#20382b);color:#fff}
+#preview.cv-family-portfolio .cv-layout-side h3,#preview.cv-family-portfolio .cv-layout-side p{color:#fff!important}
+#preview.cv-family-academic .cv-layout-header{border-bottom:3px solid var(--cv-family-ink,#20382b)}
+#preview.cv-family-academic .cv-layout-identity h2,#preview.cv-family-serif .cv-layout-identity h2{font-family:Georgia,serif!important;font-weight:400!important}
+#preview.cv-family-creative .cv-layout-header{border:0;background:var(--cv-family-soft,#e9f1e9);padding:20px}
+#preview.cv-family-creative .cv-layout-photo{border-radius:5px;transform:rotate(-3deg)}
+#preview.cv-family-corporate .cv-layout-header{border-top:12px solid var(--cv-user-accent,#245b43)}
+#preview.cv-family-compact .cv-layout-header{padding-top:18px;padding-bottom:15px}
+#preview.cv-family-compact .cv-layout-section{margin-bottom:8px}
+#preview.cv-family-photo-feature .cv-layout-header{background:var(--cv-family-soft,#e9f1e9);padding:22px}
+#preview.cv-family-photo-feature .cv-layout-photo{width:118px;height:118px;border:7px solid #fff}
+#preview.cv-family-geometric .cv-layout-header:after,#preview.cv-family-diagonal .cv-layout-header:after{content:'';position:absolute;right:0;top:0;border-top:74px solid var(--cv-family-soft,#e9f1e9);border-left:74px solid transparent}
+#preview.cv-family-geometric .cv-layout-header,#preview.cv-family-diagonal .cv-layout-header{position:relative;overflow:hidden}
+#preview.cv-family-modern .cv-layout-header{border-left:8px solid var(--cv-user-accent,#245b43)}
+#preview.cv-family-asymmetric .cv-layout-header{border:0;border-left:10px solid var(--cv-user-accent,#245b43);background:var(--cv-family-soft,#e9f1e9);padding:18px}
+#preview.cv-family-accent-strip .cv-layout-header{border-left:16px solid var(--cv-user-accent,#245b43)}
+#preview.cv-family-double-column .cv-layout-body{grid-template-columns:1fr}
+#preview.cv-family-double-column .cv-layout-main.cv-layout-double-column{display:grid;grid-template-columns:1fr 1fr;gap:10px 22px}
+#preview.cv-family-double-column .cv-layout-main .cv-layout-section:first-child{grid-column:1/-1}
+#preview.cv-family-topline .cv-layout-header{border-top:4px solid var(--cv-user-accent,#245b43)}
+#preview.cv-family-nameplate .cv-layout-identity h2{font-size:36px!important;text-transform:uppercase;letter-spacing:1px}
+#preview.cv-family-skills-matrix .cv-layout-side{background:var(--cv-family-soft,#e9f1e9);width:auto}
+#preview.cv-family-ledger .cv-layout-section{border-bottom:1px dotted var(--cv-user-accent,#245b43);padding-bottom:12px}
+#preview.cv-family-capsule .cv-layout-side{background:var(--cv-family-soft,#e9f1e9);border-radius:0 24px 24px 0;margin:15px 0}
+#preview.cv-family-magazine .cv-layout-header{padding-top:48px;padding-bottom:34px;border-bottom:1px solid var(--cv-user-accent,#245b43)}
+#preview.cv-family-blueprint .cv-layout-header{background:var(--cv-family-ink,#20382b);color:#fff;border:0}
+#preview.cv-family-blueprint .cv-layout-identity h2,#preview.cv-family-blueprint .cv-layout-identity p{color:#fff!important}
+#preview.cv-family-healthcare .cv-layout-side{border-top:8px solid var(--cv-user-accent,#245b43);background:var(--cv-family-soft,#e9f1e9)}
+#preview.cv-family-consultant .cv-layout-header{border-bottom:4px solid var(--cv-user-accent,#245b43)}
+#preview.cv-family-folio .cv-layout-header{background:var(--cv-family-soft,#e9f1e9);border:0}
+#preview.cv-family-info-panel .cv-layout-side{background:var(--cv-family-ink,#20382b);color:#fff}
+#preview.cv-family-info-panel .cv-layout-side h3,#preview.cv-family-info-panel .cv-layout-side p{color:#fff!important}
+#preview.cv-family-serif{font-family:Georgia,serif}
+#preview.cv-family-graduate .cv-layout-header{background:var(--cv-family-soft,#e9f1e9)}
+#preview.cv-family-global .cv-layout-header{border-bottom:1px solid var(--cv-user-accent,#245b43)}
+#preview.cv-family-impact .cv-layout-header{border-bottom:8px solid var(--cv-user-accent,#245b43)}
+#preview.cv-family-impact .cv-layout-identity h2{font-size:38px!important}
+#preview .cv-layout-body{align-items:start}
+.cv-mini{position:relative}
+.cv-mini .mini-head{display:flex;align-items:center;gap:5px;border-bottom:2px solid var(--cv-user-accent,#245b43);padding:6px 5px;min-height:30px}
+.cv-mini .mini-head h2{font-size:11px!important;line-height:1.15!important;margin:0 0 3px!important}
+.cv-mini .mini-head p{font-size:5px!important;margin:0!important}
+.cv-mini .mini-main{min-width:0}
+.cv-mini .mini-side{min-width:0;background:var(--cv-family-soft,#e9f1e9);padding:5px;border-radius:var(--mini-radius,0)}
+.cv-mini .mini-section h3{font-size:5px!important;letter-spacing:.08em;margin:5px 0 2px!important;padding-bottom:2px!important}
+.cv-mini .mini-section p{font-size:4.5px!important;line-height:1.25!important;margin:2px 0!important}
+.cv-mini.cv-family-grid .mini-body,.cv-mini.cv-family-sidebar-left .mini-body,.cv-mini.cv-family-sidebar-right .mini-body,.cv-mini.cv-family-executive .mini-body,.cv-mini.cv-family-corporate .mini-body,.cv-mini.cv-family-skills-matrix .mini-body,.cv-mini.cv-family-healthcare .mini-body,.cv-mini.cv-family-info-panel .mini-body{display:grid;grid-template-columns:1fr .72fr;gap:5px}
+.cv-mini.cv-family-sidebar-right .mini-body{grid-template-columns:1fr .72fr}
+.cv-mini.cv-family-sidebar-right .mini-side{grid-column:2;grid-row:1}
+.cv-mini.cv-family-sidebar-left .mini-side{grid-column:1;grid-row:1}
+.cv-mini.cv-family-sidebar-left .mini-main{grid-column:2;grid-row:1}
+.cv-mini.cv-family-vertical-rail .mini-body{display:grid;grid-template-columns:20px 1fr;gap:4px}
+.cv-mini.cv-family-horizontal .mini-body{display:block}
+.cv-mini.cv-family-horizontal .mini-side{display:flex;gap:4px;margin-bottom:4px}
+.cv-mini.cv-family-centered .mini-head,.cv-mini.cv-family-formal .mini-head{display:block;text-align:center}
+.cv-mini.cv-family-centered .cv-mini-photo,.cv-mini.cv-family-formal .cv-mini-photo{float:none;margin:0 auto 4px}
+.cv-mini.cv-family-minimal .mini-side,.cv-mini.cv-family-whitespace .mini-side,.cv-mini.cv-family-borderless .mini-side{display:none}
+.cv-mini.cv-family-editorial .mini-head,.cv-mini.cv-family-research .mini-head{font-family:Georgia,serif;text-align:center;border-bottom:3px double var(--cv-user-accent,#245b43)}
+.cv-mini.cv-family-top-band .mini-head,.cv-mini.cv-family-portfolio .mini-head,.cv-mini.cv-family-blueprint .mini-head{background:var(--cv-user-accent,#245b43);color:#fff;margin:-13px -12px 5px;padding:10px}
+.cv-mini.cv-family-top-band .mini-head h2,.cv-mini.cv-family-top-band .mini-head p,.cv-mini.cv-family-portfolio .mini-head h2,.cv-mini.cv-family-portfolio .mini-head p,.cv-mini.cv-family-blueprint .mini-head h2,.cv-mini.cv-family-blueprint .mini-head p{color:#fff!important}
+.cv-mini.cv-family-timeline .mini-main{border-left:2px solid var(--cv-user-accent,#245b43);padding-left:5px}
+.cv-mini.cv-family-cards .mini-section,.cv-mini.cv-family-modules .mini-section{border:1px solid #dfe6e1;padding:4px;border-radius:4px}
+.cv-mini.cv-family-compact .mini-section h3{margin-top:3px!important}
+.cv-mini.cv-family-double-column .mini-main{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.cv-mini.cv-family-double-column .mini-section:first-child{grid-column:1/-1}
+.cv-mini.cv-family-portrait .cv-mini-photo,.cv-mini.cv-family-photo-feature .cv-mini-photo,.cv-mini.cv-family-photo-column .cv-mini-photo{width:28px;height:34px;border-radius:4px}
+.cv-mini.cv-family-monogram .cv-mini-photo{border-radius:8px;background:var(--cv-user-accent,#245b43);color:#fff}
+.cv-mini.cv-family-ribbon .mini-head{border-left:7px solid var(--cv-user-accent,#245b43);background:var(--cv-family-soft,#e9f1e9)}
+.cv-mini.cv-family-split-header .mini-head{background:var(--cv-family-soft,#e9f1e9);padding:8px}
+.cv-mini.cv-family-asymmetric .mini-head{border:0;border-left:7px solid var(--cv-user-accent,#245b43);background:var(--cv-family-soft,#e9f1e9)}
+.cv-mini.cv-family-nameplate .mini-head h2{font-size:13px!important;text-transform:uppercase}
+.cv-mini.cv-family-ledger .mini-section{border-bottom:1px dotted var(--cv-user-accent,#245b43)}
+.cv-mini.cv-family-capsule .mini-side{border-radius:0 12px 12px 0}
+.cv-mini.cv-family-info-panel .mini-side,.cv-mini.cv-family-blueprint .mini-side{background:var(--cv-family-ink,#20382b);color:#fff}
+.cv-mini.cv-family-info-panel .mini-side h3,.cv-mini.cv-family-info-panel .mini-side p,.cv-mini.cv-family-blueprint .mini-side h3,.cv-mini.cv-family-blueprint .mini-side p{color:#fff!important}
+.cv-mini.cv-family-impact .mini-head{border-bottom:6px solid var(--cv-user-accent,#245b43)}
+.cv-mini.cv-family-geometric .mini-head:after,.cv-mini.cv-family-diagonal .mini-head:after{content:'';position:absolute;right:0;top:0;border-top:25px solid var(--cv-family-soft,#e9f1e9);border-left:25px solid transparent}
+@media(max-width:650px){#preview.cv-family-double-column .cv-layout-main.cv-layout-double-column{grid-template-columns:1fr}.cv-mini.cv-family-grid .mini-body,.cv-mini.cv-family-sidebar-left .mini-body,.cv-mini.cv-family-sidebar-right .mini-body{grid-template-columns:1fr}}
