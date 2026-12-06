@@ -70,3 +70,6 @@ body.pl-product-roboroute .product-sidebar .ps-close{display:block!important;pos
 body.pl-product-roboroute .ps-backdrop{position:fixed!important;inset:0!important;z-index:999!important;background:rgba(8,16,27,.58)!important}
 body.pl-product-roboroute .ps-backdrop[hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){body.pl-product-roboroute .product-sidebar{transition:none!important}}
+
+/* CV Studio uses exactly five workspace destinations; keep global links out of its app navigation. */
+body.pl-product-cvstudio .ps-bottom{display:none!important}
