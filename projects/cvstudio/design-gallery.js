@@ -36,7 +36,7 @@ const groups=[
 ];
 const wordReady=new Set(['classic','modern','corporate','graduate','heritage','soft-minimal','executive','timeline','skills-focus','compact','balanced','profile','portrait','signature','snapshot','spotlight','student','tech','academic','international']);const all=groups.flatMap(g=>g.items.map(x=>({id:x[0],name:x[1],description:x[2],photo:x[3],ats:x[4],category:g.category,formats:wordReady.has(x[0])?['pdf','doc']:['pdf']})));
 const key='pl.cvstudio.designGallery.v1';let state={design:'classic',format:'pdf',photo:'any',category:'all',ats:'all',search:'',favourites:[],colour:'#236b4b'};
-try{state={...state,...JSON.parse(localStorage.getItem(key)||'{}')}}catch{}
+try{state={...state,...JSON.parse(localStorage.getItem(key)||'{}')}}catch{}if(state.colour==='#6557ed')state.colour='#236b4b';
 const save=()=>{try{localStorage.setItem(key,JSON.stringify(state))}catch{}};
 const styles={
 classic:['Arial,sans-serif','left','solid','none'],modern:['Arial,sans-serif','left','left','none'],corporate:['Arial,sans-serif','left','solid','navy'],graduate:['Arial,sans-serif','center','top','none'],heritage:['Georgia,serif','left','double','none'],
