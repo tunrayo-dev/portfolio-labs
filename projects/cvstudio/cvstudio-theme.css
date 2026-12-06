@@ -1,0 +1,23 @@
+:root{--cv-blush:#fff4f2;--cv-blush-deep:#f7e3e2;--cv-ink:#342a2c;--cv-green:#236b4b;--cv-line:#ead5d4;--cv-paper:#fffaf9}
+html,body{background:var(--cv-blush)!important;color:var(--cv-ink)!important}
+body.pl-product-cvstudio{--product-accent:#236b4b!important;--product-soft:#fff0ef!important;background:var(--cv-blush)!important}
+body.pl-product-cvstudio .product-layout,body.pl-product-cvstudio .product-content{background:var(--cv-blush)!important}
+body.pl-product-cvstudio .product-sidebar{background:#fff0ef!important;color:#49383a!important;border-right:1px solid #efd6d5!important}
+body.pl-product-cvstudio .ps-brand,body.pl-product-cvstudio .ps-product strong{color:#49383a!important}
+body.pl-product-cvstudio .ps-brand b{color:#236b4b!important}
+body.pl-product-cvstudio .ps-mark{background:#236b4b!important;color:white!important}
+body.pl-product-cvstudio .ps-product{background:#fffaf9!important;border-color:#efd6d5!important}
+body.pl-product-cvstudio .ps-product small,body.pl-product-cvstudio .ps-local,body.pl-product-cvstudio .ps-bottom a{color:#80696b!important}
+body.pl-product-cvstudio .ps-link{color:#6c5558!important}
+body.pl-product-cvstudio .ps-link:hover,body.pl-product-cvstudio .ps-link.active{background:#236b4b!important;color:#fff!important}
+body.pl-product-cvstudio .ps-bottom .ps-home{background:#236b4b!important;color:#fff!important}
+body.pl-product-cvstudio .ps-mobile-toggle{background:#fffaf9!important;color:#236b4b!important;border-color:#ead5d4!important}
+body.pl-product-cvstudio .hero,body.pl-product-cvstudio .panel,body.pl-product-cvstudio .cv-overview-stat,body.pl-product-cvstudio .cv-mycv-card{background:#fffaf9!important;border-color:#ead5d4!important}
+body.pl-product-cvstudio .badge{background:#e7f3ec!important;color:#236b4b!important}
+body.pl-product-cvstudio .btn:not(.alt):not(.danger),body.pl-product-cvstudio .cv-template-actions .primary{background:#236b4b!important;border-color:#236b4b!important;color:white!important}
+body.pl-product-cvstudio .btn.alt{background:#f7e8e7!important;color:#604b4e!important}
+body.pl-product-cvstudio input:focus,body.pl-product-cvstudio select:focus,body.pl-product-cvstudio textarea:focus{border-color:#236b4b!important;box-shadow:0 0 0 3px #236b4b1a!important}
+body.pl-product-cvstudio .cv-workspace-nav{border-color:#ead5d4!important;background:#fffaf9!important}
+body.pl-product-cvstudio .cv-workspace-nav button[aria-current=page]{background:#236b4b!important;color:#fff!important}
+body.pl-product-cvstudio .cv-gallery-tools button.active,body.pl-product-cvstudio .cv-template-card button.primary{background:#236b4b!important;border-color:#236b4b!important;color:#fff!important}
+@media(max-width:920px){body.pl-product-cvstudio .product-sidebar{background:#fff0ef!important}}
