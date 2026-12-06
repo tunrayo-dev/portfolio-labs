@@ -87,3 +87,35 @@
 #preview[data-divider-style="dotted"] h3{border-bottom:1px dotted var(--cv-user-accent)!important}
 #preview[data-divider-style="double"] h3{border-bottom:3px double var(--cv-user-accent)!important}
 @media print{#preview{width:100%!important;max-width:none!important;page-break-after:auto!important}#preview[data-cv-layout="two"]{grid-template-columns:minmax(0,1.4fr) minmax(0,.8fr)!important}}
+
+
+/* Contrast-aware text: foregrounds are selected for the actual surface colour. */
+#preview{--cv-accent-foreground:#fff;--cv-page-text:#20242c;--cv-muted-text:#525b68;color:var(--cv-page-text)!important}
+#preview h1,#preview h2,#preview h3,#preview h4,#preview p,#preview li,#preview span,#preview small{color:inherit}
+#preview h2,#preview h3{color:var(--cv-user-accent,#236b4b)}
+#preview .cv-accent-surface,
+#preview.cv-colour-block h2,
+#preview.cv-spotlight h2{color:var(--cv-accent-foreground)!important}
+.cv-mini{color:#20242c!important;background:#fff!important}
+.cv-mini h2,.cv-mini h3{color:var(--cv-user-accent,#236b4b)!important}
+.cv-mini .cv-mini-photo{color:#26332c!important}
+.cv-template-card{color:#20242c}
+.cv-template-card p{color:#525b68!important}
+.cv-template-tags span{color:#374151;background:#eef1f4}
+.cv-gallery-filters label,.cv-customise label{color:inherit}
+
+/* Keep the workspace readable in operating-system night mode.
+   The CV paper itself stays white for predictable print/PDF output. */
+@media(prefers-color-scheme:dark){
+  body{background:#111827;color:#f3f4f6}
+  .cv-design-gallery,.cv-customise{color:#f3f4f6}
+  .cv-template-card,.cv-gallery-filters input,.cv-gallery-filters select,
+  .cv-customise select{background:#1f2937!important;color:#f9fafb!important;border-color:#4b5563!important}
+  .cv-template-card p,.cv-gallery-count{color:#cbd5e1!important}
+  .cv-template-tags span{background:#374151;color:#f9fafb}
+  .cv-gallery-empty{color:#e5e7eb;border-color:#64748b}
+  .cv-gallery-tools button,.cv-template-card button{background:#273449;color:#f9fafb;border-color:#64748b}
+  .cv-gallery-tools button.active,.cv-template-card button.primary{background:#236b4b;color:#fff;border-color:#236b4b}
+  .cv-mini{background:#fff!important;color:#20242c!important}
+  .cv-customise{background:#1f2937;border-color:#4b5563}
+}
