@@ -5,28 +5,28 @@ if(!main||!hero||!grid||!gallery)return;
 const details=grid.querySelector('.panel:first-child'),previewPanel=grid.querySelector('.panel:nth-child(2)');
 if(!details||!previewPanel)return;
 const css=document.createElement('style');css.textContent=`
-.cv-workspace-nav{display:none!important;gap:7px;flex-wrap:wrap;margin:20px 0 18px;padding:7px;border:1px solid #e5e7eb;border-radius:13px;background:#fff;position:sticky;top:8px;z-index:5;box-shadow:0 4px 18px #18243a0a}
+.cv-workspace-nav{display:none!important;gap:7px;flex-wrap:wrap;margin:20px 0 18px;padding:7px;border:1px solid #e5e7eb;border-radius:13px;background:#fff8f7;position:sticky;top:8px;z-index:5;box-shadow:0 4px 18px #7b33400a}
 .cv-workspace-nav button{border:0;background:transparent;border-radius:9px;padding:10px 13px;font:600 13px inherit;color:#5d6472;cursor:pointer}
-.cv-workspace-nav button[aria-current=page]{background:#252b42;color:#fff}
+.cv-workspace-nav button[aria-current=page]{background:#236b4b;color:#fff}
 .cv-workspace-page{display:none;min-height:360px}.cv-workspace-page.active{display:block}
 .cv-overview-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
-.cv-overview-stat{padding:16px;border:1px solid #e5e7eb;border-radius:12px;background:#fff}
+.cv-overview-stat{padding:16px;border:1px solid #f0d8d8;border-radius:12px;background:#fff}
 .cv-overview-stat strong{display:block;font-size:24px;margin:6px 0}.cv-overview-stat span{font-size:12px;color:#687184}
 .cv-overview-actions{display:flex;gap:9px;flex-wrap:wrap;margin:16px 0}
-.cv-overview-actions button,.cv-mycv-actions button{border:1px solid #d8dce8;border-radius:9px;padding:10px 13px;background:#fff;cursor:pointer;font-weight:650}
-.cv-overview-actions button.primary,.cv-mycv-actions button.primary{background:#252b42;color:#fff;border-color:#252b42}
+.cv-overview-actions button,.cv-mycv-actions button{border:1px solid #ead2d3;border-radius:9px;padding:10px 13px;background:#fffaf9;cursor:pointer;font-weight:650}
+.cv-overview-actions button.primary,.cv-mycv-actions button.primary{background:#236b4b;color:#fff;border-color:#236b4b}
 .cv-mycv-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
 .cv-mycv-card{border:1px solid #e5e7eb;border-radius:12px;padding:16px;background:#fff;min-width:0}
 .cv-mycv-card h3{margin:0 0 7px;font-size:15px}.cv-mycv-card p{font-size:12px;color:#687184;line-height:1.5;overflow-wrap:anywhere}
 .cv-mycv-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}.cv-mycv-actions button{font-size:12px}
 .cv-tools{display:none!important}.cv-extra #xSaveMaster,.cv-extra #xLoadMaster{display:none!important}.cv-extra #xSaveMaster{display:none!important}.cv-page-heading{margin-bottom:15px}.cv-extra #xSaveMaster,.cv-extra #xLoadMaster{display:none!important}.cv-page-heading p{color:#687184;font-size:13px}
-.cv-empty-state{padding:24px;border:1px dashed #cbd1dc;border-radius:12px;text-align:center;color:#687184;background:#fff}
+.cv-empty-state{padding:24px;border:1px dashed #dcbfc2;border-radius:12px;text-align:center;color:#687184;background:#fffaf9}
 #cv-live-preview-page .panel{margin:0}#cv-live-preview-page #preview{margin:0 auto;max-width:850px;min-height:760px;background:#fff}
 @media(max-width:700px){.cv-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cv-mycv-list{grid-template-columns:1fr}.cv-workspace-nav{position:static}.cv-workspace-nav button{flex:1 1 28%;padding:9px 6px;font-size:12px}}
 `;document.head.append(css);
 const nav=document.createElement('nav');nav.className='cv-workspace-nav no-print';nav.setAttribute('aria-label','CV Studio workspace');
 const pages=[
-['overview','Overview'],['details','Your Details'],['design','Choose Your CV Design'],['preview','Live Preview'],['mycvs','My CVs']
+['overview','Overview'],['details','Your Details'],['design','Choose Your CV Design'],['preview','Live Resume'],['mycvs','My CVs']
 ];
 nav.innerHTML=pages.map(([id,label],i)=>'<button type="button" data-page="'+id+'" '+(i===0?'aria-current="page"':'')+'>'+label+'</button>').join('');
 const pageWrap=document.createElement('div');pageWrap.id='cv-workspace-pages';
@@ -34,7 +34,7 @@ const makePage=(id,heading,desc)=>{let section=document.createElement('section')
 const overview=makePage('overview','Your CV workspace','Your starting point for building, designing and managing your CVs.');
 const detailPage=makePage('details','Your Details','Add your information once. Your designs and live preview update from this profile.');
 const designPage=makePage('design','Choose Your CV Design','Filter the template gallery, preview your CV and choose the format and colour you want.');
-const livePage=makePage('live-preview','Live Preview','This preview is generated from the information saved in Your Details. It updates as you edit.');
+const livePage=makePage('live-preview','Live Resume','This preview is generated from the information saved in Your Details. It updates as you edit.');
 const myPage=makePage('my-cvs','My CVs','Manage your master profile and saved versions. Your CV information stays on this device.');
 detailPage.append(details);designPage.append(gallery);livePage.append(previewPanel);
 hero.after(nav,pageWrap);
