@@ -175,6 +175,11 @@ const atelierTemplates=atelierPalettes.flatMap((palette,paletteIndex)=>atelierAr
  ink:palette[3],
  palette:palette[0],
  archetype:a[0],
+ headMode:index%10,
+ asideMode:Math.floor(index/10)%10,
+ portraitMode:Math.floor((paletteIndex*50+index)/100)%5,
+ variant:paletteIndex,
+ designId:paletteIndex*50+index+1,
 })));
 const all=[...atelierTemplates,...groups.flatMap(g=>g.items.map(x=>({id:x[0],name:x[1],description:x[2],photo:x[3],ats:x[4],category:g.category,formats:wordReady.has(x[0])?['pdf','doc']:['pdf']})))];
 [...new Set(atelierTemplates.map(x=>x.category))].forEach(category=>groups.push({category,items:[]}));
