@@ -31,8 +31,8 @@ function render(target=preview){
  const main=document.createElement('div'),side=document.createElement('aside');main.className='cv-layout-main';side.className='cv-layout-side';
  const isAtelierTen=id.startsWith('sample-');
  let sideItems=sections.filter(section=>sideNames.test(section.querySelector('h3')?.textContent.trim()||'')||(isAtelierTen&&/^(education|skills)$/i.test(section.querySelector('h3')?.textContent.trim()||'')));
- if(isAtelierTen)mainItems=sections.filter(section=>!sideItems.includes(section));
  let mainItems=sections.filter(section=>!sideItems.includes(section));
+ if(isAtelierTen)mainItems=sections.filter(section=>!sideItems.includes(section));
  if(type==='horizontal'&&!sideItems.length&&mainItems.length>2){sideItems=mainItems.splice(Math.max(1,mainItems.length-2),2)}
  if((leftTypes.has(type)||rightTypes.has(type))&&!sideItems.length&&mainItems.length>2){
   const chosen=type==='skills'||type==='skills-matrix'?0:mainItems.length-1;
