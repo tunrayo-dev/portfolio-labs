@@ -46,6 +46,19 @@ if(baseTools)baseTools.hidden=true;
 const archiveKey='pl.cvstudio.downloads.v1';
 window.cvStudioRecordDownload=(filename,format)=>{let items=[];try{items=JSON.parse(localStorage.getItem(archiveKey)||'[]')}catch{}items.unshift({filename,format,createdAt:new Date().toISOString(),design:localStorage.getItem('pl.cvstudio.designGallery.v1')?JSON.parse(localStorage.getItem('pl.cvstudio.designGallery.v1')).design:'classic'});localStorage.setItem(archiveKey,JSON.stringify(items.slice(0,100)));if($('#cv-my-cvs-page')?.classList.contains('active'))renderMyCvs();refreshOverview();};
 hero.after(nav,pageWrap);
+/* The global product sidebar initializes before this page script. Populate its
+   navigation here as well, so CV Studio links are never lost to script timing. */
+const productNav=document.querySelector('.product-sidebar .ps-nav');
+if(productNav){
+ productNav.replaceChildren();
+ pages.forEach(([id,label])=>{
+  const link=document.createElement('button');
+  link.type='button';link.className='ps-link';link.dataset.workspacePage=id;link.textContent=label;
+  link.addEventListener('click',()=>{go(id);productNav.querySelectorAll('.ps-link').forEach(x=>x.classList.toggle('active',x===link));});
+  productNav.append(link);
+ });
+ productNav.querySelector('[data-workspace-page="overview"]')?.classList.add('active');
+}
 function go(id){let target=({preview:'live-preview',mycvs:'my-cvs'})[id]||id;pages.forEach(([key])=>{let b=nav.querySelector('[data-page="'+key+'"]');if(b){if(key===id)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}});pageWrap.querySelectorAll('.cv-workspace-page').forEach(p=>p.classList.toggle('active',p.id==='cv-'+target+'-page'));if(id==='overview')refreshOverview();if(id==='mycvs')renderMyCvs();if(id==='preview'){let p=$('#preview');if(p)p.dispatchEvent(new CustomEvent('cvstudio:refresh'));}window.scrollTo({top:0,behavior:'smooth'});}
 nav.addEventListener('click',e=>{let b=e.target.closest('[data-page]');if(b)go(b.dataset.page)});
 const data=()=>{try{return JSON.parse(localStorage.getItem('pl.cv.v1')||'{}')}catch{return {}}};
