@@ -42,7 +42,7 @@ function render(target=preview){
   sideItems=sections.filter(section=>/skills|certifications/i.test(section.querySelector('h3')?.textContent||''));
   mainItems=sections.filter(section=>!sideItems.includes(section));
  }
- if(splitTypes.has(type)){
+ if(splitTypes.has(type)&&!isAtelierTen){
   const mid=Math.ceil(sections.length/2);mainItems=sections.slice(0,mid);sideItems=sections.slice(mid);
  }
  if(type==='portfolio'){
