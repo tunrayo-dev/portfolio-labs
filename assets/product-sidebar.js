@@ -19,7 +19,9 @@ built=true;
 workspaceNav.hidden=true;
 const sync=()=>{items.forEach(item=>{const b=[...nav.querySelectorAll('button')].find(x=>x.dataset.workspacePage===item.dataset.page);if(b)b.classList.toggle('active',item.getAttribute('aria-current')==='page')})};
 items.forEach(item=>{
-const b=document.createElement('button');b.type='button';b.className='ps-link';b.dataset.workspacePage=item.dataset.page;b.textContent=item.textContent.trim();b.addEventListener('click',()=>{item.click();sync();closeNav()});nav.append(b);
+let b=[...nav.querySelectorAll('button[data-workspace-page]')].find(x=>x.dataset.workspacePage===item.dataset.page);
+if(!b){b=document.createElement('button');b.type='button';b.className='ps-link';b.dataset.workspacePage=item.dataset.page;b.textContent=item.textContent.trim();nav.append(b);}
+b.addEventListener('click',()=>{item.click();sync();closeNav()});
 });
 workspaceNav.addEventListener('click',sync);
 sync();
