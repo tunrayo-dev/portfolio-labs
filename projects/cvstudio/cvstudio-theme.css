@@ -21,3 +21,47 @@ body.pl-product-cvstudio .cv-workspace-nav{border-color:#ead5d4!important;backgr
 body.pl-product-cvstudio .cv-workspace-nav button[aria-current=page]{background:#236b4b!important;color:#fff!important}
 body.pl-product-cvstudio .cv-gallery-tools button.active,body.pl-product-cvstudio .cv-template-card button.primary{background:#236b4b!important;border-color:#236b4b!important;color:#fff!important}
 @media(max-width:920px){body.pl-product-cvstudio .product-sidebar{background:#fff0ef!important}}
+
+
+/* CV Studio desktop navigation: keep the five workspace destinations visible. */
+@media(min-width:921px){
+  body.pl-product-cvstudio .product-layout{
+    display:grid!important;
+    grid-template-columns:248px minmax(0,1fr)!important;
+    align-items:stretch!important;
+  }
+  body.pl-product-cvstudio .product-sidebar{
+    position:sticky!important;
+    inset:auto!important;
+    top:0!important;
+    width:248px!important;
+    height:100vh!important;
+    min-height:560px!important;
+    transform:none!important;
+    overflow-y:auto!important;
+    box-shadow:none!important;
+  }
+  body.pl-product-cvstudio .ps-mobile-toggle,
+  body.pl-product-cvstudio .ps-backdrop{
+    display:none!important;
+  }
+  body.pl-product-cvstudio .product-content{
+    min-width:0!important;
+    width:auto!important;
+    overflow:visible!important;
+  }
+}
+/* On phones and narrow tablets, retain the accessible slide-out drawer. */
+@media(max-width:920px){
+  body.pl-product-cvstudio .product-layout{display:block!important}
+  body.pl-product-cvstudio .product-sidebar{
+    position:fixed!important;
+    inset:0 auto 0 0!important;
+    width:min(300px,88vw)!important;
+    height:100dvh!important;
+    min-height:0!important;
+    transform:translateX(-110%)!important;
+  }
+  body.pl-product-cvstudio .product-sidebar.is-open{transform:translateX(0)!important}
+  body.pl-product-cvstudio .ps-mobile-toggle{display:flex!important}
+}
