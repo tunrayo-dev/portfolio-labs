@@ -447,3 +447,18 @@
 .cv-mini.cv-family-numbered .mini-main{counter-reset:mini-section}
 .cv-mini.cv-family-numbered .mini-section h3:before{counter-increment:mini-section;content:counter(mini-section,decimal-leading-zero) ' ';color:var(--cv-user-accent,#245b43)}
 .cv-mini.cv-family-monogram:not(:has(.cv-mini-photo)) .mini-head:before{content:'A';width:22px;height:22px;display:grid;place-items:center;background:var(--cv-user-accent,#245b43);color:#fff;border-radius:5px;font:12px Georgia,serif}
+
+/* CV Atelier design variables: palette, masthead, rail, portrait and spacing */
+.cv-mini,#preview.cv-professional-layout{--head-align:flex-start;--head-bg:#fff;--aside-bg:var(--cv-family-soft,#e9f1e9);--aside-width:32%;--photo-radius:50%;--photo-size:88px;--head-rule:solid;--aside-radius:0px;--head-padding:29px;--name-size:29px;--section-gap:16px}
+.cv-mini .mini-head{justify-content:var(--head-align);align-items:center;background:var(--head-bg);border-bottom:2px var(--head-rule) var(--cv-user-accent,#245b43);padding:7px}
+.cv-mini .mini-side{width:var(--aside-width);flex:0 0 var(--aside-width);background:var(--aside-bg);border-radius:var(--aside-radius)}
+.cv-mini .cv-mini-photo{border-radius:var(--photo-radius);width:min(var(--photo-size),40px);height:min(var(--photo-size),40px);overflow:hidden}
+.cv-mini .mini-main{gap:var(--section-gap)}
+#preview.cv-professional-layout .cv-layout-header{justify-content:var(--head-align);background:var(--head-bg);padding:var(--head-padding) 28px;border-bottom:3px var(--head-rule) var(--cv-user-accent,#245b43)}
+#preview.cv-professional-layout .cv-layout-identity h2{font-size:var(--name-size)!important}
+#preview.cv-professional-layout .cv-layout-photo{width:var(--photo-size);height:calc(var(--photo-size)*1.18);border-radius:var(--photo-radius)}
+#preview.cv-professional-layout .cv-layout-side{width:var(--aside-width);background:var(--aside-bg);border-radius:var(--aside-radius);padding:27px 22px}
+#preview.cv-professional-layout .cv-layout-section{margin-bottom:var(--section-gap)}
+#preview.cv-professional-layout .cv-layout-section h3{border-bottom-style:var(--head-rule)}
+#preview.cv-professional-layout .cv-layout-main{gap:var(--section-gap)}
+@media print{#preview.cv-professional-layout{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
