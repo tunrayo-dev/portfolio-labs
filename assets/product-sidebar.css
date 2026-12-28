@@ -73,3 +73,8 @@ body.pl-product-roboroute .ps-backdrop[hidden]{display:none!important}
 
 /* CV Studio uses exactly five workspace destinations; keep global links out of its app navigation. */
 body.pl-product-cvstudio .ps-bottom{display:none!important}
+
+/* Reliable close controls for every workspace drawer, including legacy app sidebars. */
+.product-sidebar .ps-close,.app>.sidebar .ps-close{display:grid!important;place-items:center!important;position:absolute!important;top:12px!important;right:12px!important;float:none!important;margin:0!important;width:38px!important;height:38px!important;min-width:38px!important;padding:0!important;border:1px solid #526273!important;border-radius:10px!important;background:#1b2a3a!important;color:#fff!important;font:600 25px/1 Arial,sans-serif!important;cursor:pointer!important;pointer-events:auto!important;touch-action:manipulation!important;z-index:1002!important}
+.product-sidebar,.app>.sidebar{position:relative}
+@media(max-width:920px){.product-sidebar,.app>.sidebar{position:fixed!important}}
